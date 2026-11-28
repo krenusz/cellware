@@ -223,16 +223,17 @@ def stage_train():
             "rp_atac_only": partial_spearman(p, frac, np.log1p(a))}
     n_late = Kn.sum(1).astype(int)
     R = float(s1["R_lo"])
-    b, a0, trace = calibrate(n_late, R, rho_sf_ci[1], float(frac.mean()), rng)
+    tgt = float(max(abs(x) for x in rho_sf_ci))  # amendment 1: magnitude (a negative link calibrates too)
+    b, a0, trace = calibrate(n_late, R, tgt, float(frac.mean()), rng)
     res = {"stage": "train", "frozen_check": check, "n": n, "r_p": rp, "r_p_ci95": rp_ci, "descriptors": desc,
-           "calibration": {"R_lo": R, "target_rho_s_frac": rho_sf_ci[1], "b": b, "a": a0, "trace": trace},
+           "calibration": {"R_lo": R, "target_rho_s_frac": tgt, "b": b, "a": a0, "trace": trace},
            "n_C_projected": N_C}
     if b is None:
         res["verdict"] = "stop: not separable (no b on the grid reaches the size-success link)"
         _write("qs4d3_train.json", res)
         return
     rho_ps_ci = boot_ci(lambda i: spearmanr(p[i], s[i]).statistic, n, rng)
-    c = float(min(1.0, max(rho_ps_ci[1], 0.0) / np.sqrt(R)))
+    c = float(min(1.0, max(abs(x) for x in rho_ps_ci) / np.sqrt(R)))  # amendment 1: magnitude
     res["calibration"].update({"rho_p_s_ci95": rho_ps_ci, "c": c})
     res["arms_train_n"] = arms(n_late, R, a0, b, rng, c)
     q = res["arms_train_n"]["N2"]["Q975"]
@@ -262,8 +263,10 @@ def stage_train():
             "planted_ok": A["planted"]["reject_rate_vs_Q"] >= 0.8 and A["planted"]["clears_3x_penalty"],
             "power_ok": pw >= 0.8}
     res["rule"] = {k: bool(v) for k, v in rule.items()}
-    if not (rule["N1_ok"] and rule["planted_ok"]):
-        res["verdict"] = "stop: smoke arms failed (pipeline or calibration problem)"
+    if not rule["N1_ok"]:
+        res["verdict"] = "stop: N1 failed (pipeline problem; nothing read as a result)"
+    elif not rule["planted_ok"]:
+        res["verdict"] = "stop: not separable (planted arm insensitive at this calibration; no rerun)"
     elif not (rule["ci_excludes_0"] and rule["beyond_growth_proxy"]):
         res["verdict"] = "stop: not beyond the growth proxy"
     elif not rule["power_ok"]:
