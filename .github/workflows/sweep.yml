@@ -28,6 +28,10 @@ on:
         description: download the cHSPCTrack cells h5ad (public S3; oracle count functions only, QS2-R1-P1)
         type: boolean
         default: false
+      celltag_reprog:
+        description: download the CellTag reprogramming clone table (GitHub, pinned commit) + day-3 RNA lanes (GEO GSE216518); scripts read train clones only (QS4-D3-P1)
+        type: boolean
+        default: false
 
 jobs:
   plan:
@@ -112,6 +116,20 @@ jobs:
           sha256sum -c sweeps/chspctrack_data.sha256
           source .venv/bin/activate
           uv pip install h5py scikit-learn pandas
+      - name: CellTag reprogramming data (public GitHub + GEO; scripts read train clones only)
+        if: inputs.celltag_reprog
+        run: |
+          df -h . | tail -1
+          mkdir -p data/ext_celltag_multi/geo_reprog
+          curl -sfL --retry 3 -o data/ext_celltag_multi/b4.rna_atac.r1_2_master_rev1_annotated.csv \
+            "https://raw.githubusercontent.com/morris-lab/CellTag-multi-2023/ba88240170931150e8a67c979967ffddb31d0ffc/clone_tables/b4.rna%26atac.r1%262_master_rev1_annotated.csv"
+          for f in $(awk '{print $2}' sweeps/celltag_reprog_data.sha256 | grep geo_reprog/); do
+            n=$(basename "$f"); gsm=${n%%_*}
+            curl -sfL --retry 3 -o "$f" "https://ftp.ncbi.nlm.nih.gov/geo/samples/${gsm:0:7}nnn/$gsm/suppl/$n"
+          done
+          sha256sum -c sweeps/celltag_reprog_data.sha256
+          source .venv/bin/activate
+          uv pip install h5py scikit-learn==1.9.1 pandas scipy  # sklearn pinned to the version T3's reference ran on
       - name: Run line ${{ matrix.line }}
         run: |
           source .venv/bin/activate  # lines may call plain python or uv run
