@@ -75,7 +75,7 @@ PARTITIONED = {
         "unit": "clone (`clone_id` in data/ext_celltag_multi/b4.rna_atac.r1_2_master_rev1_annotated.csv, 8,050 clones)",
         "files": ["b4.rna_atac.r1_2_master_rev1_annotated.csv"],
         "sealed_on": "2026-11-11",
-        "prior_exposure": "as celltag_lsk; 2026-11-28 (QS4-D3): source abstracts (doi 10.1038/s41586-018-0744-4, doi 10.1038/s41587-023-01931-4) and their PMC methods sentences on counting and day-3 sampling, read by the lookup lane; no results or figures; 2026-11-28 (QS4-D3-P1 s1): day-3 RNA and ATAC row counts per train unit, summaries only (spread, reliability)",
+        "prior_exposure": "as celltag_lsk; 2026-11-28 (QS4-D3): source abstracts (doi 10.1038/s41586-018-0744-4, doi 10.1038/s41587-023-01931-4) and their PMC methods sentences on counting and day-3 sampling, read by the lookup lane; no results or figures; 2026-11-28 (QS4-D3-P1 s1): day-3 RNA and ATAC row counts per train unit, summaries only (spread, reliability); 2026-11-28 (QS4-D3-P1 train): train fates, T3 CV predictions and day-3 sizes, summaries only (r_p 0.637)",
     },
     "chspctrack": {
         "salt": "cellware-chspctrack-v1",
