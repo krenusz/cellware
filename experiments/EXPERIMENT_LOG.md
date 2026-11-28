@@ -15568,3 +15568,22 @@ SG_kit1 holds 25 spatial tables (labeller header check). `clone_id` there is lik
   - This re-tests C14 (H-b, confirmed on PEtracer A) in a second recorder and a later stage. **It is supporting evidence, not a new finding.**
 - **Partitions:** dtt_founder A and B are spent. C stays sealed (about 16 founders; power about 0.72 at this effect size, so no single-partition look reaches 0.8).
 - *Exposure:* A and B's founder-level result, added to partitions.dtt_founder prior_exposure. C was not read.
+
+## QS4: delta question search, new sources since QS3 (pre-registered 2026-11-28; Bence: "Search new question")
+- **Serves: C12 CLOSED.** It looks for a novel, powered question, as QS1-QS3, but only from what changed since QS3 (2026-11-26). A fourth pass over the same sets with the same sources would repeat their gates.
+- **Delta (registry and log only):**
+  - *Never asked:* E3, the zebrafish whole-embryo track set (DS-EMB-G: 4 embryos, automated tracks, PASS as an upper bound, position only, unsealed). QS-E5, QS2 and QS3 put no question to it. Every partitioned set has COVERAGE rows (growth12_host is superseded by growth12_host_v2).
+  - *New sources:* the CAND-A confirmation (state beyond type predicts relatives' lineage, second recorder); the C10 same-data preprint (doi 10.21203/rs.3.rs-11337829/v1: pre-treatment predictivity largely growth fitness); the W6 result (relatives-and-position question frozen, data failed).
+  - Structural fails of QS1-QS3 (unit counts, last partitions, no readout) are not reopened.
+- **Frozen list (cap 3, Opus-added, labelled), before any gate:**
+  - **QS4-D1, E3:** in wild-type zebrafish embryos, does lineage relatedness predict a cell's later position beyond its starting position (clonal coherence vs mixing, claim H-a; the QS2-N1 / W6-C3 question)? Unit: track tree, strata embryo.
+  - **QS4-D2, dtt_founder used data (train, A, B spent):** does the CAND-A beyond-type signal (cell state beyond annotated type predicting relatives' lineage composition) weaken with lineage distance (split date) between a cell and the relatives scored? Exploratory on used data only; it would nominate at most a question for a remaining partition.
+  - **QS4-D3, celltag_reprog:** does early state predict reprogramming success beyond clone growth (a fitness control, after the C10 preprint)? Only C is unspent (last partition: to Bence by name with its power).
+- **Gates, in order:** H16 (QS2's reading: the reserve search toward tissue building); in kind on the same data (decision 1: "Only if source differs"); H22 (unit and arms named); H21 readout; power from logged numbers only.
+  - D1 adds: a same-data check of the E3 source at claims level; a validity stop (automated over-splitting joins neighbours as "sisters" and inflates coherence; no test unless a validation rule, registered separately with Bence's OK, can tell divisions from tracker splits; the ZSNS001 tracks_benchmark folder is the only possible reference, one embryo); sealing by tree within embryo before any position is read.
+  - D2 adds: a near-repeat check against C17-STAGE, DNR-TSS, DNR-W5, DNR-CLOCK-A, DNR-WSCREEN, DNR-TOPO (type-label memory on this tree) and the C14 stage result.
+  - D3 adds: an in-kind check of the celltag_reprog source for a growth or clone-size control, and against the C10 preprint's general method claim.
+- **What "Search new question" covers:** the search and the gates from log, registry and literature (Haiku lookup lane for source checks). No data file is opened; no train estimate, count or download. Any of those is a separate, batched ask.
+- Pre-flight: unit = per candidate (above); readout = log, registry and source claims; used data = first (D2 is used-data only); power = from logged numbers, else "not computed"; exposure = source claims level, logged per set; literature = Haiku lane, claim-shaped queries, unfiltered returns; readout gate = per candidate at H21.
+- Compute: none beyond lookups (Haiku lane).
+- Practice: neutral wording; each candidate has a COVERAGE row and a coverage_check run before any gate; advisor before the verdict; no outreach.
