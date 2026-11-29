@@ -101,7 +101,11 @@ PARTITIONED = {
                           "aggregates: distinct prer_r_group IDs (pre-resistant families; whether singletons were included is unverified), cells carrying prer_r_group (perfect-match pre-resistant cells), family size spread, and post cells carrying prer_r_group (matched post cells); all pooled across partitions (outcome aggregates) "
                           "and two example rows; no per-lineage outcome; Dai 2024 full text read "
                           "(design, label accuracy, subclone A enrichment reported in the paper); 2026-11-28: abstract of the same-data "
-                          "re-analysis doi 10.21203/rs.3.rs-11337829/v1 read at claims level (lookup lane; PDF and supplements unopened)",
+                          "re-analysis doi 10.21203/rs.3.rs-11337829/v1 read at claims level (lookup lane; PDF and supplements unopened); "
+                          "2026-11-29 (QS6-C2 novelty re-check): the lookup lane opened that preprint's PDF text and "
+                          "saved matched sentences (accession and dataset terms, and 14 on clone size) to a scratchpad "
+                          "file; Opus read only the lane's report (data-availability sentence and accession list), not "
+                          "the saved sentences; supplements unopened",
     },
     "lsc_larry": {
         "salt": "cellware-lsc-larry-v1",
@@ -283,7 +287,10 @@ PARTITIONED = {
                           "count distributions, cells-per-clone bins, count-file rows, non-zero barcodes and read "
                           "totals per file, feature reference structure, offset scan, join rate, gate (e) counts at "
                           "m = 5 and m = 3 with zero-read counts, near-duplicate pairs, partition counts); no "
-                          "second-round (week-8) file opened",
+                          "second-round (week-8) file opened; AFTER the seal (2026-11-29 novelty re-check): the "
+                          "abstract of a 2025 thesis from the source group, which states a result on this set's "
+                          "prolonged-treatment outcome naming two marker genes (read by Opus; not an input, state "
+                          "features are PCs; disclosed to Bence for acceptance)",
     },
 }
 BUCKETS = 5
