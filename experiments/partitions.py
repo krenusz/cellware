@@ -269,6 +269,22 @@ PARTITIONED = {
                           "only (R, extent, displacement ratios, usable pairs and trees per window); stage 0 failed "
                           "(18 usable trees < 40), so no division axis was compared and nothing was simulated",
     },
+    "qs6c2_clone": {
+        "salt": "cellware-qs6c2-clone-v1",
+        "unit": "clone of GSE253739 (QS6-C2 amendment 3): 10x clone feature ID 'L<n>' with >= 2 assigned week-4 cells "
+                "(top >= 2 and >= 3 x second) in any arm; all arms and both samplings of a clone go together; no "
+                "barcode pair within Levenshtein 8, so units = IDs; strata = arm with most assigned cells (ties to "
+                "the lowest arm), size = assigned week-4 cells summed over arms",
+        "fixed_file": "partition_maps/partition_qs6c2_clone.tsv",
+        "files": ["GSE253739_RAW.tar and figshare 25024466 starcode_outputs.zip, sha256 in data/ext_qs6c2/raw/SHA256SUMS"],
+        "sealed_on": "2026-11-29",
+        "prior_exposure": "result-level sentences and series summaries of the source and its records (accepted by "
+                          "Bence, 9adcd6f); week-4 structure only (cells, clone features, per-cell clone-feature "
+                          "count distributions, cells-per-clone bins, count-file rows, non-zero barcodes and read "
+                          "totals per file, feature reference structure, offset scan, join rate, gate (e) counts at "
+                          "m = 5 and m = 3 with zero-read counts, near-duplicate pairs, partition counts); no "
+                          "second-round (week-8) file opened",
+    },
 }
 BUCKETS = 5
 TRAIN = (0, 1)
