@@ -15986,3 +15986,41 @@ SG_kit1 holds 25 spatial tables (labeller header check). `clone_id` there is lik
 - Details and DOIs in lit/novelty/QS6-C2.md. No reuse of this set found (OpenAlex, citing works, same-group works); the closest in-kind preprint (doi 10.21203/rs.3.rs-11337829/v1) uses other sets (its second lineage system is GSE279162) and argues size and growth explain most pre-treatment predictivity. Verdict unchanged, provisional until the thesis full text and a PMC full-text accession search are checked. Europe PMC failed (TLS; no bypass).
 - Exposure records corrected: resistrace (the preprint's PDF text was opened by the lane; Opus read only the lane's report) and qs6c2_clone (a thesis abstract with a result on this set's outcome, read after the seal; to Bence for acceptance).
 - PMC full-text search (NCBI eutils) done: GSE253739 only in the source (PMC11003565); figshare IDs 0 hits. Thesis full text owed: repository unreachable (URLError, HTTP 502).
+
+### QS6-C2-S1 amendment 1 (2026-11-29): the script's open choices fixed before any real run (no outcome seen; no week-8 file opened)
+- Script experiments/qs6c2_s1.py (Sonnet lane, to 12eedc3; synthetic selftest passes, scanpy path not yet covered). The lane returned 30 open choices, 14 hard-coded readings and 7 added stops. All are fixed here in one amendment, before any real data is read by the script.
+- **Readings already fixed by 12eedc3 (not choices):**
+  - Fit features: half 1 (half_cells_feature = half).
+  - Planted world: M0 and the truth both from half 2 (planted_m0_half = half2).
+  - Cycling score: S plus G2M (cycle_score = sum).
+  - stop_rule = when_m_is_5: the frozen m must itself pass criteria (1) and (2).
+- **Hold-out guarantee:**
+  - cpm_total = exclude_sealed: the denominator is all rows minus the A/B/C clones' rows. It is one constant per arm (nearly absorbed by the arm term), so the choice is made on leakage.
+  - The leak test is extended to vary sealed clones' week-4 count rows.
+  - target_sum = 10,000 (a fixed number, not a median over cells).
+  - Reading 6 changed: a clone not uniquely matched in a week-8 file is a stop, not "absent" (all 604 matched uniquely at week 4).
+  - fit_cells = all_train (HVGs and PCA on cells of all train clones in the map).
+- **Choices that move the m decision (direction stated):**
+  - half_fit = ceil: the fit half gets the larger share. It is closer to the real fit and the lenient side for m = 3; floor would be harsher. No neutral option exists.
+  - half_split = per_sim; half_pca = train; planted_pc_scale = sim.
+  - Beta: grid 0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 2.5, 3.0, 4.0; 100 simulations per grid value (seeds separate from the power seeds); tolerance +/- 0.01 around a mean delta AUC of 0.06. Stop if the chosen value is at either end of the grid or outside the tolerance.
+  - test = boot_lower: the one-sided 97.5% lower bound of the clone bootstrap must be > 0. The same form is used in the worlds, S1c and the look (as in C10-S2); the runtime is re-measured with it.
+- **Expression:**
+  - HVGs: seurat flavor, batch = arm.
+  - Cycling genes removed before HVG selection, so 2,000 HVGs remain.
+  - PCA fitted on cells, z-scored; state = clone-arm mean of per-cell PCs.
+  - Cycling lists: the standard list from the scanpy tutorial repository, fetched on the runner, with sha256, line count and S count pinned after one in-memory fetch by the lane (counts checked against the source text). Stop if fewer than 80% of listed genes are in the matrix. The lists are filtered to present genes before scoring and scanpy verbosity is lowered, so no gene name reaches a log. Stop if no mitochondrial-prefix gene is found.
+- **Models and test:**
+  - Arm coding: drop_first; dummies not standardised.
+  - oof_agg = mean_auc (mean of per-repeat AUCs).
+  - look_se = sqrt_n.
+- **Files and gates:**
+  - daughter_run3 = plain_only; numbered_run3 = include (step-0 check only).
+  - gate_at_s1a = stop_if_both_fail: m = 5 units are a subset, so this is "stop if m = 3 fails". The gate at the frozen m is enforced again at S1c entry.
+- **Other readings:** 1-5 and 7-14 accepted as written.
+- **Added stops:** six accepted (fail-closed structure stops). The "k tie between 1 and 3" stop is dropped: the present share falls as k rises, so k = 2 is always at least as close to 0.5 as both; such a tie cannot exclude k = 2.
+- **Packages:** scanpy, anndata, scikit-learn and pandas are pinned to exact versions in the workflow step (verified to resolve on Python 3.12); the lock file is unchanged.
+- **Before the real run:**
+  - A synthetic-only Actions run (no data flag) with the pinned packages, covering the scanpy path.
+  - A names-only check of the parser against the real member lists, with neutral output.
+  - Bence's OK on the thesis-abstract exposure and on the run.
