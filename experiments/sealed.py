@@ -80,7 +80,7 @@ DATASETS = {
                  "Allowed before the seal: cells, clone features, per-cell clone-feature count distributions, cells-per-clone bins, rows, non-zero barcodes and "
                  "read totals per file, the feature reference's columns, rows, sequence length, distinct IDs and "
                  "sequences, field value counts and alphabet, the offset scan of reference sequences within count-file "
-                 "sequences (sequence column only), the "
+                 "sequences (sequence column only), the row-order check, the member-name pairing check, rows with N, the "
                  "ID-to-sequence join rate, and the gate (e) count (distinct clone IDs with at least 5 assigned "
                  "week-4 cells and non-zero reads in the same arm's unnumbered week-4 genomic file); no per-clone "
                  "value, ratio, correlation or outcome.",

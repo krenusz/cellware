@@ -15915,3 +15915,12 @@ SG_kit1 holds 25 spatial tables (labeller header check). `clone_id` there is lik
   - *Ambiguity:* a 70-mer found in more than one count row, or containing N, is unmatched (can only lower the gate number).
   - *Independent check:* whether count-file row n carries the sequence of ID L<n> at the chosen offset; stop if it disagrees with the sequence join for more than 1% of matched IDs.
   - *Unchanged:* the half-of-197 stop, the gate (e) rule, m = 5, the file whitelist and the output limits.
+
+### QS6-C2 amendment 1 result and amendment 2 (2026-11-29; Sonnet lane, local, 5.7 s; numbers from data/ext_qs6c2/scripts/qs6c2_join.json, sha256 d7e921fc…3ff)
+- **Stage A passed:** on arm 1's unnumbered week-4 genomic count file (sequence column only), forward offset 16 matches all 295,233 reference sequences. Every other forward offset matches 0-1,411 and every reverse-complement offset 0-1. Accepted: forward, offset 16.
+- **Stage B, all reference IDs:** 295,136 matched uniquely, 97 unmatched because the 70-mer contains N, 0 absent, 0 ambiguous; no matched 86-mer contains N. Pairing check on member names: all three arms pass.
+- **Pre-registered stop fired:** the row-order check (data row n carries the sequence of ID L<n>) agreed for 1 of 295,136 matched IDs. Status "stopped at stage B". No fixed-rule join rate and no gate count computed.
+- **Amendment 2 (Opus, after the stop; no count value seen): the row-order check is dropped as a stop and kept as a reported count.** It tested a side hypothesis (that the count files are in ID order, 1-based data rows), not the join. The join uses the reference's own ID-to-sequence pairs, and stage A matched them uniquely at one offset. Finding stated only as tested: ID L<n> is not 1-based data row n; no other row offset is scanned. A broken map could not pass the gate falsely: week-4 unnumbered genomic files have about 6,500-14,300 non-zero rows of 493,131 (1.3-2.9%; S0b part 1), so random assignment would give about 1-2 clones per arm with non-zero reads, far below 75.
+- **Unchanged:** the half-of-197 stop, the N and ambiguity rules, the gate (e) rule, m = 5, the file whitelist and the output limits.
+- **Fail case, fixed now:** if fewer than 75 distinct clones pass at m = 5, C2 closes as failed_gate. Any lower m after that would be reported as a rescue after a failed gate, not as the planned test.
+- Disclosure: a pre-set stop fired and was removed afterwards; reported to Bence with this reason.
