@@ -290,7 +290,8 @@ PARTITIONED = {
                           "second-round (week-8) file opened; AFTER the seal (2026-11-29 novelty re-check): the "
                           "abstract of a 2025 thesis from the source group, which states a result on this set's "
                           "prolonged-treatment outcome naming two marker genes (read by Opus; not an input, state "
-                          "features are PCs; disclosed to Bence for acceptance)",
+                          "features are PCs; accepted 2026-11-29: Bence: \"1\", answering \"Do you accept the "
+                          "thesis-abstract exposure for C2 (Accept / Discuss first)?\", first option)",
     },
 }
 BUCKETS = 5

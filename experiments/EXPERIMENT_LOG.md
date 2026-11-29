@@ -16024,3 +16024,4 @@ SG_kit1 holds 25 spatial tables (labeller header check). `clone_id` there is lik
   - A synthetic-only Actions run (no data flag) with the pinned packages, covering the scanpy path.
   - A names-only check of the parser against the real member lists, with neutral output.
   - Bence's OK on the thesis-abstract exposure and on the run.
+- Thesis-abstract exposure (after the seal) accepted: Bence: "1" to "Do you accept the thesis-abstract exposure for C2 (Accept / Discuss first)?" (first option).
