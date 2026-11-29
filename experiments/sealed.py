@@ -82,7 +82,9 @@ DATASETS = {
                  "sequences, field value counts and alphabet, the offset scan of reference sequences within count-file "
                  "sequences (sequence column only), the row-order check, the member-name pairing check, rows with N, the "
                  "ID-to-sequence join rate, and the gate (e) count (distinct clone IDs with at least 5 assigned "
-                 "week-4 cells and non-zero reads in the same arm's unnumbered week-4 genomic file); no per-clone "
+                 "week-4 cells and non-zero reads in the same arm's unnumbered week-4 genomic file), the same count "
+                 "at m = 3 with its zero-read count, the near-duplicate pair count among seal units, and the "
+                 "balanced seal map with its partition counts (amendment 3); no per-clone "
                  "value, ratio, correlation or outcome.",
     "ext_wide_g2_w6": "Dryad 10.5061/dryad.f1vhhmh26 (CC0) W6: the record's dataset zip (celltracks.xlsx plus README, "
                       "106 MB), downloaded by Bence 2026-11-28 (Bence: \"I'll download W6\"; DS-WIDE-G2 amendment 1), "
