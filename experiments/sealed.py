@@ -76,7 +76,7 @@ DATASETS = {
                  "data/ext_qs6c2/raw/SHA256SUMS. Structure only until partitioned by clone (H24): only the three "
                  "week-4 single-cell samples and the first-sample and first-round count files are extracted; "
                  "second-round (week-8) members and the combined file stay unextracted and unread before the seal. "
-                 "Allowed before the seal: cells, clone features, cells-per-clone bins, rows, non-zero barcodes and "
+                 "Allowed before the seal: cells, clone features, per-cell clone-feature count distributions, cells-per-clone bins, rows, non-zero barcodes and "
                  "read totals per file, and the ID-to-sequence join rate; no ratio, correlation or outcome.",
     "ext_wide_g2_w6": "Dryad 10.5061/dryad.f1vhhmh26 (CC0) W6: the record's dataset zip (celltracks.xlsx plus README, "
                       "106 MB), downloaded by Bence 2026-11-28 (Bence: \"I'll download W6\"; DS-WIDE-G2 amendment 1), "
