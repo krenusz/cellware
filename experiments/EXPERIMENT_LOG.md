@@ -15924,3 +15924,11 @@ SG_kit1 holds 25 spatial tables (labeller header check). `clone_id` there is lik
 - **Unchanged:** the half-of-197 stop, the N and ambiguity rules, the gate (e) rule, m = 5, the file whitelist and the output limits.
 - **Fail case, fixed now:** if fewer than 75 distinct clones pass at m = 5, C2 closes as failed_gate. Any lower m after that would be reported as a rescue after a failed gate, not as the planned test.
 - Disclosure: a pre-set stop fired and was removed afterwards; reported to Bence with this reason.
+
+### QS6-C2 S0b result, part 3 (2026-11-29; Sonnet lane, local, 31.5 s; structure only; numbers from data/ext_qs6c2/scripts/qs6c2_gate.json, sha256 77809c60…c8dc)
+- **Outcome: gate (e) PASSED.** 185 distinct clone IDs (arm 1 70, arm 2 52, arm 3 65) have at least 5 assigned week-4 cells and non-zero reads in the same arm's unnumbered week-4 genomic count file; floor 75.
+- **Join (forward, offset 16):** 197 of 197 fixed-rule clones matched (74/74, 53/53, 72/72); none with N, absent or ambiguous. Row-order check reported only: 0 agree, 197 disagree.
+- **Files opened:** the reference, the features and matrix files of the three week-4 samples, and the three unnumbered week-4 genomic count files. Not opened: any second-round member, the combined file, any merged object. Pairing check on member names: pass in all arms.
+- **Disclosure:** the lane parsed the count column of the three unnumbered week-4 files whole, to check that the sequence column is identical across them and that the non-zero totals equal part 1 (both passed). Structure check only; no per-clone value or distribution reported.
+- **Power (power.py rho_power, at 185 units):** minimum detectable partial correlation at 0.8 is 0.45 for one partition (about 37 clones) and 0.33 for an A+B union (about 74). Same ceiling as the preview; no used result pins the effect.
+- **Next, before any statistic:** Bence's m decision (keep 5, or lower it as a disclosed amendment after structure counts), then the balanced seal by clone ID (H24), then S1 on train only.
