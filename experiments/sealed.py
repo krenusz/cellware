@@ -78,7 +78,9 @@ DATASETS = {
                  "week-4 single-cell samples and the first-sample and first-round count files are extracted; "
                  "second-round (week-8) members and the combined file stay unextracted and unread before the seal. "
                  "Allowed before the seal: cells, clone features, per-cell clone-feature count distributions, cells-per-clone bins, rows, non-zero barcodes and "
-                 "read totals per file, the feature reference's columns, rows and sequence length, the "
+                 "read totals per file, the feature reference's columns, rows, sequence length, distinct IDs and "
+                 "sequences, field value counts and alphabet, the offset scan of reference sequences within count-file "
+                 "sequences (sequence column only), the "
                  "ID-to-sequence join rate, and the gate (e) count (distinct clone IDs with at least 5 assigned "
                  "week-4 cells and non-zero reads in the same arm's unnumbered week-4 genomic file); no per-clone "
                  "value, ratio, correlation or outcome.",

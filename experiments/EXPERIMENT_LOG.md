@@ -15903,3 +15903,15 @@ SG_kit1 holds 25 spatial tables (labeller header check). `clone_id` there is lik
 - **Input:** clones under the fixed rule (top >= 2 and >= 3 x second; 197 distinct IDs with >= 5 cells), m = 5.
 - **Gate (e):** passes if at least 75 distinct clone IDs have >= 5 assigned cells in some week-4 arm and non-zero reads in that same arm's unnumbered week-4 genomic count file. Per-arm counts reported alongside. Reported: the join rate and this count only; no per-clone value, ratio, alternative m or outcome.
 - The m question (keep 5 or lower it, disclosed as an amendment after structure counts) stays with Bence and is settled before the seal.
+
+### QS6-C2 S0b part 3 result and amendment 1 (2026-11-29; Sonnet lane, local, 2 s)
+- **Stopped at the structure step, as pre-registered:** reference sequences are 70 nt, count-file sequences 86 nt. No join, no join rate, no gate count; no count file opened in this step.
+- **Download:** FeatureReference_filtered.csv 35,885,219 B, md5 53baf971538746f6240dc906c750fff5 (matches the figshare listing), sha256 3dc37e37556fc938d769ac8f4b2b644d6ca8d0494b880bee79bb868bb1983516, in data/ext_qs6c2/raw/SHA256SUMS (66 lines). Approval: Bence's "Yes, download it" here; the lane also relays an approval Bence gave in its own session (relayed, not quoted here).
+- **Structure:** columns id, name, read, pattern, sequence, feature_type; 295,233 rows, IDs L2..L493131, all distinct; sequences all 70 nt, uppercase ACGTN, all distinct; one read field and one pattern value (a 16-nt constant then the barcode); every week-4 clone feature ID is in the reference and vice versa. Row number in the reference does not equal the ID number (expected for a filtered file; the count-file row test is separate).
+- **Disclosure:** the lane counted more than the listed structure (distinct IDs and sequences, field value counts, alphabet check, ID coverage). Structure only, no count value; sealed.py wording extended to cover it.
+- **Amendment 1 (Opus, after seeing the reference structure; no count value seen):** 86 - 70 = 16, and the pattern carries a 16-nt constant, so the 70-mer plausibly sits at one fixed offset inside each 86-mer (hypothesis to test).
+  - *Offset scan:* on all 295,233 reference sequences (never the 197 alone), against one first-round count file's sequence column only (no count read): exact 70-mer matches for offsets 0-16, forward and reverse complement.
+  - *Acceptance:* one (orientation, offset) matches at least 95% of reference sequences and every other combination under 5%; otherwise stop and report the scan.
+  - *Ambiguity:* a 70-mer found in more than one count row, or containing N, is unmatched (can only lower the gate number).
+  - *Independent check:* whether count-file row n carries the sequence of ID L<n> at the chosen offset; stop if it disagrees with the sequence join for more than 1% of matched IDs.
+  - *Unchanged:* the half-of-197 stop, the gate (e) rule, m = 5, the file whitelist and the output limits.
