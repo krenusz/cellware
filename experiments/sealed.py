@@ -71,6 +71,13 @@ DATASETS = {
                          "(Bence: \"Yes, count 4E\"): two more Zenodo 15181497 members (one ground-truth Mastodon "
                          "project, its CTC lineage table; 2.0 MB) on Actions only (run 45812685504), sha256 in "
                          "results_c17/ds_wide_gate_4e_counts.json; failed (1 eligible pair); no local copy of any track file.",
+    "ext_qs6c2": "QS6-C2: GEO GSE253739_RAW.tar (642.9 MB) and figshare 10.6084/m9.figshare.25024466 "
+                 "starcode_outputs.zip (1.71 GB), downloaded 2026-11-29 (Bence: \"Yes, download C2\"), sha256 in "
+                 "data/ext_qs6c2/raw/SHA256SUMS. Structure only until partitioned by clone (H24): only the three "
+                 "week-4 single-cell samples and the first-sample and first-round count files are extracted; "
+                 "second-round (week-8) members and the combined file stay unextracted and unread before the seal. "
+                 "Allowed before the seal: cells, clone features, cells-per-clone bins, rows, non-zero barcodes and "
+                 "read totals per file, and the ID-to-sequence join rate; no ratio, correlation or outcome.",
     "ext_wide_g2_w6": "Dryad 10.5061/dryad.f1vhhmh26 (CC0) W6: the record's dataset zip (celltracks.xlsx plus README, "
                       "106 MB), downloaded by Bence 2026-11-28 (Bence: \"I'll download W6\"; DS-WIDE-G2 amendment 1), "
                       "sha256 in data/ext_wide_g2_w6/raw/SHA256SUMS. Structure only until partitioned: member list, "
