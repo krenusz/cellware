@@ -87,6 +87,14 @@ DATASETS = {
                  "at m = 3 with its zero-read count, the near-duplicate pair count among seal units, and the "
                  "balanced seal map with its partition counts (amendment 3); no per-clone "
                  "value, ratio, correlation or outcome.",
+    "ext_qs6c1": "QS6-C1: GEO GSE221495_1_GBC.txt.gz, _4_GBC.txt.gz, _5_GBC.txt.gz (58.4 MB), downloaded "
+                 "2026-11-30 (Bence: \"1\" = approve the C1 S0b download), sha256 in data/ext_qs6c1/raw/SHA256SUMS; "
+                 "the Zenodo 10912157 start object P0_EXP1B.Rds is read only on GitHub Actions (md5 checked), no "
+                 "local copy. NOT partitioned yet: structure only (QS6-C1 S0b go). Allowed before the seal: "
+                 "delimiter, header or field names, rows and columns per file, the object's class, slot names, "
+                 "cell count and metadata column names with their storage types; no cell value, level, count "
+                 "or outcome. Timecourse objects not downloaded. A balanced seal by clone (H24) comes before any "
+                 "statistic.",
     "ext_wide_g2_w6": "Dryad 10.5061/dryad.f1vhhmh26 (CC0) W6: the record's dataset zip (celltracks.xlsx plus README, "
                       "106 MB), downloaded by Bence 2026-11-28 (Bence: \"I'll download W6\"; DS-WIDE-G2 amendment 1), "
                       "sha256 in data/ext_wide_g2_w6/raw/SHA256SUMS. Structure only until partitioned: member list, "

@@ -1,0 +1,2 @@
+# QS6-C1 S0b (EXPERIMENT_LOG, 2026-11-30; Bence: "1"): names only. Download P0_EXP1B.Rds on the runner, check md5, write class, slot names, n cells, meta.data column names + storage class. No values. Flag: --r
+[experiments/results_qs6c1/s0b_object_names.json] Rscript experiments/qs6c1_s0b_names.R
