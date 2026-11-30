@@ -16175,3 +16175,9 @@ SG_kit1 holds 25 spatial tables (labeller header check). `clone_id` there is lik
   - *bad_sim = not_rejected:* a simulation with no usable HC3 standard error counts as not rejected and is reported in n_unusable_sims. Review rule: if any world has more than 10 unusable simulations (1%), S1b is not interpretable and stops.
   - *s1c_power_n = n_minus_covariates:* power.py gets 138 minus the M0 covariates in use, so the Fisher-z n is 138 - 6 - 3 = 129. This is the rule the stated expectations used (power about 0.83 at partial r 0.25; S1c needs a train partial r of about 0.48).
 - **Next, not run:** S1a and S1b on real train data via run_sweep.sh with Bence's go.
+
+### QS6-C1-S1 amendment 1, addendum (2026-11-30; Sonnet-lane report reviewed by Opus; no real data read for S1)
+- **Gap closed:** the 1% unusable-simulation rule was only in the log; the S1b gate now enforces it (gate.pass also needs unusable_ok, at most 10 unusable simulations in each world), so S1c refuses if it fails. No other code change.
+- **Synthetic values from the selftest (4d6fc03, script sha256 de05ad0f...; synthetic only):** growth-only false-positive rate 0.061 (Monte Carlo SE about 0.007), power 0.804 at n = 138 and 0.438 at n = 69, planted partial r recovered 0.2509. Noted, not acted on: the synthetic false-positive rate sits just above the 0.06 limit and power sits at the 0.8 limit, so the real S1b may stop on either gate. The gates stay as pre-registered; no limit is moved.
+- **Open, recorded:** R packages are pinned by snapshot date (versions written in each stage's run info), not by an exact per-package assertion; the OS image is not pinned.
+- **Selftest re-run** on the edited script (new sha256) goes to the Cellware Sonnet peer before any real stage.

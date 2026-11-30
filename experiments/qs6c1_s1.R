@@ -409,6 +409,8 @@ stage_s1b <- function(get, ids, choices, dir, info) {
   p69 <- simulate_world(w, TRUE, FIXED$n_a, FIXED$nsim, choices)
   fpr_ok <- null$rate <= FIXED$fpr_max
   power_ok <- p138$rate >= FIXED$power_min
+  # S1-amendment-1 review rule: more than 1% unusable simulations in any world makes S1b not interpretable
+  unusable_ok <- max(null$n_unusable, p138$n_unusable, p69$n_unusable) <= FIXED$nsim %/% 100L
   res <- c(list(stage = "s1b"), info, list(
     n_clones = length(d$y), state = d$state_info, planted_partial_r = FIXED$rho, beta = w$beta,
     false_positive_rate = null$rate, power_n138 = p138$rate, power_n69 = p69$rate,
@@ -416,7 +418,8 @@ stage_s1b <- function(get, ids, choices, dir, info) {
                           planted_n69 = p69$mean_partial_r),
     n_unusable_sims = list(growth_only = null$n_unusable, planted_n138 = p138$n_unusable,
                            planted_n69 = p69$n_unusable),
-    gate = list(pass = fpr_ok && power_ok, false_positive_ok = fpr_ok, power_ok = power_ok,
+    gate = list(pass = fpr_ok && power_ok && unusable_ok, false_positive_ok = fpr_ok, power_ok = power_ok,
+                unusable_ok = unusable_ok, unusable_max = FIXED$nsim %/% 100L,
                 false_positive_max = FIXED$fpr_max, power_min = FIXED$power_min)))
   write_stage(res, dir, "s1b")
   cat("s1b fpr", null$rate, "power138", p138$rate, "power69", p69$rate, "pass", res$gate$pass, "\n")
