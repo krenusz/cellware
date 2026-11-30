@@ -53,7 +53,7 @@ import partitions  # noqa: E402
 import power  # noqa: E402
 
 RAW = os.path.join(ROOT, "data", "ext_qs6c2", "raw")
-OUT = os.path.join(HERE, "results_qs6c2")
+OUT = os.path.join(HERE, "results_qs6c2", "am4")  # amendment 4 (2026-11-30): new folder, first run kept
 DS = "qs6c2_clone"
 TAR = "GSE253739_RAW.tar"
 ZIP = "starcode_outputs.zip"
@@ -156,7 +156,7 @@ FIXED = {
     "nfold": 5,
     "nboot": 1000,
     "n_hvg": 2000,
-    "n_pc": 5,
+    "n_pc": 1,  # amendment 4: M1 = M0 + PC1 (the planted direction); was 5
     "fpr_max": 0.05,
     "leak_max": 0.02,
     "leak_excess": 0.02,
