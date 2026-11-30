@@ -16135,3 +16135,33 @@ SG_kit1 holds 25 spatial tables (labeller header check). `clone_id` there is lik
 - **Gate (c), train only:** 99 of 139 train clones (5+ start cells) found in at least one later single-barcode cell, share 0.712 (needed 0.5): PASS. Only the committed train ID list was read; no A/B/C ID loaded, matched or counted; no per-clone later count, no per-time split.
 - **Lane note:** R1 ran in a new cellware-data subagent, not the Cellware Sonnet peer session (routing slip, noted in memory).
 - **Next, not run:** S1 pre-registration on train only: outcome (per-clone later abundance by time point), growth-only null (start size and early growth), state-beyond-growth statistic, H19 power calibration on train before any look.
+
+### QS6-C1-S1 pre-registration (2026-11-30; Bence: "Yes, draft S1"; train only; no later-cell count per clone seen, no state feature computed)
+- **Serves: C12 CLOSED** (QS6-C1, the state-beyond-growth question). Partitioned: partitions.qs6c1_clone (8159917). A, B, C stay sealed; no look without Bence's verbatim OK.
+- **Question:** among start clones with at least 5 start cells, does the clone's start transcriptional state predict its later abundance beyond a growth-only model (start size, cycling scores, QC, start library)?
+- **Lessons carried from QS6-C2 (closed underpowered):** one state feature only (PC1), no split-half worlds, and the power gate runs on synthetic outcomes BEFORE the real fit. The half-split world is not needed here: features come from start cells (P0 object) and the outcome from different, later cells (timecourse object), so no cell is shared between a feature and the outcome.
+- **Pre-flight (H15):**
+  - *Unit:* start clone (single-barcode cells, library ID), at least 5 start cells; train has 139. Sealed by clone. Treatment assignment: none (one population sampled over time); start library (2 values) is a fixed effect, no between-condition contrast (H22 not triggered).
+  - *Readout:* y = log1p(number of later single-barcode cells carrying the clone's ID, summed over T3, T9, T13 and T17). Continuous, zeros kept. Known from R1: 99 of 139 train clones have y > 0.
+  - *Used data first:* the start object (R0) and the later object (R1) are both in hand on Actions; no new download.
+  - *Power:* H19 gate in S1b (synthetic) and again at S1c (power.py, effect = 0.5 x train estimate).
+  - *Exposure:* as accepted for QS6, plus R0 structure counts, the seal, the R1 design labels and the train presence share 99/139.
+- **Reads (Actions only, md5-checked objects, no local copy):**
+  - Start object: expr.GBC.num, expr.GBC.list, sample.id, nCount_RNA, nFeature_RNA, S.Score, G2M.Score and the RNA count matrix. Never old.ident, Phase or any other column.
+  - Later object: expr.GBC.num, expr.GBC.list, sample.name only.
+  - Train filter first: right after the barcode columns are read, both objects are subset to cells whose single barcode is in results_qs6c1/r1_train_ge5_ids.txt (139 IDs, committed). No A/B/C cell enters any later step; nothing about A/B/C is computed, printed or saved.
+- **Features (per clone, means over its start cells):**
+  - Growth and QC: log(start cells), S.Score, G2M.Score, log nCount_RNA, log nFeature_RNA, plus the start-library stratum (majority sample.id, one dummy).
+  - State: PC1 of log-normalised counts (scale factor 10,000), 2,000 variable genes (vst) after removing both of Seurat's built-in cycling gene lists (package data, no fetch), genes z-scored, PCA fitted on the start cells of the 139 train clones only; clone value = mean of its cells' PC1 scores. Sign fixed so the gene with the largest absolute loading is positive. Gene names are never printed or saved.
+- **Models:** M0 = OLS y ~ stratum + log(start cells) + S + G2M + log nCount + log nFeature (all clone means). M1 = M0 + PC1. Primary statistic: the PC1 coefficient in M1 with HC3 standard error; effect size = partial correlation of PC1 with y given M0. Reported only (not a gate): out-of-fold delta R-squared (5-fold, 20 repeats, seed 6301).
+- **Step S1a, outcome marginals (train):** y distribution (zero share, quantiles); gate: at least 30 clones with y > 0 and at least 20 with y = 0, else stop.
+- **Step S1b, H19 power before the real fit (train covariates, synthetic outcomes only; the real y enters only through M0):**
+  - *Growth-only world:* y_sim = M0 fitted values + M0 residuals resampled with replacement; 1,000 simulations. Two-sided false-positive rate of the PC1 test at 0.05; must be at most 0.06, else stop.
+  - *Planted world:* y_sim = M0 fitted values + beta x standardised PC1 + resampled M0 residuals, beta set so the expected partial correlation is 0.25 (stated anchor, chosen now: a modest effect, about 6% of residual variance). Clones are resampled with replacement to n = 138 (A+B size) and n = 69 (A size); 1,000 simulations each; power of the one-sided 0.025 PC1 test in the planted direction.
+  - *Gate:* power at n = 138 must be at least 0.8, else S1 stops before the real fit and C1 closes underpowered. No rescue by model or target change.
+- **Step S1c, real fit (train):** M0 and M1 on the real y. The PC1 sign of the train estimate fixes the direction tested at the look.
+  - *Look set:* the A+B union (H13; C stays sealed; A alone at 69 clones is expected to be underpowered). The look spends two partitions and needs Bence's verbatim OK.
+  - *Go to a look* only if power for A+B with effect = 0.5 x train partial correlation (power.py, one-sided 0.025) is at least 0.8. Otherwise stop and report. The look uses the train-fitted PCA projection and the frozen model; nothing is refitted on train after S1c.
+- **Expectation, stated before any run:** with 7 covariates, n = 138 and a partial correlation of 0.25, a Fisher-z approximation gives power about 0.83, so S1b may sit at the gate (HC3 costs a little). The S1c gate needs a train partial correlation of about 0.48, so a stop at S1c is the more likely end unless the effect is large.
+- **Self-challenge (H20) before any conclusion;** the result entry answers the five questions.
+- **Compute:** GitHub Actions, run_sweep.sh with --r. Script experiments/qs6c1_s1.R (S1a, S1b, S1c as separate stages with their own outputs in results_qs6c1/s1/; train aggregates only). The Sonnet lane (Cellware Sonnet peer session) writes it to this spec with a synthetic selftest; Opus reviews before dispatch.
