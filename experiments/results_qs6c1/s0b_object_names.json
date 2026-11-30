@@ -1,0 +1,10 @@
+{
+ "md5_ok": true,
+ "top_level_class": ["Seurat"],
+ "class_package": "SeuratObject",
+ "slot_attribute_names": ["assays", "meta.data", "active.assay", "active.ident", "graphs", "neighbors", "reductions", "images", "project.name", "misc", "version", "commands", "tools"],
+ "n_cells": 9395,
+ "meta_data_columns": ["orig.ident", "nCount_RNA", "nFeature_RNA", "sample.id", "sample.name", "S.Score", "G2M.Score", "Phase", "old.ident", "UMIcount", "readcount", "expr.GBC.num", "expr.GBC.list"],
+ "meta_data_column_class": {"orig.ident": "factor", "nCount_RNA": "numeric", "nFeature_RNA": "integer", "sample.id": "integer", "sample.name": "character", "S.Score": "numeric", "G2M.Score": "numeric", "Phase": "character", "old.ident": "factor", "UMIcount": "integer", "readcount": "integer", "expr.GBC.num": "integer", "expr.GBC.list": "character"}
+}
+
