@@ -1,0 +1,57 @@
+{
+  "stage": "s1a",
+  "script_sha256": "c241760d313e4aa4e32f46b6c9466efb7cc0769fb346f621c09b2e1799f96a65",
+  "versions": {
+    "R": "R version 4.5.2 (2025-10-31)",
+    "Seurat": "6.0.1",
+    "SeuratObject": "5.4.0",
+    "sandwich": "3.1.3",
+    "Matrix": "1.7.6",
+    "jsonlite": "2.0.0",
+    "package_snapshot": "https://packagemanager.posit.co/cran/__linux__/resolute/2026-11-27",
+    "rng": "Mersenne-Twister, Inversion, Rejection"
+  },
+  "choices": {
+    "qc_log": "mean_of_log",
+    "gene_match": "ignore_case",
+    "test_ref": "t",
+    "bad_sim": "not_rejected",
+    "s1c_power_n": "n_minus_covariates"
+  },
+  "settings": {
+    "n_train": 139,
+    "min_start_cells": 5,
+    "scale_factor": 10000,
+    "n_hvg": 2000,
+    "seed": 6301,
+    "nsim": 1000,
+    "rho": 0.25,
+    "n_ab": 138,
+    "n_a": 69,
+    "alpha_two": 0.05,
+    "alpha_one": 0.025,
+    "fpr_max": 0.06,
+    "power_min": 0.8,
+    "y_pos_min": 30,
+    "y_zero_min": 20,
+    "nfold": 5,
+    "nrep": 20,
+    "effect_share": 0.5,
+    "leverage_tol": 1e-08,
+    "later_times": ["T3", "T9", "T13", "T17"],
+    "quantiles": [0.1, 0.25, 0.5, 0.75, 0.9]
+  },
+  "md5_checked": true,
+  "n_clones": 139,
+  "n_start_cells": 994,
+  "n_y_positive": 99,
+  "n_y_zero": 40,
+  "y_zero_share": 0.287769784172662,
+  "y_quantile_levels": [0.1, 0.25, 0.5, 0.75, 0.9],
+  "y_quantiles": [0, 0, 0.693147180559945, 1.09861228866811, 1.6094379124341],
+  "gate": {
+    "pass": true,
+    "y_positive_min": 30,
+    "y_zero_min": 20
+  }
+}
