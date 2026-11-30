@@ -8,11 +8,12 @@
 # Real stages refuse to run while any entry of CHOICES is NA (points the pre-registration leaves open).
 
 CHOICES <- list(
-  qc_log = NA_character_,      # "mean_of_log" | "log_of_mean": clone value of log nCount_RNA and log nFeature_RNA
-  gene_match = NA_character_,  # "exact" | "ignore_case": matching the built-in cycling lists to feature names
-  test_ref = NA_character_,    # "t" (residual df) | "normal": reference distribution of the HC3 PC1 test
-  bad_sim = NA_character_,     # "not_rejected" | "stop": a simulation with no usable HC3 standard error
-  s1c_power_n = NA_character_  # "n" | "n_minus_covariates": the n handed to power.py rho_power at S1c
+  # set by Opus before any real stage (EXPERIMENT_LOG "QS6-C1-S1 amendment 1, open choices fixed")
+  qc_log = "mean_of_log",            # "mean_of_log" | "log_of_mean": clone value of log nCount_RNA and log nFeature_RNA
+  gene_match = "ignore_case",        # "exact" | "ignore_case": matching the built-in cycling lists to feature names
+  test_ref = "t",                    # "t" (residual df) | "normal": reference distribution of the HC3 PC1 test
+  bad_sim = "not_rejected",          # "not_rejected" | "stop": a simulation with no usable HC3 standard error
+  s1c_power_n = "n_minus_covariates" # "n" | "n_minus_covariates": the n handed to power.py rho_power at S1c
 )
 ALLOWED <- list(
   qc_log = c("mean_of_log", "log_of_mean"),
