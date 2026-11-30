@@ -1,0 +1,553 @@
+{
+ "step": "qs6c1_s1",
+ "date": "2026-11-30",
+ "concept": [
+  {
+   "query": "clonal transcriptional state predicts clone expansion",
+   "matches": 123,
+   "top": [
+    {
+     "title": "Plant Circadian Rhythms",
+     "year": 2006,
+     "cites": 1061,
+     "doi": "10.1105/tpc.106.040980"
+    },
+    {
+     "title": "Legume Transcription Factors: Global Regulators of Plant Development and Response to the Environment",
+     "year": 2007,
+     "cites": 365,
+     "doi": "10.1104/pp.107.098061"
+    },
+    {
+     "title": "Brachypodium as a Model for the Grasses: Today and the Future",
+     "year": 2011,
+     "cites": 286,
+     "doi": "10.1104/pp.111.179531"
+    },
+    {
+     "title": "Heterotrimeric and Unconventional GTP Binding Proteins in Plant Cell Signaling",
+     "year": 2002,
+     "cites": 241,
+     "doi": "10.1105/tpc.001792"
+    },
+    {
+     "title": "Tissue Engineering, Stem Cells, and Cloning: Opportunities for Regenerative Medicine",
+     "year": 2004,
+     "cites": 208,
+     "doi": "10.1097/01.asn.0000119683.59068.f0"
+    },
+    {
+     "title": "Genetic Regulation of Embryonic Pattern Formation",
+     "year": 2004,
+     "cites": 204,
+     "doi": "10.1105/tpc.016014"
+    },
+    {
+     "title": "Central Nervous System Regulation of Food Intake",
+     "year": 2006,
+     "cites": 171,
+     "doi": "10.1038/oby.2006.275"
+    },
+    {
+     "title": "The Role of CagA in the Gastric Biology of Helicobacter pylori",
+     "year": 2016,
+     "cites": 124,
+     "doi": "10.1158/0008-5472.can-16-1680"
+    },
+    {
+     "title": "The contributions of T\u2010cell anergy to peripheral T\u2010cell tolerance",
+     "year": 2001,
+     "cites": 124,
+     "doi": "10.1046/j.1365-2567.2001.01250.x"
+    },
+    {
+     "title": "Beyond the Arabidopsis Genome: Opportunities for Comparative Genomics",
+     "year": 2002,
+     "cites": 94,
+     "doi": "10.1104/pp.004051"
+    },
+    {
+     "title": "Osmogenetics: Aristotle to Arabidopsis",
+     "year": 2006,
+     "cites": 92,
+     "doi": "10.1105/tpc.105.040501"
+    },
+    {
+     "title": "Molecular and cellular gerontology Serpiano, Switzerland, September 18\u201322, 1999",
+     "year": 2000,
+     "cites": 75,
+     "doi": "10.1093/emboj/19.9.1929"
+    },
+    {
+     "title": "Promoter Bashing, microRNAs, and Knox Genes. New Insights, Regulators, and Targets-of-Regulation in the Establishment of Lateral Organ Polarity in Arabidopsis",
+     "year": 2004,
+     "cites": 55,
+     "doi": "10.1104/pp.104.040394"
+    },
+    {
+     "title": "The Development of Plant Leaves",
+     "year": 2003,
+     "cites": 55,
+     "doi": "10.1104/pp.015347"
+    },
+    {
+     "title": "Current Thoughts on the Role of Mitochondria and Free Radicals in the Biology of Aging",
+     "year": 2009,
+     "cites": 54,
+     "doi": "10.1093/gerona/gln058"
+    },
+    {
+     "title": "\"Cross-Talk\" between Cell Division Cycle and Development in Plants",
+     "year": 2002,
+     "cites": 53,
+     "doi": "10.1105/tpc.140121"
+    },
+    {
+     "title": "Terminating the immune response",
+     "year": 2010,
+     "cites": 51,
+     "doi": "10.1111/j.1600-065x.2010.00928.x"
+    }
+   ]
+  },
+  {
+   "query": "lineage barcoding clone fate expansion",
+   "matches": 25,
+   "top": [
+    {
+     "title": "DiSNE Movie Visualization and Assessment of Clonal Kinetics Reveal Multiple Trajectories of Dendritic Cell Development",
+     "year": 2018,
+     "cites": 45,
+     "doi": "10.1016/j.celrep.2018.02.046"
+    },
+    {
+     "title": "Single-cell analyses reveal the clonal and molecular aetiology of Flt3L-induced emergency dendritic cell development",
+     "year": 2021,
+     "cites": 44,
+     "doi": "10.1038/s41556-021-00636-7"
+    },
+    {
+     "title": "Lineage tracking to reveal the fate of hematopoietic stem cells influenced by Flk2\u2212 multipotent progenitors after transplantation",
+     "year": 2023,
+     "cites": 10,
+     "doi": "10.1038/s12276-022-00922-w"
+    },
+    {
+     "title": "A method for polyclonal antigen-specific T cell-targeted genome editing (TarGET) for adoptive cell transfer applications",
+     "year": 2023,
+     "cites": 4,
+     "doi": "10.1016/j.omtm.2023.06.007"
+    },
+    {
+     "title": "The EHA Research Roadmap: Normal Hematopoiesis",
+     "year": 2021,
+     "cites": 3,
+     "doi": "10.1097/hs9.0000000000000669"
+    },
+    {
+     "title": "Combined Single Cell Lineage and Transcriptome Sequencing Unveils Cell-Autonomous Regulators of Hematopoietic Stem Cell Fate",
+     "year": 2019,
+     "cites": 1,
+     "doi": "10.1182/blood-2019-123447"
+    },
+    {
+     "title": "Meeting Report: The Allied Genetics Conference 2016",
+     "year": 2016,
+     "cites": 1,
+     "doi": "10.1534/g3.116.036848"
+    },
+    {
+     "title": "Integrative multi-omics analysis of cell fate transitions in mammary gland development",
+     "year": 2026,
+     "cites": 0,
+     "doi": "10.7488/era/7907"
+    },
+    {
+     "title": "Functional annotation of MPN clones reveals mutation-specific fitness and fate bias",
+     "year": 2025,
+     "cites": 0,
+     "doi": "10.1182/blood-2025-3766"
+    },
+    {
+     "title": "Applications of Native and Engineered Genetic Barcodes in Single-Cell RNA-Sequencing Data to Study Clonal Evolution and Cellular Phenotypic Diversity",
+     "year": 2025,
+     "cites": 0,
+     "doi": ""
+    },
+    {
+     "title": "Inferring in vivo clonal dynamics of development from single-cell barcoding",
+     "year": 2025,
+     "cites": 0,
+     "doi": "10.11588/heidok.00037682"
+    },
+    {
+     "title": "Uncovering epithelial lineage complexity and cell fate trajectories in human intestinal organoids through advanced single-cell genomics",
+     "year": 2025,
+     "cites": 0,
+     "doi": "10.5287/ora-y57xxpnbm"
+    },
+    {
+     "title": "Abstract 252: Functional and lineage atlas of salivary gland regeneration charted by rapid in vivo gene targeting",
+     "year": 2024,
+     "cites": 0,
+     "doi": "10.1158/1538-7445.am2024-252"
+    },
+    {
+     "title": "2024 \u2013 UNDERSTANDING HOW THE TISSUE MICROENVIRONMENT DIRECTS CELL FATE IN HAEMATOPOIETIC STEM AND PROGENITOR CELLS",
+     "year": 2023,
+     "cites": 0,
+     "doi": "10.1016/j.exphem.2023.06.061"
+    },
+    {
+     "title": "The eighth International Forum on Stem Cells: virtual meeting, October 20\u201321, 2022",
+     "year": 2022,
+     "cites": 0,
+     "doi": "10.1097/bs9.0000000000000147"
+    },
+    {
+     "title": "3020 \u2013 THE CLONAL AND MOLECULAR AETIOLOGY OF EMERGENCY DENDRITIC CELL DEVELOPMENT",
+     "year": 2020,
+     "cites": 0,
+     "doi": "10.1016/j.exphem.2020.09.041"
+    },
+    {
+     "title": "DISNE VISUALIZATION AND ASSESSMENT OF CLONAL KINETICS REVEALS MULTIPLE TRAJECTORIES OF DENDRITIC CELL DEVELOPMENT",
+     "year": 2019,
+     "cites": 0,
+     "doi": "10.1016/j.exphem.2019.06.394"
+    },
+    {
+     "title": "Steady-state and emergency dendritic cell development at a clonal level",
+     "year": 2019,
+     "cites": 0,
+     "doi": ""
+    },
+    {
+     "title": "Transcriptional and Functional Description of Stem Cell Heterogeneity in Native and Transplantation Hematopoiesis",
+     "year": 2018,
+     "cites": 0,
+     "doi": "10.1182/blood-2018-99-113646"
+    },
+    {
+     "title": "Selective Expansion of Lineage-Primed Progenitors Guides Emergency Hematopoiesis",
+     "year": 2018,
+     "cites": 0,
+     "doi": "10.1016/j.exphem.2018.06.280"
+    }
+   ]
+  },
+  {
+   "query": "clone state beyond proliferation",
+   "matches": 170,
+   "top": [
+    {
+     "title": "Regulated Diversity of Heparan Sulfate",
+     "year": 1998,
+     "cites": 760,
+     "doi": "10.1074/jbc.273.39.24979"
+    },
+    {
+     "title": "Structure, Localization, and Regulation of cGMP-inhibited Phosphodiesterase (PDE3)",
+     "year": 1997,
+     "cites": 514,
+     "doi": "10.1074/jbc.272.11.6823"
+    },
+    {
+     "title": "Sex Steroid Treatment of Constitutionally Tall Stature",
+     "year": 1998,
+     "cites": 162,
+     "doi": "10.1210/edrv.19.5.0345"
+    },
+    {
+     "title": "Epidermal structure and differentiation",
+     "year": 2020,
+     "cites": 127,
+     "doi": "10.1016/j.cub.2020.01.004"
+    },
+    {
+     "title": "The contributions of T\u2010cell anergy to peripheral T\u2010cell tolerance",
+     "year": 2001,
+     "cites": 124,
+     "doi": "10.1046/j.1365-2567.2001.01250.x"
+    },
+    {
+     "title": "Commitment Point during G0\u2192G1 That Controls Entry into the Cell Cycle",
+     "year": 2003,
+     "cites": 117,
+     "doi": "10.1128/mcb.23.7.2351-2361.2003"
+    },
+    {
+     "title": "Linking emotion to the social brain: The role of the serotonin transporter in human social behaviour",
+     "year": 2007,
+     "cites": 113,
+     "doi": "10.1038/sj.embor.7401008"
+    },
+    {
+     "title": "Progress in Understanding the Etiology of Thyroid Autonomy",
+     "year": 2001,
+     "cites": 110,
+     "doi": "10.1210/jcem.86.7.7642"
+    },
+    {
+     "title": "Cell Senescence and Its Implications for Nephrology",
+     "year": 2001,
+     "cites": 108,
+     "doi": "10.1681/asn.v122385"
+    },
+    {
+     "title": "The Use of Cell Markers in The Study of Human Hematopoietic Neoplasia",
+     "year": 1987,
+     "cites": 105,
+     "doi": "10.1016/s0065-230x(08)60796-4"
+    },
+    {
+     "title": "Gain-of-function mutant p53: history and speculation",
+     "year": 2019,
+     "cites": 93,
+     "doi": "10.1093/jmcb/mjz067"
+    },
+    {
+     "title": "Fungal associations of basal vascular plants: reopening a closed book?",
+     "year": 2014,
+     "cites": 92,
+     "doi": "10.1111/nph.13221"
+    },
+    {
+     "title": "MYC and HIF in shaping immune response and immune metabolism",
+     "year": 2017,
+     "cites": 87,
+     "doi": "10.1016/j.cytogfr.2017.03.004"
+    }
+   ]
+  },
+  {
+   "query": "pre-existing clonal state clone size",
+   "matches": 83,
+   "top": [
+    {
+     "title": "Function and Inhibition of Intracellular Calcium-independent Phospholipase A2",
+     "year": 1997,
+     "cites": 323,
+     "doi": "10.1074/jbc.272.26.16069"
+    },
+    {
+     "title": "Evolution evolves: physiology returns to centre stage",
+     "year": 2014,
+     "cites": 155,
+     "doi": "10.1113/jphysiol.2014.273151"
+    },
+    {
+     "title": "T\u2010cell antigen receptor signal transduction",
+     "year": 2002,
+     "cites": 135,
+     "doi": "10.1046/j.1365-2567.2002.01391.x"
+    },
+    {
+     "title": "Species and Speciation in Mushrooms",
+     "year": 1999,
+     "cites": 97,
+     "doi": "10.2307/1313552"
+    },
+    {
+     "title": "The primrose path to heterostyly",
+     "year": 2006,
+     "cites": 65,
+     "doi": "10.1111/j.1469-8137.2006.01833.x"
+    },
+    {
+     "title": "Towards Learning (Dis)-Similarity of Source Code from Program Contrasts",
+     "year": 2022,
+     "cites": 47,
+     "doi": "10.18653/v1/2022.acl-long.436"
+    },
+    {
+     "title": "Induction of fibroblasts to neurons through adenoviral gene delivery",
+     "year": 2011,
+     "cites": 43,
+     "doi": "10.1038/cr.2011.185"
+    },
+    {
+     "title": "Signalling in Plant Lateral Organ Development",
+     "year": 2002,
+     "cites": 41,
+     "doi": "10.1105/tpc.000828"
+    },
+    {
+     "title": "Models of signal transduction through the B\u2010cell antigen receptor",
+     "year": 2003,
+     "cites": 40,
+     "doi": "10.1111/j.1365-2567.2003.01770.x"
+    },
+    {
+     "title": "Yellowstone Fires: A Decade Later",
+     "year": 1999,
+     "cites": 40,
+     "doi": "10.2307/1313532"
+    },
+    {
+     "title": "The Enkephalinergic Osteoblast",
+     "year": 1998,
+     "cites": 29,
+     "doi": "10.1359/jbmr.1998.13.10.1515"
+    },
+    {
+     "title": "Hematopoietic Stem Cell Transplantation in Children and Adolescents",
+     "year": 2016,
+     "cites": 24,
+     "doi": "10.1542/pir.2015-0044"
+    },
+    {
+     "title": "Towards Learning (Dis)-Similarity of Source Code from Program Contrasts",
+     "year": 2021,
+     "cites": 23,
+     "doi": "10.48550/arxiv.2110.03868"
+    },
+    {
+     "title": "A New Era in Prenatal Diagnosis: The Use of Cell-Free Fetal DNA in Maternal Circulation for Detection of Chromosomal Aneuploidies",
+     "year": 2013,
+     "cites": 21,
+     "doi": "10.1373/clinchem.2012.201996"
+    },
+    {
+     "title": "Gitor: Scalable Code Clone Detection by Building Global Sample Graph",
+     "year": 2023,
+     "cites": 16,
+     "doi": "10.1145/3611643.3616371"
+    },
+    {
+     "title": "Cell walls: the boundaries of plant development",
+     "year": 2005,
+     "cites": 9,
+     "doi": "10.1111/j.1469-8137.2005.01447.x"
+    }
+   ]
+  }
+ ],
+ "references": {
+  "source": "10.1038/s41467-024-51424-4",
+  "n_references": 112,
+  "top": [
+   {
+    "title": "Moderated estimation of fold change and dispersion for RNA-seq data with DESeq2",
+    "year": 2014,
+    "cites": 107747,
+    "doi": "10.1186/s13059-014-0550-8"
+   },
+   {
+    "title": "R: A Language and Environment for Statistical Computing",
+    "year": 2000,
+    "cites": 103572,
+    "doi": "10.32614/r.manuals"
+   },
+   {
+    "title": "Fast and accurate short read alignment with Burrows\u2013Wheeler transform",
+    "year": 2009,
+    "cites": 56816,
+    "doi": "10.1093/bioinformatics/btp324"
+   },
+   {
+    "title": "STAR: ultrafast universal RNA-seq aligner",
+    "year": 2012,
+    "cites": 56194,
+    "doi": "10.1093/bioinformatics/bts635"
+   },
+   {
+    "title": "limma powers differential expression analyses for RNA-sequencing and microarray studies",
+    "year": 2015,
+    "cites": 45989,
+    "doi": "10.1093/nar/gkv007"
+   },
+   {
+    "title": "BEDTools: a flexible suite of utilities for comparing genomic features",
+    "year": 2010,
+    "cites": 30196,
+    "doi": "10.1093/bioinformatics/btq033"
+   },
+   {
+    "title": "clusterProfiler 4.0: A universal enrichment tool for interpreting omics data",
+    "year": 2021,
+    "cites": 17140,
+    "doi": "10.1016/j.xinn.2021.100141"
+   },
+   {
+    "title": "Integrated analysis of multimodal single-cell data",
+    "year": 2021,
+    "cites": 16842,
+    "doi": "10.1016/j.cell.2021.04.048"
+   },
+   {
+    "title": "pROC: an open-source package for R and S+ to analyze and compare ROC curves",
+    "year": 2011,
+    "cites": 15683,
+    "doi": "10.1186/1471-2105-12-77"
+   },
+   {
+    "title": "Integrating single-cell transcriptomic data across different conditions, technologies, and species",
+    "year": 2018,
+    "cites": 14093,
+    "doi": "10.1038/nbt.4096"
+   },
+   {
+    "title": "UMAP: Uniform Manifold Approximation and Projection",
+    "year": 2018,
+    "cites": 11778,
+    "doi": "10.21105/joss.00861"
+   },
+   {
+    "title": "UniProt: a worldwide hub of protein knowledge",
+    "year": 2018,
+    "cites": 8329,
+    "doi": "10.1093/nar/gky1049"
+   },
+   {
+    "title": "Software for Computing and Annotating Genomic Ranges",
+    "year": 2013,
+    "cites": 4910,
+    "doi": "10.1371/journal.pcbi.1003118"
+   },
+   {
+    "title": "GREAT improves functional interpretation of cis-regulatory regions",
+    "year": 2010,
+    "cites": 4877,
+    "doi": "10.1038/nbt.1630"
+   },
+   {
+    "title": "Fast gene set enrichment analysis",
+    "year": 2016,
+    "cites": 4461,
+    "doi": "10.1101/060012"
+   },
+   {
+    "title": "CRISPR-Mediated Modular RNA-Guided Regulation of Transcription in Eukaryotes",
+    "year": 2013,
+    "cites": 4172,
+    "doi": "10.1016/j.cell.2013.06.044"
+   },
+   {
+    "title": "SeqKit: A Cross-Platform and Ultrafast Toolkit for FASTA/Q File Manipulation",
+    "year": 2016,
+    "cites": 3822,
+    "doi": "10.1371/journal.pone.0163962"
+   },
+   {
+    "title": "MAST: a flexible statistical framework for assessing transcriptional changes and characterizing heterogeneity in single-cell RNA sequencing data",
+    "year": 2015,
+    "cites": 3446,
+    "doi": "10.1186/s13059-015-0844-5"
+   },
+   {
+    "title": "Expanded encyclopaedias of DNA elements in the human and mouse genomes",
+    "year": 2020,
+    "cites": 2699,
+    "doi": "10.1038/s41586-020-2493-4"
+   },
+   {
+    "title": "CNVkit: Genome-Wide Copy Number Detection and Visualization from Targeted DNA Sequencing",
+    "year": 2016,
+    "cites": 2315,
+    "doi": "10.1371/journal.pcbi.1004873"
+   }
+  ]
+ },
+ "engine": "openalex"
+}

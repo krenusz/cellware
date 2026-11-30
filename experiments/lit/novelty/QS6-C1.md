@@ -11,3 +11,10 @@
 
 ## What is left that is ours
 On this set: whether state at the start predicts later abundance once clone size at the start and a cycling score are in the null model. Readout cautions: the later fate is growth itself, so a state signal that survives the control may still be an unmeasured growth-rate component; the start-size measure is a sample of each clone, so its reliability must be estimated before any power claim.
+
+## Update 2026-11-30 (before S1c; Bence: "novelty check and pc to sleep"; Opus ran it, no lookup lane)
+- Claim checked: start state (cycling genes removed, PC1) predicts later clone abundance beyond start clone size and cycling score, lineage barcoding.
+- Classic search (OpenAlex, citation-sorted, 4 phrasings, source reference list 112): results_lit/novelty_qs6c1_s1.json. Top hits off-topic; no new in-kind work beyond the 2026-11-29 list.
+- Recent search (Europe PMC, 2024-2026, 4 claim queries, fetched with curl because local Python TLS verification fails for that host; not bypassed): 6 + 150 + 57 + 0 hits by citation. Abstracts read for the three nearest: doi 10.1038/s41586-026-10522-7 (a persistent state subset with restrained output; no start-state-to-abundance prediction with a size control), doi 10.1038/s41467-026-70862-w (transcriptional memory under stress; no clone-abundance prediction), doi 10.1016/j.stem.2025.07.004 (lineage tracing of precursor hierarchy; no growth-controlled prediction).
+- Verdict unchanged: partly published in kind on other data (2026-11-29 list); not found on this set; the growth-controlled test is still ours.
+- Tool note: novelty_search.py --engine europepmc fails here for the same TLS reason (urllib); not fixed today.
