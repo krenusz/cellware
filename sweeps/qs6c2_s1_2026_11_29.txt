@@ -1,0 +1,2 @@
+# QS6-C2-S1 first run: step0, s1a, s1b in one process (EXPERIMENT_LOG "QS6-C2-S1 pre-registration", 12eedc3, and amendments 1-3). Train clones only; aggregates only. Dispatch only with Bence's OK. Flag: --qs6c2 (pinned Python environment, then the cycling-list fetch, then the data downloads).
+[experiments/results_qs6c2/s1b.json] python -I experiments/qs6c2_s1.py --stage step0,s1a,s1b

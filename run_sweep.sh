@@ -13,6 +13,8 @@ while [ $# -gt 0 ]; do
     --lsc) args+=(-f lsc=true) ;;
     --chspctrack) args+=(-f chspctrack=true) ;;
     --celltag-reprog) args+=(-f celltag_reprog=true) ;;
+    --qs6c2) args+=(-f qs6c2=true) ;;
+    --qs6c2-env) args+=(-f qs6c2_env=true) ;;
     --lines) args+=(-f "lines=$2"); lines=$2; shift ;;
     --guard) guard=$2; shift ;;  # cancel once fewer than N seeds can pass the gate
     *) echo "unknown option $1" >&2; exit 2 ;;

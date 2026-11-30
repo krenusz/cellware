@@ -1,0 +1,2 @@
+# QS6-C2-S1 synthetic-only run (EXPERIMENT_LOG amendment 3, 38b3928): the script's selftest with the pinned packages, plus the cycling-list fetch and hash check (Bence 2026-11-30: "go 2 and 3"). No data flag. Flag: --qs6c2-env.
+[experiments/results_qs6c2/selftest_actions.json] python -I experiments/qs6c2_s1.py --selftest --fetch-lists --out experiments/results_qs6c2/selftest_actions.json

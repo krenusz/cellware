@@ -32,6 +32,14 @@ on:
         description: download the CellTag reprogramming clone table (GitHub, pinned commit) + day-3 RNA lanes (GEO GSE216518); scripts read train clones only (QS4-D3-P1)
         type: boolean
         default: false
+      qs6c2:
+        description: download the QS6-C2 files (GEO GSE253739 archive + figshare 25024466 counts and reference); scripts read train clones only (QS6-C2-S1)
+        type: boolean
+        default: false
+      qs6c2_env:
+        description: Python 3.12 + the pinned packages of QS6-C2-S1, no data (synthetic runs; implied by qs6c2)
+        type: boolean
+        default: false
 
 jobs:
   plan:
@@ -61,6 +69,13 @@ jobs:
           enable-cache: true
       - name: Install
         run: uv sync --extra fit
+      - name: QS6-C2 environment (Python 3.12 + pinned packages)
+        if: inputs.qs6c2_env || inputs.qs6c2
+        run: |
+          uv sync --extra fit --python 3.12
+          source .venv/bin/activate
+          uv pip install scanpy==1.12.6 anndata==0.13.4 scikit-learn==1.9.1 pandas==3.1.0  # QS6-C2-S1 pins; uv.lock unchanged
+          python --version
       - name: Cache LARRY data
         if: inputs.larry
         uses: actions/cache@v4
@@ -130,6 +145,18 @@ jobs:
           sha256sum -c sweeps/celltag_reprog_data.sha256
           source .venv/bin/activate
           uv pip install h5py scikit-learn==1.9.1 pandas scipy  # sklearn pinned to the version T3's reference ran on
+      - name: QS6-C2 data (public GEO + figshare; scripts read train clones only)
+        if: inputs.qs6c2
+        run: |
+          df -h . | tail -1
+          source .venv/bin/activate
+          python -I experiments/qs6c2_s1.py --fetch-lists  # first: a dead link stops before any data download
+          mkdir -p data/ext_qs6c2/raw
+          curl -sfL --retry 3 -o data/ext_qs6c2/raw/GSE253739_RAW.tar \
+            https://ftp.ncbi.nlm.nih.gov/geo/series/GSE253nnn/GSE253739/suppl/GSE253739_RAW.tar
+          curl -sfL --retry 3 -o data/ext_qs6c2/raw/starcode_outputs.zip https://ndownloader.figshare.com/files/44157638
+          curl -sfL --retry 3 -o data/ext_qs6c2/raw/FeatureReference_filtered.csv https://ndownloader.figshare.com/files/44157530
+          sha256sum -c sweeps/qs6c2_data.sha256
       - name: Run line ${{ matrix.line }}
         run: |
           source .venv/bin/activate  # lines may call plain python or uv run

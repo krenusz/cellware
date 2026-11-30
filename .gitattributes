@@ -1,2 +1,4 @@
 .githooks/* text eol=lf
+run_sweep.sh text eol=lf
+.github/workflows/*.yml text eol=lf
 sweeps/lsc_clone_map_d20.tsv -text
