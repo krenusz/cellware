@@ -16091,3 +16091,10 @@ SG_kit1 holds 25 spatial tables (labeller header check). `clone_id` there is lik
 - **Gates (fixed now):** unit floor passes if at least 75 clones have 5 or more cells; (c) passes if at least half of those clones are found in the day-0 bulk sample(s). Any fail closes C1 as failed_gate (COVERAGE updated).
 - **If all pass:** the balanced seal by clone (H24, partitions.balanced_split) is proposed to Bence before any statistic; S1 pre-registration follows on train only.
 - **Exposure:** as accepted for QS6; this step adds structure counts only.
+
+### QS6-C1 S0c Part A result (2026-11-30; Sonnet lane, local; structure only): gate (b) FAIL, C1 CLOSED failed_gate
+- **Bulk files (results_qs6c1/s0c_partA.json):** _1 7,834,276 lines, _4 1,120,965, _5 958,403. In every file, field 1 is 18 characters (ACGNT) and every line is a distinct barcode; field 2 is a unique running ID (GBC1, GBC2, ...), one line per ID. So field 2 is not a sample label, and the files carry no counts: each is a barcode list (presence only), not a per-sample readout.
+- **GEO map (47 samples):** no sample names a bulk file (per-sample supplementary field empty for all); titles give day 0 for 9 samples and a later day for 6, the rest unparsed or withheld by the sensitive filter. No file can be tied to a sample or a time point (a bare digit match in titles is not a map).
+- **Gate (b), as pre-registered:** neither a day-0 bulk sample nor a later-day bulk sample can be named, so (b) FAILS and C1 closes as failed_gate. Part B was not run. No start clone was counted, nothing was joined, no outcome was read.
+- **Note for any reopening (not run, needs Bence and a new pre-registration):** the files look like per-experiment barcode reference lists; a per-clone later readout, if any, would sit in the later single-cell objects, which stay undownloaded. A route would be: start clones from P0_EXP1B on Actions, balanced seal by clone, then names-only checks of the later objects.
+- **Exposure:** as accepted for QS6; this step added structure counts and the GEO sample time labels only.
