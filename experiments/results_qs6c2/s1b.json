@@ -1,0 +1,174 @@
+{
+ "calibration": [
+  {
+   "beta": 0.25,
+   "mean_delta": -0.015008
+  },
+  {
+   "beta": 0.5,
+   "mean_delta": -0.015191
+  },
+  {
+   "beta": 0.75,
+   "mean_delta": -0.015841
+  },
+  {
+   "beta": 1.0,
+   "mean_delta": -0.010687
+  },
+  {
+   "beta": 1.25,
+   "mean_delta": -0.00771
+  },
+  {
+   "beta": 1.5,
+   "mean_delta": -0.006271
+  },
+  {
+   "beta": 2.0,
+   "mean_delta": 0.002593
+  },
+  {
+   "beta": 2.5,
+   "mean_delta": 0.007821
+  },
+  {
+   "beta": 3.0,
+   "mean_delta": 0.011501
+  },
+  {
+   "beta": 4.0,
+   "mean_delta": 0.014202
+  }
+ ],
+ "choices": {
+  "arm_coding": "drop_first",
+  "beta_grid": [
+   0.25,
+   0.5,
+   0.75,
+   1.0,
+   1.25,
+   1.5,
+   2.0,
+   2.5,
+   3.0,
+   4.0
+  ],
+  "beta_nsim": 100,
+  "beta_tol": 0.01,
+  "cpm_total": "exclude_sealed",
+  "cycle_g2m_count": 54,
+  "cycle_hash": "sha256:6557fe2a2761d1550d41edf61b26c6d5ec9b42b4933d56c3161164a595f145ab",
+  "cycle_member": "regev_lab_cell_cycle_genes.txt",
+  "cycle_removal": "before",
+  "cycle_s_count": 43,
+  "cycle_score": "sum",
+  "cycle_total_count": 97,
+  "cycle_url": "https://www.dropbox.com/s/3dby3bjsaf5arrw/cell_cycle_vignette_files.zip?dl=1",
+  "daughter_run3": "plain_only",
+  "fit_cells": "all_train",
+  "half_cells_feature": "half",
+  "half_fit": "ceil",
+  "half_pca": "train",
+  "half_split": "per_sim",
+  "hvg_batch": "arm",
+  "hvg_flavor": "seurat",
+  "look_se": "sqrt_n",
+  "numbered_run3": "include",
+  "oof_agg": "mean_auc",
+  "pca_fit": "cells",
+  "pca_scale": "zscore",
+  "planted_m0_half": "half2",
+  "planted_pc_scale": "sim",
+  "std_dummies": "no",
+  "stop_rule": "when_m_is_5",
+  "target_sum": 10000,
+  "test": "boot_lower"
+ },
+ "expression": {
+  "3": {
+   "fit_cells": 2217,
+   "g2m_genes_found": 52,
+   "hvg_used": 2000,
+   "mito_rows": 13,
+   "s_genes_found": 42
+  },
+  "5": {
+   "fit_cells": 2217,
+   "g2m_genes_found": 52,
+   "hvg_used": 2000,
+   "mito_rows": 13,
+   "s_genes_found": 42
+  }
+ },
+ "k_by_m": {
+  "3": 2,
+  "5": 3
+ },
+ "rows": {
+  "3": 111,
+  "5": 74
+ },
+ "script_sha256": "7b08a4c13794bf3c4099a0db85ba6ace14f6adf966939f2df504a291a7dd4807",
+ "settings": {
+  "beta_steps": 8,
+  "cycle_present_min": 0.8,
+  "fpr_max": 0.05,
+  "leak_excess": 0.02,
+  "leak_max": 0.02,
+  "n_hvg": 2000,
+  "n_pc": 5,
+  "nboot": 1000,
+  "nfold": 5,
+  "nrep": 20,
+  "nsim": 200,
+  "power_drop": 0.1,
+  "unexplained_max": 0.5
+ },
+ "stage": "s1b",
+ "status": "stop: the beta target is not bracketed by the grid",
+ "versions": {
+  "anndata": "0.13.4",
+  "numpy": "2.5.4",
+  "pandas": "3.1.0",
+  "python": "3.12.16",
+  "scanpy": "1.12.6",
+  "scikit-learn": "1.9.1",
+  "scipy": "1.18.1"
+ },
+ "worlds": {
+  "growth": {
+   "3": {
+    "degenerate": 0,
+    "mean_delta": -0.013108,
+    "reject_share": 0.0,
+    "sd_delta": 0.016128,
+    "sims": 200
+   },
+   "5": {
+    "degenerate": 0,
+    "mean_delta": -0.015456,
+    "reject_share": 0.01,
+    "sd_delta": 0.028606,
+    "sims": 200
+   }
+  },
+  "leak": {
+   "3": {
+    "degenerate": 0,
+    "mean_delta": -0.008453,
+    "reject_share": 0.0,
+    "sd_delta": 0.012837,
+    "sims": 200
+   },
+   "5": {
+    "degenerate": 0,
+    "mean_delta": -0.011518,
+    "reject_share": 0.015,
+    "sd_delta": 0.034732,
+    "sims": 200
+   }
+  }
+ }
+}
