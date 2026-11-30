@@ -16,6 +16,7 @@ while [ $# -gt 0 ]; do
     --qs6c2) args+=(-f qs6c2=true) ;;
     --qs6c2-env) args+=(-f qs6c2_env=true) ;;
     --r) args+=(-f r=true) ;;
+    --qs6c1-env) args+=(-f qs6c1_env=true) ;;
     --lines) args+=(-f "lines=$2"); lines=$2; shift ;;
     --guard) guard=$2; shift ;;  # cancel once fewer than N seeds can pass the gate
     *) echo "unknown option $1" >&2; exit 2 ;;

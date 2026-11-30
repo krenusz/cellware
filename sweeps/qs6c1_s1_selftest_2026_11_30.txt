@@ -1,0 +1,2 @@
+# QS6-C1-S1 selftest: synthetic data only, no download of any object. Flag: --qs6c1-env
+[experiments/results_qs6c1/s1/selftest_actions.json] Rscript experiments/qs6c1_s1.R selftest
