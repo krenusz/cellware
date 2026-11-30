@@ -1,0 +1,15 @@
+{
+ "n_cells": 9395,
+ "cells_by_barcode_num": {"0": 0, "1": 8426, "2plus": 969, "NA": 0},
+ "n_clones": 3961,
+ "clone_size_bins": {"1": 2141, "2-4": 1474, "5-9": 304, "10-19": 39, "20+": 3},
+ "clones_ge5_cells": 346,
+ "floor_75_clones_ge5_met": true,
+ "n_sample_id": 2,
+ "cells_per_sample_id": {"1": 5883, "2": 3512},
+ "clones_ge5_per_majority_sample": {"1": 269, "2": 77},
+ "barcode_length_min": 7,
+ "barcode_length_max": 10,
+ "barcode_alphabet": "0123456789BCG"
+}
+
