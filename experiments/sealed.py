@@ -101,7 +101,9 @@ DATASETS = {
                  "those clones in the day-0 bulk sample(s) only; no later-day bulk sample joined. Amendment 1 R0 "
                  "(2026-11-30, Bence: \"Run R0\"): the same start-object counts without any bulk join, plus a "
                  "clone-to-size map (barcode, start cell count, majority sample.id) used only for the seal. "
-                 "timecourse_EXP1B.Rds not downloaded before the seal is committed.",
+                 "timecourse_EXP1B.Rds not downloaded before the seal is committed. SEALED 2026-11-30 (Bence: "
+                 "\"Yes, seal\") by clone: partitions.py qs6c1_clone, map partition_maps/partition_qs6c1_clone.tsv; "
+                 "any later object is read only through train_only / the oracle for A/B/C.",
     "ext_wide_g2_w6": "Dryad 10.5061/dryad.f1vhhmh26 (CC0) W6: the record's dataset zip (celltracks.xlsx plus README, "
                       "106 MB), downloaded by Bence 2026-11-28 (Bence: \"I'll download W6\"; DS-WIDE-G2 amendment 1), "
                       "sha256 in data/ext_wide_g2_w6/raw/SHA256SUMS. Structure only until partitioned: member list, "

@@ -1,0 +1,35 @@
+{
+ "salt": "qs6c1",
+ "map_sha256": "876fb3407e21437707acffd7cc7af1c68cec7b8a90a7bb82135974f7adbf2e4f",
+ "input_sha256": "7ff34eb9c35b2e275f20dfbd685635810c7c3b8f0e7a1e530f9ebee27e29bee4",
+ "clones_per_partition": {
+  "train": 1585,
+  "A": 792,
+  "B": 792,
+  "C": 792
+ },
+ "clones_ge5_per_partition": {
+  "train": 139,
+  "A": 69,
+  "B": 69,
+  "C": 69
+ },
+ "clones_ge5_per_partition_by_sample": {
+  "train": {
+   "1": 107,
+   "2": 32
+  },
+  "A": {
+   "1": 54,
+   "2": 15
+  },
+  "B": {
+   "1": 54,
+   "2": 15
+  },
+  "C": {
+   "1": 54,
+   "2": 15
+  }
+ }
+}

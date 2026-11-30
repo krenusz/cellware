@@ -250,6 +250,20 @@ PARTITIONED = {
                           "reanalyses (Carta, doi 10.1038/s41592-025-02903-z; TROUPE, preprint 10.64898/2025.12.09.693214), "
                           "claims level (CAND-Y-P1)",
     },
+    "qs6c1_clone": {
+        "salt": "qs6c1",
+        "unit": "start clone of the QS6-C1 start object (Zenodo 10912157 P0_EXP1B.Rds): a library barcode ID "
+                "(expr.GBC.list) among cells with exactly one barcode; strata = majority sample.id, size = start "
+                "cell count; cells with 2+ barcodes have no unit. The seal holds for that ID in every later object "
+                "of the same record, including timecourse_EXP1B.Rds",
+        "fixed_file": "partition_maps/partition_qs6c1_clone.tsv",
+        "files": ["Zenodo 10912157 objects, read only on GitHub Actions, never copied into this repo"],
+        "sealed_on": "2026-11-30",
+        "prior_exposure": "source abstract and result-level sentences (QS6 screen); GEO series and sample titles and "
+                          "times; bulk barcode-list structure counts (S0b, S0c); start-object column names (S0b) and "
+                          "R0 structure counts (run 46454352659): barcode number per cell, clone sizes, sample.id "
+                          "counts. No later-sampling value read.",
+    },
     "mouse_gast_tree": {
         "salt": "cellware-mouse-gast-tree-v1",
         "unit": "track tree of the S-BIAD1682 manual tracks (DS-EMB-S): connected component of the spot graph, "
