@@ -1,0 +1,2 @@
+# QS6-C1 amendment 1 R1 (Bence: "Yes, run R1"): later-object structure + train-only library check. Download timecourse_EXP1B.Rds on the runner, check md5, read metadata only. Flag: --r
+[experiments/results_qs6c1/r1_raw.txt] Rscript experiments/qs6c1_r1.R
