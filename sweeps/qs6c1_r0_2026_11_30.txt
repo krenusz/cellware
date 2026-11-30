@@ -1,0 +1,2 @@
+# QS6-C1 amendment 1 R0 (Bence: "Run R0"): start-object clone counts. Download P0_EXP1B.Rds on the runner, check md5, read three metadata columns only. Flag: --r
+[experiments/results_qs6c1/r0_counts.json] Rscript experiments/qs6c1_r0.R
