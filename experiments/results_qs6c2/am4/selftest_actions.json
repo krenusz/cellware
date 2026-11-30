@@ -1,0 +1,29 @@
+{
+ "status": "selftest passed",
+ "groups": [
+  "open or unknown choices refuse the run",
+  "the real run's synthetic scoring and HVG check passes with scanpy",
+  "s1c refuses without --m/--k and without earlier results; stage order enforced",
+  "step0 and s1a read no expression; expression refuses before k",
+  "end to end step0 to s1c with scanpy; versions in every output; allow-list held; no archive name, gene name or clone ID in the outputs, and no gene name on stdout or stderr from step0 to s1b",
+  "leak test: changed non-train week-8 rows, week-4 expression and week-4 count rows leave all outputs byte-identical; a train change does not; with every row in the denominator the count change shows",
+  "growth-only world: mean delta AUC -0.0111 (limit 0.02)",
+  "planted world: beta 1.12, mean delta AUC 0.0408 on fresh seeds (target 0.06 +/- 0.03)",
+  "weighted AUC equals sklearn; banded distance equals a full DP on 120 synthetic pairs",
+  "list: one member of a checksum-pinned zip; wrong checksum, member, line count or dead link refused",
+  "decision rules: admissible k, readout checks, beta bracket and bisection, criteria 1-5, the m = 5 unusable branch, S1 stops",
+  "driver stops write a status and halt; s1c gates, mismatch refusal and checksum refusal fire"
+ ],
+ "seconds": 49.6,
+ "script_sha256": "469d95a61bb72a64a58abb5090314ce51c2139e145b3d64bf78f879228ea03df",
+ "versions": {
+  "python": "3.12.16",
+  "scanpy": "1.12.6",
+  "anndata": "0.13.4",
+  "scikit-learn": "1.9.1",
+  "pandas": "3.1.0",
+  "numpy": "2.5.4",
+  "scipy": "1.18.1"
+ },
+ "list_fetch": null
+}

@@ -1,0 +1,137 @@
+{
+ "arms": {
+  "arm1": {
+   "daughters": [
+    "d1",
+    "d2",
+    "d3"
+   ],
+   "numbered_week4_files": 24,
+   "train_assigned_cells": 689,
+   "train_clones_with_assigned_cell": 68
+  },
+  "arm2": {
+   "daughters": [
+    "d1",
+    "d2",
+    "d3"
+   ],
+   "numbered_week4_files": 2,
+   "train_assigned_cells": 410,
+   "train_clones_with_assigned_cell": 107
+  },
+  "arm3": {
+   "daughters": [
+    "d1",
+    "d2",
+    "d3"
+   ],
+   "numbered_week4_files": 3,
+   "train_assigned_cells": 1118,
+   "train_clones_with_assigned_cell": 100
+  }
+ },
+ "choices": {
+  "arm_coding": "drop_first",
+  "beta_grid": [
+   0.25,
+   0.5,
+   0.75,
+   1.0,
+   1.25,
+   1.5,
+   2.0,
+   2.5,
+   3.0,
+   4.0
+  ],
+  "beta_nsim": 100,
+  "beta_tol": 0.01,
+  "cpm_total": "exclude_sealed",
+  "cycle_g2m_count": 54,
+  "cycle_hash": "sha256:6557fe2a2761d1550d41edf61b26c6d5ec9b42b4933d56c3161164a595f145ab",
+  "cycle_member": "regev_lab_cell_cycle_genes.txt",
+  "cycle_removal": "before",
+  "cycle_s_count": 43,
+  "cycle_score": "sum",
+  "cycle_total_count": 97,
+  "cycle_url": "https://www.dropbox.com/s/3dby3bjsaf5arrw/cell_cycle_vignette_files.zip?dl=1",
+  "daughter_run3": "plain_only",
+  "fit_cells": "all_train",
+  "half_cells_feature": "half",
+  "half_fit": "ceil",
+  "half_pca": "train",
+  "half_split": "per_sim",
+  "hvg_batch": "arm",
+  "hvg_flavor": "seurat",
+  "look_se": "sqrt_n",
+  "numbered_run3": "include",
+  "oof_agg": "mean_auc",
+  "pca_fit": "cells",
+  "pca_scale": "zscore",
+  "planted_m0_half": "half2",
+  "planted_pc_scale": "sim",
+  "std_dummies": "no",
+  "stop_rule": "when_m_is_5",
+  "target_sum": 10000,
+  "test": "boot_lower"
+ },
+ "false_zero_rate": {
+  "3": {
+   "agreement": {
+    "unnumbered_nonzero__numbered_nonzero": 111,
+    "unnumbered_zero__numbered_nonzero": 14,
+    "unnumbered_zero__numbered_zero": 5
+   },
+   "clone_arms": 130,
+   "f": 0.146154,
+   "zero_unnumbered": 19
+  },
+  "5": {
+   "agreement": {
+    "unnumbered_nonzero__numbered_nonzero": 74,
+    "unnumbered_zero__numbered_nonzero": 3,
+    "unnumbered_zero__numbered_zero": 3
+   },
+   "clone_arms": 80,
+   "f": 0.075,
+   "zero_unnumbered": 6
+  }
+ },
+ "script_sha256": "469d95a61bb72a64a58abb5090314ce51c2139e145b3d64bf78f879228ea03df",
+ "settings": {
+  "beta_steps": 8,
+  "cycle_present_min": 0.8,
+  "fpr_max": 0.05,
+  "leak_excess": 0.02,
+  "leak_max": 0.02,
+  "n_hvg": 2000,
+  "n_pc": 1,
+  "nboot": 1000,
+  "nfold": 5,
+  "nrep": 20,
+  "nsim": 200,
+  "power_drop": 0.1,
+  "unexplained_max": 0.5
+ },
+ "stage": "step0",
+ "status": "ok",
+ "train_units_in_map": 242,
+ "versions": {
+  "anndata": "0.13.4",
+  "numpy": "2.5.4",
+  "pandas": "3.1.0",
+  "python": "3.12.16",
+  "scanpy": "1.12.6",
+  "scikit-learn": "1.9.1",
+  "scipy": "1.18.1"
+ },
+ "zero_read_check_3_4_cells": {
+  "explained_by_neither": 2,
+  "n": 13,
+  "unexplained_share": 0.153846,
+  "unmatched_clone_arms": 0,
+  "with_near_sequence": 1,
+  "with_numbered_reads": 11
+ }
+}

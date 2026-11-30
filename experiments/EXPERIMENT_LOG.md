@@ -16059,3 +16059,11 @@ SG_kit1 holds 25 spatial tables (labeller header check). `clone_id` there is lik
 - **Decision rule, fixed now:** if the 0.06 target is still not bracketed, S1 stops and QS6-C2 closes on the H19 power gate, with no further change to the model or the target. If it is bracketed, S1 continues exactly as pre-registered.
 - **Expectation, stated before the run:** the larger limit is probably the half-split attenuation. Clones have 3+ cells, so a half is 1-2 cells, and the planted PC1 is read from one half and fitted on the other. Removing four PCs should raise the ceiling by about 0.01, so a second stop is the likely outcome.
 - **Disclosed:** set after seeing synthetic calibration numbers. No real-outcome statistic exists.
+
+### QS6-C2-S1 amendment 4 result (2026-11-30): s1b STOPPED again; QS6-C2 CLOSED on the H19 power gate (no real outcome seen)
+- **Run:** Actions 46420652657 (sweeps/qs6c2_s1am4_2026_11_30.txt), script sha256 469d95a6..., outputs in results_qs6c2/am4/.
+- **Checks:** selftest passed. step0 and s1a equal the first run (242 train units in the map; m 3, k 2, 111 train clone-arms; same readout table).
+- **Calibration (M1 = M0 + PC1):** mean delta AUC by beta: 0.25 -0.003, 0.5 0.001, 1.0 0.008, 2.0 0.012, 3.0 0.015, 4.0 0.017. The 0.06 target is not bracketed, so s1b stops as pre-registered.
+- **What changed vs the first run:** the overfit penalty is gone (growth world mean delta -0.002, was -0.013), and the ceiling rose from 0.014 to 0.017, as expected (about +0.01 was stated before the run). The remaining limit is the half-split attenuation: the planted state is read from 1-2 cells per half.
+- **Decision (rule fixed in amendment 4, before the run):** S1 stops and QS6-C2 closes on the H19 power gate. No further change to the model or the target. No real-outcome statistic was computed; no week-8 file was opened for outcomes; A/B/C stay sealed and unspent.
+- **Coverage:** QS6-C2 status open -> underpowered.
