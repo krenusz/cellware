@@ -94,7 +94,11 @@ DATASETS = {
                  "delimiter, header or field names, rows and columns per file, the object's class, slot names, "
                  "cell count and metadata column names with their storage types; no cell value, level, count "
                  "or outcome. Timecourse objects not downloaded. A balanced seal by clone (H24) comes before any "
-                 "statistic.",
+                 "statistic. S0c (pre-registered 2026-11-30, Bence: \"Yes, S0c\") also allows: per bulk file, "
+                 "lines, distinct field-1 values, field-1 length and alphabet, field-2 labels with lines per label; "
+                 "in the start object, cells by barcode number, clone count, cells-per-clone bins, clones with >= 5 "
+                 "cells, sample.id count and cells per sample.id, barcode length and alphabet, and the join share of "
+                 "those clones in the day-0 bulk sample(s) only; no later-day bulk sample joined.",
     "ext_wide_g2_w6": "Dryad 10.5061/dryad.f1vhhmh26 (CC0) W6: the record's dataset zip (celltracks.xlsx plus README, "
                       "106 MB), downloaded by Bence 2026-11-28 (Bence: \"I'll download W6\"; DS-WIDE-G2 amendment 1), "
                       "sha256 in data/ext_wide_g2_w6/raw/SHA256SUMS. Structure only until partitioned: member list, "
