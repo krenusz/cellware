@@ -1,0 +1,95 @@
+{
+ "columns": [
+  {
+   "name": "orig.ident",
+   "type": "integer/factor"
+  },
+  {
+   "name": "nCount_RNA",
+   "type": "double/numeric"
+  },
+  {
+   "name": "nFeature_RNA",
+   "type": "integer/integer"
+  },
+  {
+   "name": "sample.id",
+   "type": "integer/integer"
+  },
+  {
+   "name": "sample.name",
+   "type": "character/character"
+  },
+  {
+   "name": "UMIcount",
+   "type": "integer/integer"
+  },
+  {
+   "name": "readcount",
+   "type": "integer/integer"
+  },
+  {
+   "name": "expr.GBC.num",
+   "type": "integer/integer"
+  },
+  {
+   "name": "expr.GBC.list",
+   "type": "character/character"
+  }
+ ],
+ "labels": [
+  {
+   "column": "orig.ident",
+   "value": "SeuratProject",
+   "cells": 10698
+  },
+  {
+   "column": "sample.id",
+   "value": "1",
+   "cells": 1717
+  },
+  {
+   "column": "sample.id",
+   "value": "2",
+   "cells": 1828
+  },
+  {
+   "column": "sample.id",
+   "value": "3",
+   "cells": 4388
+  },
+  {
+   "column": "sample.id",
+   "value": "4",
+   "cells": 2765
+  },
+  {
+   "column": "sample.name",
+   "value": "T13",
+   "cells": 4388
+  },
+  {
+   "column": "sample.name",
+   "value": "T17",
+   "cells": 2765
+  },
+  {
+   "column": "sample.name",
+   "value": "T3",
+   "cells": 1717
+  },
+  {
+   "column": "sample.name",
+   "value": "T9",
+   "cells": 1828
+  }
+ ],
+ "class": "Seurat",
+ "n_cells": "10698",
+ "n_columns": "9",
+ "barcode_column": "expr.GBC.list",
+ "gate_c_n_train_ids": "139",
+ "gate_c_n_found": "99",
+ "gate_c_share": "0.7122",
+ "n_redactions": 0
+}
