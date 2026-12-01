@@ -1,0 +1,2 @@
+# QS6-C1-S1c: real train data, train aggregates only. Flag: --qs6c1-env
+[experiments/results_qs6c1/s1/s1c.json] Rscript experiments/qs6c1_s1.R s1c
