@@ -16222,3 +16222,13 @@ SG_kit1 holds 25 spatial tables (labeller header check). `clone_id` there is lik
 - Pre-flight: unit = per record; readout = source-stated counts; used data = QS6's pool and logged numbers first; power = computed first, by rule; exposure = claims level; literature = not re-searched (QS6's recall fails stand, so a P0 null is about this pool only); readout gate = per survivor at H21.
 - Compute: none beyond lookups and power.py.
 - Practice: neutral wording, accessions and DOIs only; COVERAGE row before the screen; coverage check; no outreach.
+
+### QS7 P0 result (2026-12-01; Haiku lookup lane, one pass per record; Opus applied the bar): mostly unresolved; 2 provisional passes, both in the excluded domain
+- **Lookup coverage:** Europe PMC full text returned HTTP 500 on every attempt, so no open full text was read; counts come from GEO record text and abstracts only. Unfiltered notes in the scratchpad, not the repo.
+- **P0 (r_min <= 0.25, about N >= 1,275 stated units; upper bound):**
+  - *Provisional pass, total clones only, vague wording:* GSE171833 (stated "thousands" of clones) and doi 10.1038/s41586-023-06342-8 (stated "hundreds of thousands" of clones). Both are total clone counts, not units with an early profile, an early growth measure and a later fate, so the real N is lower by an unknown factor. Both belong to the pre-treatment-state class (K2 unclear; the in-hand set of that class had its pre-treatment predictivity read as growth fitness by its own preprint) and to the excluded domain.
+  - *Fail:* GSE299096 (3 matched clone pairs, bulk).
+  - *Unresolved, no count stated in the GEO text or abstract:* the other 22 pool records and both watch-list preprints (24). Three give only a fraction or frequency, not a count (GSE262606, GSE161299, doi 10.64898/2026.10.21.760611). Zenodo 18889052 is restricted with no files (K6 fail as it stands). The protocol's source study is likely doi 10.1038/s41586-021-03796-6 (lookup lane's judgement, not checked).
+  - *Logged numbers:* H1 (chspctrack) r_min 0.53 at its B look: fail.
+- **Reading:** P0 is not informative yet for 24 of 27 records, because the counts sit in methods and full text, which failed to load. A retry of the failed full-text fetches (as in QS6, disclosed as a retry, not an extra lookup) would resolve most of them. The two provisional passes need Bence's answer on the excluded domain for QS7 before any step past this screen.
+- **Exposure added:** claims level only (stated totals, time points, data statements). A, B, C of every in-hand set sealed and unspent.
