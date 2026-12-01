@@ -1,0 +1,149 @@
+{
+  "stage": "s1c",
+  "script_sha256": "c241760d313e4aa4e32f46b6c9466efb7cc0769fb346f621c09b2e1799f96a65",
+  "versions": {
+    "R": "R version 4.5.2 (2025-10-31)",
+    "Seurat": "6.0.1",
+    "SeuratObject": "5.4.0",
+    "sandwich": "3.1.3",
+    "Matrix": "1.7.6",
+    "jsonlite": "2.0.0",
+    "package_snapshot": "https://packagemanager.posit.co/cran/__linux__/resolute/2026-11-27",
+    "rng": "Mersenne-Twister, Inversion, Rejection"
+  },
+  "choices": {
+    "qc_log": "mean_of_log",
+    "gene_match": "ignore_case",
+    "test_ref": "t",
+    "bad_sim": "not_rejected",
+    "s1c_power_n": "n_minus_covariates"
+  },
+  "settings": {
+    "n_train": 139,
+    "min_start_cells": 5,
+    "scale_factor": 10000,
+    "n_hvg": 2000,
+    "seed": 6301,
+    "nsim": 1000,
+    "rho": 0.25,
+    "n_ab": 138,
+    "n_a": 69,
+    "alpha_two": 0.05,
+    "alpha_one": 0.025,
+    "fpr_max": 0.06,
+    "power_min": 0.8,
+    "y_pos_min": 30,
+    "y_zero_min": 20,
+    "nfold": 5,
+    "nrep": 20,
+    "effect_share": 0.5,
+    "leverage_tol": 1e-08,
+    "later_times": ["T3", "T9", "T13", "T17"],
+    "quantiles": [0.1, 0.25, 0.5, 0.75, 0.9]
+  },
+  "md5_checked": true,
+  "n_clones": 139,
+  "state": {
+    "n_cells": 994,
+    "n_genes": 19803,
+    "n_listed_cycling": 97,
+    "n_cycling_removed": 97,
+    "n_variable_genes": 2000,
+    "pc1_variance_share": 0.0388299164244717
+  },
+  "covariates_used": ["stratum", "log_size", "s_score", "g2m_score", "log_ncount", "log_nfeature"],
+  "pc1": {
+    "coef": 0.0150379949926613,
+    "se_hc3": 0.0201836959630044,
+    "t": 0.745056555559754,
+    "df": 131,
+    "p_two_sided": 0.457572148120819,
+    "partial_r": 0.066126890555197,
+    "direction": "positive"
+  },
+  "m0": {
+    "r2": 0.115027882955723,
+    "coefficients": {
+      "(Intercept)": {
+        "coef": 8.08520866564645,
+        "se_hc3": 10.1883960126703
+      },
+      "stratum": {
+        "coef": 0.0143008828217305,
+        "se_hc3": 0.183885534668563
+      },
+      "log_size": {
+        "coef": 0.725886692268485,
+        "se_hc3": 0.204655795556788
+      },
+      "s_score": {
+        "coef": 3.85625511255559,
+        "se_hc3": 1.99469434683978
+      },
+      "g2m_score": {
+        "coef": 0.202541094874403,
+        "se_hc3": 0.859997064533185
+      },
+      "log_ncount": {
+        "coef": 0.768604593416995,
+        "se_hc3": 1.20464355991557
+      },
+      "log_nfeature": {
+        "coef": -1.97758129981677,
+        "se_hc3": 2.59624883027835
+      }
+    }
+  },
+  "m1": {
+    "r2": 0.118897658634324,
+    "coefficients": {
+      "(Intercept)": {
+        "coef": 10.8419864525559,
+        "se_hc3": 11.739135872425
+      },
+      "stratum": {
+        "coef": 0.0117995349401739,
+        "se_hc3": 0.187176508440132
+      },
+      "log_size": {
+        "coef": 0.700534056533031,
+        "se_hc3": 0.214979332527542
+      },
+      "s_score": {
+        "coef": 3.11261776479651,
+        "se_hc3": 2.3939763429167
+      },
+      "g2m_score": {
+        "coef": 0.0345661123007999,
+        "se_hc3": 0.890996307023161
+      },
+      "log_ncount": {
+        "coef": 1.07646944408295,
+        "se_hc3": 1.32842694583322
+      },
+      "log_nfeature": {
+        "coef": -2.6778226474946,
+        "se_hc3": 2.93184763227893
+      },
+      "pc1": {
+        "coef": 0.0150379949926613,
+        "se_hc3": 0.0201836959630044
+      }
+    }
+  },
+  "out_of_fold_reported_only": {
+    "m0": 0.0143514167251501,
+    "m1": 0.00290925010849856,
+    "delta": -0.0114421666166515
+  },
+  "look": {
+    "n_look": 138,
+    "n_given_to_power": 132,
+    "effect": 0.0330634452775985,
+    "power": 0.0565629032131689,
+    "power_min": 0.8
+  },
+  "gate": {
+    "pass": false
+  }
+}
