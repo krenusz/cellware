@@ -52,7 +52,7 @@ Closed chapter plans and the 2023-24 setup moved to `PROGRAM_HISTORY.md` on 2026
 
 ## Retro (standing steps, from 2026-11-04)
 1. Write `RETRO_<date>.md`: what went well, what went badly, decisions.
-2. **Literature gap map:** run `uv run python experiments/lit_gap.py`. (Decision 15, Bence 2026-11-27: "Adopt both (Rec.)": rerun it only when its SEEDS or `lit/read.txt` changed since the last map; otherwise cite that map.) It maps the citation
+2. **Literature gap map:** run `uv run python experiments/lit_gap.py`. (Decision 15, Bence 2026-11-27: "Adopt both (Rec.)": rerun it only when its SEEDS or `lit/read.txt` changed since the last map; otherwise cite that map.) Also run the question-weighted map for the current chapter question: `uv run python experiments/lit_gap.py --focus NAME` (decision 21, adopted 2026-12-02, Bence: "Yes, add it"; NAME is a key of FOCUS in the script, add one if the question is new; same rerun rule). The retro's gap-map section lists its on-question titles separately. It maps the citation
    neighbourhood of the core papers (SEEDS in the script) through the free OpenAlex API, ranks
    unread papers by how many open questions they touch, and marks each open access or paywalled
    (by publisher). Read the top open-access ones, add DOIs read to `experiments/lit/read.txt`,
