@@ -16246,3 +16246,10 @@ SG_kit1 holds 25 spatial tables (labeller header check). `clone_id` there is lik
 - **Inputs (claims level, lookup lane):** C = stated total clones; E = single-cell profiles stated at the earliest profiled time point; L = cells or reads stated at the later fate time point. A missing input means the record is unresolved, not passed.
 - **Model:** cells sampled uniformly across equal clones. A clone is eligible if it has at least 3 early profiles and is seen at least once later: N_eff = C x P(Poisson(E/C) >= 3) x P(Poisson(L/C) >= 1). Equal clone sizes are an upper bound, because skew lowers N_eff.
 - **Pass P1 if N_eff >= 1,275** (the P0 bar). Else fail, final for QS7.
+
+### QS7 P1 result (2026-12-02; Haiku lookup lane from Europe PMC full text, Opus computed N_eff under the d89fc9f rule)
+- **Record 7 (PMC9968323): fail.** C about 1.2 million barcodes, E 191 day-0 cells in trees, L 2,362 day-5 cells. E/C is near 0, and 191 cells cannot give 3 profiles to more than 63 clones. N_eff is about 0.
+- **Record 12 (PMC11008053): fail.** C 2,336, E at most 4,101 cells (all four days pooled, so an upper bound), L 228 clones captured at the later single-cell point. P(>= 3 early) at most 0.26, so at most 602 clones, and fate is capped at 228. N_eff is at most 228.
+- **Record 16 (PMC10628298): unresolved.** C 19,740 lineages, E 40,021 cells at a single time point (day 5), L not stated. The early side alone would give about 6,575. But the source states no separate later fate point, so there is no early-to-later pair as stated.
+- **GSE171833 and doi 10.1038/s41586-023-06342-8: unresolved.** Full text failed again (HTTP 500, then a landing page). The GEO text page served a CAPTCHA; the lookup lane did not get past it.
+- **P1:** 0 pass, 2 fail, 3 unresolved. Exposure: claims level. A, B, C sealed and unspent.
