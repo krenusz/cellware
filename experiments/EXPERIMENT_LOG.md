@@ -16253,3 +16253,8 @@ SG_kit1 holds 25 spatial tables (labeller header check). `clone_id` there is lik
 - **Record 16 (PMC10628298): unresolved.** C 19,740 lineages, E 40,021 cells at a single time point (day 5), L not stated. The early side alone would give about 6,575. But the source states no separate later fate point, so there is no early-to-later pair as stated.
 - **GSE171833 and doi 10.1038/s41586-023-06342-8: unresolved.** Full text failed again (HTTP 500, then a landing page). The GEO text page served a CAPTCHA; the lookup lane did not get past it.
 - **P1:** 0 pass, 2 fail, 3 unresolved. Exposure: claims level. A, B, C sealed and unspent.
+
+### QS7 re-gate of the 2 domain records (2026-12-02; Bence: "Yes, re-gate", under decision 20; Haiku lookup lane)
+- **GSE171833 / PMC8691751: still unresolved.** Full text HTTP 500 twice, no preprint version, and NCBI eutils lists 1 GEO sample. A single sample hints at one profiled time point (not checked).
+- **doi 10.1038/s41586-023-06342-8 / PMC10628994: still unresolved.** Full text HTTP 500 twice, no preprint version, no GEO accession in hand.
+- **QS7 standing:** 0 passes; P1 fails 2; unresolved 3 (record 16 and these two) plus 18 records still unresolved at P0. The server-side failures persist across 2 days. Exposure: claims level. A, B, C sealed and unspent.
