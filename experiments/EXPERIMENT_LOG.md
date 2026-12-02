@@ -16267,3 +16267,10 @@ SG_kit1 holds 25 spatial tables (labeller header check). `clone_id` there is lik
 - lit_gap.py: new FOCUS group state_beyond_growth (clone size, early state predicting later fate, repeated time points). With --focus NAME its hits count 3 times and a row must hit it. Usage: lit_gap.py --focus state_beyond_growth.
 - First run: 87 of 93 seeds, 16,211 works, 1,171 hit the focus plus one other question; top 40 unread all open access. File lit/gap_2026-12-02_state_beyond_growth.md (not committed, as usual).
 - On-question by title (claims-level look next): doi 10.1371/journal.pbio.3003960 (2026, early marker level predicts later lineage potential in gastruloids); doi 10.64898/2026.02.23.707349 (2026 preprint, methylation-barcode lineage tracing in vivo); doi 10.1101/2020.06.19.162032 (organoid lineage recording over time); doi 10.1242/dev.202836 (differential proliferation in axial extension). The rest are decision letters, reviews and methods.
+
+### Decision 21 follow-up: claims-level read of the 4 on-question works (2026-12-02; Bence: "Yes, read the 4"; abstracts via the Haiku lookup lane, Opus read)
+- doi 10.1371/journal.pbio.3003960 (2026): early reporter levels in single progenitors are linked to their later clonal output (clonal plating, live imaging). Published in kind for marker-level prediction; no counts stated, so no power read; not a source.
+- doi 10.64898/2026.02.23.707349 (2026 preprint): serial samples tracked over years; no early-state to later-fate link per clone. Not on-question.
+- doi 10.1101/2020.06.19.162032 (2020 preprint): organoid lineage recording with live tracking; clone position linked to region, no early per-clone state. Not on-question.
+- doi 10.1242/dev.202836 (2024): imaging plus continuum model; no per-unit link. Not on-question.
+- Result: nothing new for QS7 or a candidate. The first work is noted as published in kind (marker level, single progenitors).
