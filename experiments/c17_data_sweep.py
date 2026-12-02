@@ -629,12 +629,16 @@ def process(raw, known, keep=("lineage",), attrition=None):
         if not acc:
             att["no_accession"] += 1
             continue
-        if TITLE_DROP.search(r.get("title") or "") or SUMMARY_DROP.search(r.get("summary") or ""):
+        # Decision 20 (2026-12-02, Bence: "2"): domain records are flagged, not dropped; title masked.
+        domain = bool(TITLE_DROP.search(r.get("title") or "") or SUMMARY_DROP.search(r.get("summary") or ""))
+        if domain:
             dropped += 1
             att["excluded_domain"] += 1
-            continue
         text = f"{r.get('title', '')} {r.get('summary', '')}"
         fl = flags_of(text) + (wide_flags_of(text) if wide else [])
+        if domain:
+            fl = fl + ["domain_flag"]
+            r = {**r, "title": "[domain-flagged title withheld]"}
         if not any(k in fl for k in keep):
             att["no_keep_flag"] += 1
             continue
@@ -642,7 +646,7 @@ def process(raw, known, keep=("lineage",), attrition=None):
         if rec is None:
             rec = {"source": r["source"], "accession": acc, "title": CELL_LINE.sub("[line]", r.get("title") or ""),
                    "year": r.get("year"), "n_samples": r.get("n_samples"), "organism": r.get("organism"),
-                   "flags": fl, "score": sum({**WEIGHTS, **WIDE_WEIGHTS}[f] for f in fl), "known": acc in known,
+                   "flags": fl, "score": sum({**WEIGHTS, **WIDE_WEIGHTS}.get(f, 0) for f in fl), "known": acc in known,
                    "queries": []}
             rec["pluripotent_candidate"] = all(f in fl for f in ("pluripotent_or_organoid", "split_or_memory"))
             out[acc] = rec

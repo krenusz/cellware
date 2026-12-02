@@ -11,7 +11,7 @@ Does one generative clone model with shared rules and per-system scales predict 
 ## Steps (H19: test within 3 steps after S0)
 - **S0 (this step; no statistic, no sealed read):**
   1. Inventory: per system, can the core express it (configuration exists / needs a time-split or tree-emission step / cannot), unit, partition status, readout, size.
-  2. Exclusions: data sets in excluded domains are not used (standing rule).
+  2. Exclusions: ~~data sets in excluded domains are not used (standing rule).~~ Dropped 2026-12-02 (decision 20, Bence: "2"): no quote set it; domain records are now flagged (`domain_flag`, title withheld) and go through the normal gates.
   3. Join plan: find a TF perturbation data set with per-cell guide calls and a lineage system it can be projected onto (candidates: the cortical Perturb-seq + lineage set; the embryoid TF screen lacks per-cell guides in its processed files).
   4. Pre-register S1-S3 with H15 pre-flight, H21 readout gate, H22 unit per system and power from power.py.
 - **S1:** joint hierarchical fit on train portions only (Actions). Shared hyperparameters for memory per division and per event, instruction and selection scales; per-system nuisance.
