@@ -209,6 +209,11 @@ before every look and refuses on any failure.
        would add. If it adds only a disciplined replication, say so up front; Bence decides.
   - **Hold-out limit:** reading stops at any section, figure or table that reports the outcome of a sealed
     test (H9). The proposal lists what was skipped for that reason.
+  - **Power first (decision 18, RETRO_2026-12-01; adopted 2026-12-02, Bence: "1"):** before any download,
+    structure step, seal or pre-registration for a new candidate, compute r_min from the source-stated N
+    under the S1c look rule (power.py, 0.5 shrink). Go on only if r_min <= 0.25 (about N >= 1,275 eligible
+    units). A total count is an upper bound; if it passes, the next step is the QS7-P1 simulation
+    (N_eff from stated cells per time point), still before any data step.
   - **Enforced by the commit-msg hook:** a FOCUS.json change that opens a new chapter is refused unless
     FOCUS.json holds non-empty `value` and `literature` fields.
 - **H21 Readout gate.** (RETRO_2026-11-11b/c; C9-S1 passed the scan with a degenerate outcome; 11-04, B26,
