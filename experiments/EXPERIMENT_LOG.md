@@ -16240,3 +16240,9 @@ SG_kit1 holds 25 spatial tables (labeller header check). `clone_id` there is lik
   - *Provisional pass, total only:* record 7 (about 1.2 million barcodes, day 0 and day 5), record 12 (2,336 initial clones, 192 at the later point), record 16 (19,740 lineages; only 8 named with a profile and a fate). Totals, not units with an early profile, early growth and later fate. Domain status not checked.
   - *Still not stated:* records 11 and 24 (no count in the sentences returned).
 - **P0 now:** 5 provisional passes (all total only), 4 fails, 18 unresolved. Exposure: claims level (stated counts). A, B, C of every in-hand set sealed and unspent.
+
+### QS7 P1 simulation rule (pre-registered 2026-12-02 before any cell counts were looked up; Bence: "Simulate the 5")
+- **Records:** the 5 provisional P0 passes (GSE171833; doi 10.1038/s41586-023-06342-8; retry records 7, 12, 16).
+- **Inputs (claims level, lookup lane):** C = stated total clones; E = single-cell profiles stated at the earliest profiled time point; L = cells or reads stated at the later fate time point. A missing input means the record is unresolved, not passed.
+- **Model:** cells sampled uniformly across equal clones. A clone is eligible if it has at least 3 early profiles and is seen at least once later: N_eff = C x P(Poisson(E/C) >= 3) x P(Poisson(L/C) >= 1). Equal clone sizes are an upper bound, because skew lowers N_eff.
+- **Pass P1 if N_eff >= 1,275** (the P0 bar). Else fail, final for QS7.
