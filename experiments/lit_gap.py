@@ -328,6 +328,15 @@ FOCUS = {
 }
 FOCUS_WEIGHT = 3
 
+# Review notes are not papers (2026-12-02, Bence: "Yes, filter"): decision letters, editor's
+# evaluations, author responses, peer-review reports (eLife sub-article DOIs end in .saN).
+REVIEW_NOTE = re.compile(r"^\s*(decision letter|editor'?s evaluation|author response|reviewer|peer review)", re.I)
+REVIEW_DOI = re.compile(r"\.sa\d+$")
+
+
+def review_note(title, doi):
+    return bool(REVIEW_NOTE.search(title or "") or REVIEW_DOI.search(doi or ""))
+
 
 def score(w, focus=""):
     text = f"{w.get('display_name') or ''} {abstract(w)}".lower()
@@ -397,6 +406,8 @@ def main(top=40, tag="", focus=""):
         if len(groups) < 2 or (focus and focus not in groups):
             continue
         doi = (w.get("doi") or "").replace("https://doi.org/", "").lower()
+        if review_note(w.get("display_name"), doi):
+            continue
         status, url, pub = access(w)
         rows.append(
             dict(
