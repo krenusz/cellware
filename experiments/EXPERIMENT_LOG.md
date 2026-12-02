@@ -16262,3 +16262,8 @@ SG_kit1 holds 25 spatial tables (labeller header check). `clone_id` there is lik
 ### Decision 19 adopted; QS7 stopped (2026-12-02; Bence: "Yes, adopt 19")
 - program.md H19: one retry per failed source, at least 6 h later; a second failure leaves the record unresolved and stops the screen for it.
 - QS7: the failed full-text records were retried (2026-12-01 and 2026-12-02), so decision 19 is spent for them. QS7 STOPPED: 0 pass, 2 fail, 21 unresolved, all on the watch list. A/B/C of every in-hand set sealed and unspent.
+
+### Decision 21 adopted: question-weighted gap map (2026-12-02; Bence: "Yes, decision 21")
+- lit_gap.py: new FOCUS group state_beyond_growth (clone size, early state predicting later fate, repeated time points). With --focus NAME its hits count 3 times and a row must hit it. Usage: lit_gap.py --focus state_beyond_growth.
+- First run: 87 of 93 seeds, 16,211 works, 1,171 hit the focus plus one other question; top 40 unread all open access. File lit/gap_2026-12-02_state_beyond_growth.md (not committed, as usual).
+- On-question by title (claims-level look next): doi 10.1371/journal.pbio.3003960 (2026, early marker level predicts later lineage potential in gastruloids); doi 10.64898/2026.02.23.707349 (2026 preprint, methylation-barcode lineage tracing in vivo); doi 10.1101/2020.06.19.162032 (organoid lineage recording over time); doi 10.1242/dev.202836 (differential proliferation in axial extension). The rest are decision letters, reviews and methods.

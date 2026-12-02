@@ -317,11 +317,28 @@ def abstract(w):
     return " ".join(t for _, t in pos)
 
 
-def score(w):
+# Decision 21 (RETRO_2026-12-01; adopted 2026-12-02, Bence: "Yes, decision 21"): the current chapter
+# question as its own keyword group. With --focus NAME its hits count FOCUS_WEIGHT times and the
+# group joins the row's topics, so a retro gets one reading list aimed at the question.
+FOCUS = {
+    "state_beyond_growth": [r"clone size", r"clonal (expansion|growth|output|size)", r"proliferat",
+                            r"(early|initial).{0,40}(state|transcriptom|profile).{0,60}(predict|fate|outcome)",
+                            r"predict.{0,40}(clonal|clone).{0,30}(fate|output|expansion)",
+                            r"(two|multiple|several) time ?points", r"same clone.{0,40}(later|time)"],
+}
+FOCUS_WEIGHT = 3
+
+
+def score(w, focus=""):
     text = f"{w.get('display_name') or ''} {abstract(w)}".lower()
     hits = {k: sum(bool(re.search(p, text)) for p in ps) for k, ps in TOPICS.items()}
+    if focus:
+        hits[focus] = sum(bool(re.search(p, text)) for p in FOCUS[focus])
     groups = [k for k, v in hits.items() if v]
-    return sum(min(v, 3) for v in hits.values()) + 2 * len(groups), groups
+    s = sum(min(v, 3) for v in hits.values()) + 2 * len(groups)
+    if focus and hits[focus]:
+        s += (FOCUS_WEIGHT - 1) * (min(hits[focus], 3) + 2)
+    return s, groups
 
 
 def read_dois():
@@ -348,7 +365,9 @@ def access(w):
     return ("open" if oa.get("is_oa") else "paywalled"), oa.get("oa_url"), pub
 
 
-def main(top=40, tag=""):
+def main(top=40, tag="", focus=""):
+    if focus and focus not in FOCUS:
+        raise SystemExit(f"unknown focus {focus!r}; known: {sorted(FOCUS)}")
     os.makedirs(LIT, exist_ok=True)
     pool, seed_ids, unresolved = {}, {}, []
     for name, doi in SEEDS.items():
@@ -374,8 +393,8 @@ def main(top=40, tag=""):
     for wid, (w, via) in pool.items():
         if wid.rsplit("/", 1)[-1] in seed_ids:
             continue
-        s, groups = score(w)
-        if len(groups) < 2:
+        s, groups = score(w, focus)
+        if len(groups) < 2 or (focus and focus not in groups):
             continue
         doi = (w.get("doi") or "").replace("https://doi.org/", "").lower()
         status, url, pub = access(w)
@@ -443,4 +462,11 @@ def main(top=40, tag=""):
 if __name__ == "__main__":
     import sys
 
-    main(tag=sys.argv[1] if len(sys.argv) > 1 else "")  # optional tag: a second map on the same day
+    args = sys.argv[1:]
+    focus = ""
+    if "--focus" in args:  # decision 21: lit_gap.py [tag] --focus NAME
+        i = args.index("--focus")
+        focus = args[i + 1]
+        del args[i : i + 2]
+    tag = args[0] if args else (focus if focus else "")  # optional tag: a second map on the same day
+    main(tag=tag, focus=focus)
