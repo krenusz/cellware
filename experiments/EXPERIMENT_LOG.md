@@ -16258,3 +16258,7 @@ SG_kit1 holds 25 spatial tables (labeller header check). `clone_id` there is lik
 - **GSE171833 / PMC8691751: still unresolved.** Full text HTTP 500 twice, no preprint version, and NCBI eutils lists 1 GEO sample. A single sample hints at one profiled time point (not checked).
 - **doi 10.1038/s41586-023-06342-8 / PMC10628994: still unresolved.** Full text HTTP 500 twice, no preprint version, no GEO accession in hand.
 - **QS7 standing:** 0 passes; P1 fails 2; unresolved 3 (record 16 and these two) plus 18 records still unresolved at P0. The server-side failures persist across 2 days. Exposure: claims level. A, B, C sealed and unspent.
+
+### Decision 19 adopted; QS7 stopped (2026-12-02; Bence: "Yes, adopt 19")
+- program.md H19: one retry per failed source, at least 6 h later; a second failure leaves the record unresolved and stops the screen for it.
+- QS7: the failed full-text records were retried (2026-12-01 and 2026-12-02), so decision 19 is spent for them. QS7 STOPPED: 0 pass, 2 fail, 21 unresolved, all on the watch list. A/B/C of every in-hand set sealed and unspent.

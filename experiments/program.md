@@ -214,6 +214,10 @@ before every look and refuses on any failure.
     under the S1c look rule (power.py, 0.5 shrink). Go on only if r_min <= 0.25 (about N >= 1,275 eligible
     units). A total count is an upper bound; if it passes, the next step is the QS7-P1 simulation
     (N_eff from stated cells per time point), still before any data step.
+  - **One retry (decision 19, RETRO_2026-12-01; adopted 2026-12-02, Bence: "Yes, adopt 19"):** a source
+    whose full text or record failed to load gets one retry, at least 6 h later. If it fails again, the
+    record stays unresolved (never passed) and the screen stops for it; it reopens only on a new
+    route to the source (watch list).
   - **Enforced by the commit-msg hook:** a FOCUS.json change that opens a new chapter is refused unless
     FOCUS.json holds non-empty `value` and `literature` fields.
 - **H21 Readout gate.** (RETRO_2026-11-11b/c; C9-S1 passed the scan with a degenerate outcome; 11-04, B26,
