@@ -16232,3 +16232,11 @@ SG_kit1 holds 25 spatial tables (labeller header check). `clone_id` there is lik
   - *Logged numbers:* H1 (chspctrack) r_min 0.53 at its B look: fail.
 - **Reading:** P0 is not informative yet for 24 of 27 records, because the counts sit in methods and full text, which failed to load. A retry of the failed full-text fetches (as in QS6, disclosed as a retry, not an extra lookup) would resolve most of them. The two provisional passes need Bence's answer on the excluded domain for QS7 before any step past this screen.
 - **Exposure added:** claims level only (stated totals, time points, data statements). A, B, C of every in-hand set sealed and unspent.
+
+### QS7 P0 full-text retry (2026-12-02; Bence: "Retry full-text fetches"; disclosed retry of 2026-12-01's HTTP 500s; script via curl, sentences read by the Haiku lookup lane, Opus applied the bar)
+- **Coverage:** 17 pool records with a PubMed id were retried. Full text came back for 8 (records 5, 7, 10, 11, 12, 16, 24, 25 of the P0 list). The others had no PMC full text (5) or failed again (4, HTTP 500 or timeout). The 7 GEO-only and preprint records were not in scope for this retry.
+- **P0 (about N >= 1,275 stated units):**
+  - *Fail:* record 5 (43 clones), record 10 (1,127 pre-treatment barcodes, under the bar even as an upper bound), record 25 (11 clones of at least 200 cells).
+  - *Provisional pass, total only:* record 7 (about 1.2 million barcodes, day 0 and day 5), record 12 (2,336 initial clones, 192 at the later point), record 16 (19,740 lineages; only 8 named with a profile and a fate). Totals, not units with an early profile, early growth and later fate. Domain status not checked.
+  - *Still not stated:* records 11 and 24 (no count in the sentences returned).
+- **P0 now:** 5 provisional passes (all total only), 4 fails, 18 unresolved. Exposure: claims level (stated counts). A, B, C of every in-hand set sealed and unspent.
