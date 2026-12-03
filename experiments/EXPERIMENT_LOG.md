@@ -16274,3 +16274,8 @@ SG_kit1 holds 25 spatial tables (labeller header check). `clone_id` there is lik
 - doi 10.1101/2020.06.19.162032 (2020 preprint): organoid lineage recording with live tracking; clone position linked to region, no early per-clone state. Not on-question.
 - doi 10.1242/dev.202836 (2024): imaging plus continuum model; no per-unit link. Not on-question.
 - Result: nothing new for QS7 or a candidate. The first work is noted as published in kind (marker level, single progenitors).
+
+### Focus review: morphogenesis data check (2026-12-03; Bence: "go 1 and after 2"; metadata only, Haiku lookup lane, Opus read)
+- SG_kit1 (gastruloid seqFISH): clone_id marks one labelled clone vs the rest, not many lineage clones; already failed the chapter gate in C11 (2-3 chimeric gastruloids per arm, segregation published). Not reopened. My 2026-12-02 note that it holds thousands of clones was wrong.
+- GSE342607 (embryo lineage SuperSeries, 16 embryos E7.5-E10.0, 26 GB): per-cell lineage and expression, no per-cell spatial coordinates in titles or file list. It is our petracer_embryo set (A spent, B one usable, C sealed). Does not unblock the morphogenesis data gap.
+- Result: no in-hand or known set gives lineage plus position at a powered unit count. Morphogenesis stays data-blocked (watch list).
