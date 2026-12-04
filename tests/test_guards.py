@@ -845,3 +845,25 @@ def test_coverage_flags_a_reoffer_on_an_external_set():
     extra = _row(id="NEU", dataset="ext:itracer", family="state_predicts_fate", genre="model")
     rows = _cov_rows() + [extra]
     assert any(e.startswith("E5 NEU") and "C17-GATES" in e for e in _cov(rows))
+
+
+def test_coverage_flags_an_unlinked_shared_identifier():
+    """RG1201: an accession already on record came back as a new row with no link to the old one."""
+    import coverage_check as cc
+
+    old = _row(id="OLD", status="failed_gate", question="deposit E-MTAB-99999")
+    new = _row(id="NEW", status="parked", ref="E-MTAB-99999")
+    assert any(e.startswith("E9 NEW / OLD") for e in cc.identifier_errors([old, new]))
+    assert cc.identifier_errors([old, {**new, "related": "OLD: same deposit"}]) == []
+
+
+def test_coverage_requires_an_identifier_on_a_live_external_row():
+    """A title-only row cannot be matched against earlier reviews."""
+    import coverage_check as cc
+
+    assert any(e.startswith("E10 X") for e in cc.identifier_errors([_row()]))
+    assert cc.identifier_errors([_row(question="doi 10.1000/abc.1.")]) == []
+    assert cc.identifier_errors([_row(status="failed_gate")]) == []
+    assert cc.identifier_errors([_row(id="P28", status="parked")]) == []
+    # an accession inside a row id is not an identifier
+    assert any(e.startswith("E10 X") for e in cc.identifier_errors([_row(related="P-GSE12345")]))

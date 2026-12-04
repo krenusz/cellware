@@ -18,6 +18,9 @@ Errors (exit 1):
   E6 an open row shares a data set and question family with a dont_repropose row (always an error)
   E7 unknown status / family / genre / novelty value or data set key; duplicate row id
   E8 sensitive wording in the registry (lit_gap.SENSITIVE)
+  E9 an open or parked row shares a DOI or deposit accession with another row and neither names the other in
+     `related`
+  E10 an open or parked row on an 'ext:' data set carries no DOI or accession (rows in NO_ID_LEGACY exempt)
 
 Deterministic: offline, no clock, sorted output, line endings normalised before hashing.
     python -I experiments/coverage_check.py            # report + exit code
@@ -51,6 +54,11 @@ GENRE = {"correction", "replication", "model", "gate"}
 SEVERITY = {"unchecked": 0, "novel": 1, "not_found": 1, "partly": 2, "published": 3}
 EXTERNAL = {"larry_cytokine", "sis_skew"}  # data sets outside partitions.PARTITIONED; others are 'ext:<name>'
 LEGACY = set(['Amendment', 'Audit', 'B10', 'B13', 'B14', 'B18', 'B19', 'B20', 'B21', 'B22', 'B23', 'B24', 'B25', 'B26', 'B27', 'B28', 'B29', 'B30', 'B31', 'B32', 'B33', 'B34', 'B35', 'B36', 'B37', 'B38', 'B39', 'B3l', 'B40', 'B41', 'B42', 'B43', 'Batch', 'Converged', 'E1', 'E10', 'E11', 'E12', 'E13', 'E14', 'E15', 'E16', 'E17', 'E18', 'E18b', 'E18c', 'E19', 'E2', 'E23', 'E24', 'E28', 'E29', 'E3', 'E32', 'E33', 'E35', 'E36', 'E37', 'E38', 'E39', 'E4', 'E40', 'E41', 'E41b', 'E43', 'E44', 'E45', 'E46', 'E47', 'E48', 'E49', 'E5', 'E50', 'E51', 'E53', 'E54', 'E55', 'E6', 'E6b', 'E7', 'E8', 'E9', 'G1', 'G10', 'G2', 'G2b', 'G3', 'G4', 'G5', 'G6', 'G7', 'G8', 'G9', 'H2', 'Note', 'PAUSE', 'Planned', 'Programme', 'Proposed', 'R1', 'R2', 'R3', 'Retro', 'S1', 'S2', 'Summary', 'Track'])  # headings before chapter ids (chapters 1-3 era), frozen 2026-11-22
+LIVE = {"open", "parked"}
+# a DOI, or a deposit accession that is not part of a longer token (a row id such as P-GSE1 does not count)
+ID_RE = re.compile(r"10\.\d{4,9}/[A-Za-z0-9._()/-]*[A-Za-z0-9)]"
+                   r"|(?<![A-Za-z0-9-])(?:E-[A-Z]{4}-\d+|GSE\d{3,}|PRJ[A-Z]{2}\d+)(?!\d)", re.I)
+NO_ID_LEGACY = {"G11-12", "P28", "DS", "DS-EMB", "DS-WIDE"}  # live rows without an identifier, frozen 2026-12-04
 HEAD_RE = re.compile(r"^## ([A-Z][A-Za-z0-9'/-]*)", re.M)
 VERDICT_RE = re.compile(r"^\s*-?\s*Verdict:\s*(published|partly published|not found)\b", re.I | re.M)
 
@@ -109,6 +117,33 @@ def file_severity(text):
 
 def datasets(row):
     return {d for d in row["dataset"].split(";") if d}
+
+
+def identifiers(row):
+    """DOIs and deposit accessions in any column of a row, lower-cased."""
+    return {m.lower() for c in COLS for m in ID_RE.findall(row[c])}
+
+
+def names(row, other_id):
+    return bool(re.search(rf"(?<![A-Za-z0-9-]){re.escape(other_id)}(?![A-Za-z0-9-])", row["related"]))
+
+
+def identifier_errors(rows):
+    """E9 and E10: a data set already on record cannot come back as an unlinked or anonymous live row."""
+    errs = []
+    ids = [(r, identifiers(r)) for r in rows]
+    for r, mine in ids:
+        if r["status"] not in LIVE:
+            continue
+        if not mine and r["id"] not in NO_ID_LEGACY and any(d.startswith("ext:") for d in datasets(r)):
+            errs.append(f"E10 {r['id']}: live row on an external data set without a DOI or accession")
+        for o, theirs in ids:
+            if o is r or names(r, o["id"]) or names(o, r["id"]):
+                continue
+            for i in sorted(mine & theirs):
+                a, b = sorted((r["id"], o["id"]))
+                errs.append(f"E9 {a} / {b}: share {i}; name one in the other's 'related'")
+    return errs
 
 
 def check(rows, heads, spent, novelty_texts, partitioned, look_exps=None):
@@ -182,6 +217,7 @@ def check(rows, heads, spent, novelty_texts, partitioned, look_exps=None):
             m = sens.search(r[k])
             if m:
                 errs.append(f"E8 {r['id']}: sensitive wording in {k}")
+    errs.extend(identifier_errors(rows))
     return sorted(set(errs))
 
 
