@@ -16300,3 +16300,63 @@ SG_kit1 holds 25 spatial tables (labeller header check). `clone_id` there is lik
 - Power is borderline, not a clean fail. The closure rests on novelty: published in kind (abstract-level read). Novelty search: the 8 claim-shaped OpenAlex queries returned hit counts only (HTTP 429, lookup lane read-only); Europe PMC queries and abstracts were read by Opus.
 - Candidate R stays closed (published in kind; power borderline at k >= 1, failing at k >= 2).
 - Variant-call route on B (genetic vs non-genetic state, about 564 GB): not a next step. A B look on this set replicates C10-S2; the same-data preprint assigns most of the pre-treatment signal to growth fitness; the source abstract ties pre-resistant traits to upcoming subclonal selection; and the set is a treatment-response line, off the stem-cell fate goal. Not to do.
+
+## C18: identifiability bound, chapter opened (pre-registered 2026-12-05; Bence: "yes and go forward with our chapter sectioning")
+- High ground (Codex result8): three directions. Checks (Codex result9/10): 1 sisters-whose-neighbours-diverge published in kind (doi 10.1126/science.aar5663) -> C18-SIS published_closed; 2 pooled within-sister effect novel but family count unverified -> C18-POOL parked; 3 identifiability bound partly published, no derived threshold -> C18 open.
+- Design: PREREG_C18.md (S0 analytic equivalence set, S1 simulation power grid on Actions). No data read, no partition touched.
+- COVERAGE rows C18, C18-SIS, C18-POOL; coverage_check: Errors: none.
+- Pre-flight, Serves, Compute and Practice lines added at the first commit (2026-12-05, Sonnet lane).
+- Pre-flight: unit = one simulated sister pair; readout = joint fates (S0 exact, S1 power); used data first: none, theory and simulation; exposure: none, no data or partition read; power: S1 is the power simulation; literature: novelty checks above; readout gate: not applicable.
+- Serves: C18 chapter (PREREG_C18.md); Bence OK: "yes and go forward with our chapter sectioning"; commit and push: Bence: "B, commit + push".
+- Compute: local for S0, S0', check R, the S1 selftest and optimiser checks (synthetic only; the selftest takes about 6 minutes, over the 2-minute practice line); S1 on GitHub Actions (sweeps/c18_s1_2026_12_05.txt).
+- Practice: neutral wording; DOIs only; COVERAGE rows and coverage check; synthetic smoke written to the scratchpad; data, oracle and Power sd items not applicable (no data).
+
+C18-S0 (2026-12-05, local, Sonnet lane; experiments/c18_ident.py sha256 95febd1b45fa0152; log
+experiments/results_c18/c18_s0.log sha256 ab9af15a1eeed857). No data read. Selftest OK (worst Monte Carlo z 1.91;
+120 vs 180 nodes max cell change 2.9e-07). S0 PASS on the literal rule: exposure unobserved, 90 I settings (a in
+0, -1, 1) have an E twin, worst cell difference 2.2e-08; exposure observed, E separates from I at every delta > 0.
+- Self-challenge: the unobserved equivalence is an identity (c = |rho|, g = |b| gives the same exchangeable normal pair
+  through the same logistic); the grid only checks two integration paths. At a = 0 the E twin is not unique.
+- Mismatch with the prereg's expectation: observed exposure at delta = 0 is NOT equivalent. P(f|x) still depends on x
+  under E and not under I (single-cell mean difference 0.08-0.28 on the grid); only the within-pair difference is 0.
+  Under the fixed models the claim "identifiable iff delta > 0 with measured exposure" does not follow. STOP rule not
+  met. For review before S1; models and gates unchanged.
+- Wording: with the prereg formula the correlation of sisters' surroundings is c^2, not c.
+- For S1 design: at a = -1, rho = 0 concordance is already 0.604 (chance agreement), so "sister concordance 0.6" fixes
+  little there; at a = 0 pure E cannot reach 0.6 for delta above about 0.44 (orthant bound 0.5 + asin(c^2)/pi).
+
+## C18: S0 result + amendment 1 (2026-12-05; Bence: "write amendment 1")
+- S0 (Sonnet, results_c18/c18_s0.log): selftest OK; exposure unobserved -> I and E equivalent (max diff 2.2e-08); exposure observed -> separate at every delta including 0, so the fixed models are trivial. Prereg errors: sister corr is c^2, and concordance 0.6 cannot be reached by pure E.
+- Amendment 1 in PREREG_C18.md: state-exposure coupling kappa, corr(z) = c, calibration by marginal 0.3 and sister phi 0.15, S0' distance map over rho x kappa x delta, stop if separation never matters at kappa 0.9. Model changed after seeing S0; logged.
+
+C18-S0' (2026-12-05, amendment 1; Bence: "Yes, run S0'", relayed by the Cellware session; local, Sonnet lane;
+experiments/c18_ident.py sha256 ee605c5433fe8886; log experiments/results_c18/c18_s0b.log sha256
+44aaef72762f50a0). No data read. Selftest OK: kappa 0 equals S0 to 3.0e-08; inner nodes
+60 vs 90 max change 5.2e-10; Monte Carlo in 2 cells max z 1.97. Verdict: MIXED, for review; no model or gate changed.
+- rho 0.3 not evaluable: I+ sister phi cannot reach 0.15 (limit 0.0525). The amendment's "reachable in all cells" is wrong.
+- Max distance to the closest E at kappa 0.9, delta 0/0.1/0.2/0.4/0.8: rho 0.6 0.463/0.426/0.371/0.227/0.147 (above
+  0.02 everywhere); rho 0.9 0.179/0.085/0.011/0.178/0.389 (below 0.02 at delta 0.2 only). L1: rho 0.6 0.113/0.096/0.080/
+  0.050/0.032; rho 0.9 0.035/0.025/0.021/0.031/0.063. kappa 0: 0.0315 (L1 0.089) at every delta, both rho.
+- Fit stable: 15 starts agree to 1.4e-08.
+- Self-challenge: no exact I+/E equivalence anywhere, since E sisters are independent given x and I+ sisters are not.
+  M with b fixed at 0 is E, and M with free b contains I+, so "E or M" reduces to E. The max is often set by tail grid
+  points (informative |x| <= 3 column is much smaller; same stop-rule answers). Distance is not monotone in delta: at
+  delta = 1 - rho^2, x_j adds nothing on s_i beyond x_i, which is the dip at rho 0.9; rho 0.6 has no grid point there
+  (0.64). The stop rule does not say how to combine rho.
+- Tests: the private-power guard first flagged c18_ident.py (a normal quantile used for the rho 0.3 limit, not a power
+  formula); replaced with scipy.special.ndtri and S0' rerun, output identical. 104 pass, 1 fails: coverage registry,
+  "log heading C18-S0 maps to 0 rows" (the heading "C18-S0 result + amendment 1"; COVERAGE.tsv not edited here).
+
+## C18: Check R (ridge), CONFIRMED (2026-12-05; Bence: "Yes, test ridge", relayed by the Cellware session)
+Local, Sonnet lane, 93 s on 6 processes; experiments/c18_ident.py sha256 0bdef155e53d6cb5; log
+experiments/results_c18/c18_r.log sha256 f44f743ed477051a. No data read. Pre-registered rule: at
+kappa 0.9 the argmin of the max distance over delta within +/- 0.05 of 1 - rho^2 for all three rho: 3 of 3.
+- kappa 0.9: rho 0.6 argmin 0.650 (1-rho^2 0.640), max 0.0181, L1 0.0264; rho 0.75 0.450 (0.4375), 0.0126, 0.0223;
+  rho 0.9 0.200 (0.190), 0.0109, 0.0211.
+- kappa 0.6 (not in the rule): argmin 0.650 / 0.450 / 0.200, max 0.0343 / 0.0314 / 0.0303.
+- All three rho calibrate. Fit spread over 15 starts at most 4.8e-07.
+- Self-challenge: at delta = 1 - rho^2 the exposure correlation equals rho^2, so E[s_i | x1, x2] = kappa x_i exactly;
+  the ridge position has an analytic reason. The argmin sits on the first grid point above it (0.01 off, step 0.025).
+  A dip is not equivalence: I+ sisters keep a residual correlation given x that E cannot make (min max 0.011 > 0).
+  The informative |x| <= 3 argmin agrees within one grid step.
+- Bearing on S0': on this grid rho 0.6 at kappa 0.9 also falls below 0.02 (0.0181), so its "above 0.02 for every delta" in S0' was a coarse-grid result. S0' verdict not rewritten; for review.

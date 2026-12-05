@@ -1,0 +1,101 @@
+# C18-S1 (PREREG_C18 amendments 2 and 3): 90 cells x 500 sims, plus the bootstrap null check in 10 parts. Theory and simulation, no data.
+[experiments/results_c18/s1/n500_k3_kap03_d00.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 500 3 0.3 0.0 experiments/results_c18/s1/n500_k3_kap03_d00.json
+[experiments/results_c18/s1/n500_k3_kap03_d01.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 500 3 0.3 0.1 experiments/results_c18/s1/n500_k3_kap03_d01.json
+[experiments/results_c18/s1/n500_k3_kap03_d02.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 500 3 0.3 0.2 experiments/results_c18/s1/n500_k3_kap03_d02.json
+[experiments/results_c18/s1/n500_k3_kap03_d04.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 500 3 0.3 0.4 experiments/results_c18/s1/n500_k3_kap03_d04.json
+[experiments/results_c18/s1/n500_k3_kap03_d08.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 500 3 0.3 0.8 experiments/results_c18/s1/n500_k3_kap03_d08.json
+[experiments/results_c18/s1/n500_k3_kap06_d00.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 500 3 0.6 0.0 experiments/results_c18/s1/n500_k3_kap06_d00.json
+[experiments/results_c18/s1/n500_k3_kap06_d01.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 500 3 0.6 0.1 experiments/results_c18/s1/n500_k3_kap06_d01.json
+[experiments/results_c18/s1/n500_k3_kap06_d02.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 500 3 0.6 0.2 experiments/results_c18/s1/n500_k3_kap06_d02.json
+[experiments/results_c18/s1/n500_k3_kap06_d04.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 500 3 0.6 0.4 experiments/results_c18/s1/n500_k3_kap06_d04.json
+[experiments/results_c18/s1/n500_k3_kap06_d08.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 500 3 0.6 0.8 experiments/results_c18/s1/n500_k3_kap06_d08.json
+[experiments/results_c18/s1/n500_k3_kap09_d00.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 500 3 0.9 0.0 experiments/results_c18/s1/n500_k3_kap09_d00.json
+[experiments/results_c18/s1/n500_k3_kap09_d01.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 500 3 0.9 0.1 experiments/results_c18/s1/n500_k3_kap09_d01.json
+[experiments/results_c18/s1/n500_k3_kap09_d02.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 500 3 0.9 0.2 experiments/results_c18/s1/n500_k3_kap09_d02.json
+[experiments/results_c18/s1/n500_k3_kap09_d04.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 500 3 0.9 0.4 experiments/results_c18/s1/n500_k3_kap09_d04.json
+[experiments/results_c18/s1/n500_k3_kap09_d08.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 500 3 0.9 0.8 experiments/results_c18/s1/n500_k3_kap09_d08.json
+[experiments/results_c18/s1/n500_k6_kap03_d00.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 500 6 0.3 0.0 experiments/results_c18/s1/n500_k6_kap03_d00.json
+[experiments/results_c18/s1/n500_k6_kap03_d01.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 500 6 0.3 0.1 experiments/results_c18/s1/n500_k6_kap03_d01.json
+[experiments/results_c18/s1/n500_k6_kap03_d02.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 500 6 0.3 0.2 experiments/results_c18/s1/n500_k6_kap03_d02.json
+[experiments/results_c18/s1/n500_k6_kap03_d04.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 500 6 0.3 0.4 experiments/results_c18/s1/n500_k6_kap03_d04.json
+[experiments/results_c18/s1/n500_k6_kap03_d08.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 500 6 0.3 0.8 experiments/results_c18/s1/n500_k6_kap03_d08.json
+[experiments/results_c18/s1/n500_k6_kap06_d00.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 500 6 0.6 0.0 experiments/results_c18/s1/n500_k6_kap06_d00.json
+[experiments/results_c18/s1/n500_k6_kap06_d01.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 500 6 0.6 0.1 experiments/results_c18/s1/n500_k6_kap06_d01.json
+[experiments/results_c18/s1/n500_k6_kap06_d02.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 500 6 0.6 0.2 experiments/results_c18/s1/n500_k6_kap06_d02.json
+[experiments/results_c18/s1/n500_k6_kap06_d04.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 500 6 0.6 0.4 experiments/results_c18/s1/n500_k6_kap06_d04.json
+[experiments/results_c18/s1/n500_k6_kap06_d08.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 500 6 0.6 0.8 experiments/results_c18/s1/n500_k6_kap06_d08.json
+[experiments/results_c18/s1/n500_k6_kap09_d00.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 500 6 0.9 0.0 experiments/results_c18/s1/n500_k6_kap09_d00.json
+[experiments/results_c18/s1/n500_k6_kap09_d01.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 500 6 0.9 0.1 experiments/results_c18/s1/n500_k6_kap09_d01.json
+[experiments/results_c18/s1/n500_k6_kap09_d02.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 500 6 0.9 0.2 experiments/results_c18/s1/n500_k6_kap09_d02.json
+[experiments/results_c18/s1/n500_k6_kap09_d04.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 500 6 0.9 0.4 experiments/results_c18/s1/n500_k6_kap09_d04.json
+[experiments/results_c18/s1/n500_k6_kap09_d08.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 500 6 0.9 0.8 experiments/results_c18/s1/n500_k6_kap09_d08.json
+[experiments/results_c18/s1/n1250_k3_kap03_d00.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 1250 3 0.3 0.0 experiments/results_c18/s1/n1250_k3_kap03_d00.json
+[experiments/results_c18/s1/n1250_k3_kap03_d01.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 1250 3 0.3 0.1 experiments/results_c18/s1/n1250_k3_kap03_d01.json
+[experiments/results_c18/s1/n1250_k3_kap03_d02.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 1250 3 0.3 0.2 experiments/results_c18/s1/n1250_k3_kap03_d02.json
+[experiments/results_c18/s1/n1250_k3_kap03_d04.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 1250 3 0.3 0.4 experiments/results_c18/s1/n1250_k3_kap03_d04.json
+[experiments/results_c18/s1/n1250_k3_kap03_d08.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 1250 3 0.3 0.8 experiments/results_c18/s1/n1250_k3_kap03_d08.json
+[experiments/results_c18/s1/n1250_k3_kap06_d00.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 1250 3 0.6 0.0 experiments/results_c18/s1/n1250_k3_kap06_d00.json
+[experiments/results_c18/s1/n1250_k3_kap06_d01.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 1250 3 0.6 0.1 experiments/results_c18/s1/n1250_k3_kap06_d01.json
+[experiments/results_c18/s1/n1250_k3_kap06_d02.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 1250 3 0.6 0.2 experiments/results_c18/s1/n1250_k3_kap06_d02.json
+[experiments/results_c18/s1/n1250_k3_kap06_d04.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 1250 3 0.6 0.4 experiments/results_c18/s1/n1250_k3_kap06_d04.json
+[experiments/results_c18/s1/n1250_k3_kap06_d08.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 1250 3 0.6 0.8 experiments/results_c18/s1/n1250_k3_kap06_d08.json
+[experiments/results_c18/s1/n1250_k3_kap09_d00.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 1250 3 0.9 0.0 experiments/results_c18/s1/n1250_k3_kap09_d00.json
+[experiments/results_c18/s1/n1250_k3_kap09_d01.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 1250 3 0.9 0.1 experiments/results_c18/s1/n1250_k3_kap09_d01.json
+[experiments/results_c18/s1/n1250_k3_kap09_d02.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 1250 3 0.9 0.2 experiments/results_c18/s1/n1250_k3_kap09_d02.json
+[experiments/results_c18/s1/n1250_k3_kap09_d04.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 1250 3 0.9 0.4 experiments/results_c18/s1/n1250_k3_kap09_d04.json
+[experiments/results_c18/s1/n1250_k3_kap09_d08.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 1250 3 0.9 0.8 experiments/results_c18/s1/n1250_k3_kap09_d08.json
+[experiments/results_c18/s1/n1250_k6_kap03_d00.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 1250 6 0.3 0.0 experiments/results_c18/s1/n1250_k6_kap03_d00.json
+[experiments/results_c18/s1/n1250_k6_kap03_d01.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 1250 6 0.3 0.1 experiments/results_c18/s1/n1250_k6_kap03_d01.json
+[experiments/results_c18/s1/n1250_k6_kap03_d02.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 1250 6 0.3 0.2 experiments/results_c18/s1/n1250_k6_kap03_d02.json
+[experiments/results_c18/s1/n1250_k6_kap03_d04.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 1250 6 0.3 0.4 experiments/results_c18/s1/n1250_k6_kap03_d04.json
+[experiments/results_c18/s1/n1250_k6_kap03_d08.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 1250 6 0.3 0.8 experiments/results_c18/s1/n1250_k6_kap03_d08.json
+[experiments/results_c18/s1/n1250_k6_kap06_d00.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 1250 6 0.6 0.0 experiments/results_c18/s1/n1250_k6_kap06_d00.json
+[experiments/results_c18/s1/n1250_k6_kap06_d01.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 1250 6 0.6 0.1 experiments/results_c18/s1/n1250_k6_kap06_d01.json
+[experiments/results_c18/s1/n1250_k6_kap06_d02.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 1250 6 0.6 0.2 experiments/results_c18/s1/n1250_k6_kap06_d02.json
+[experiments/results_c18/s1/n1250_k6_kap06_d04.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 1250 6 0.6 0.4 experiments/results_c18/s1/n1250_k6_kap06_d04.json
+[experiments/results_c18/s1/n1250_k6_kap06_d08.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 1250 6 0.6 0.8 experiments/results_c18/s1/n1250_k6_kap06_d08.json
+[experiments/results_c18/s1/n1250_k6_kap09_d00.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 1250 6 0.9 0.0 experiments/results_c18/s1/n1250_k6_kap09_d00.json
+[experiments/results_c18/s1/n1250_k6_kap09_d01.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 1250 6 0.9 0.1 experiments/results_c18/s1/n1250_k6_kap09_d01.json
+[experiments/results_c18/s1/n1250_k6_kap09_d02.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 1250 6 0.9 0.2 experiments/results_c18/s1/n1250_k6_kap09_d02.json
+[experiments/results_c18/s1/n1250_k6_kap09_d04.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 1250 6 0.9 0.4 experiments/results_c18/s1/n1250_k6_kap09_d04.json
+[experiments/results_c18/s1/n1250_k6_kap09_d08.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 1250 6 0.9 0.8 experiments/results_c18/s1/n1250_k6_kap09_d08.json
+[experiments/results_c18/s1/n2500_k3_kap03_d00.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 2500 3 0.3 0.0 experiments/results_c18/s1/n2500_k3_kap03_d00.json
+[experiments/results_c18/s1/n2500_k3_kap03_d01.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 2500 3 0.3 0.1 experiments/results_c18/s1/n2500_k3_kap03_d01.json
+[experiments/results_c18/s1/n2500_k3_kap03_d02.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 2500 3 0.3 0.2 experiments/results_c18/s1/n2500_k3_kap03_d02.json
+[experiments/results_c18/s1/n2500_k3_kap03_d04.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 2500 3 0.3 0.4 experiments/results_c18/s1/n2500_k3_kap03_d04.json
+[experiments/results_c18/s1/n2500_k3_kap03_d08.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 2500 3 0.3 0.8 experiments/results_c18/s1/n2500_k3_kap03_d08.json
+[experiments/results_c18/s1/n2500_k3_kap06_d00.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 2500 3 0.6 0.0 experiments/results_c18/s1/n2500_k3_kap06_d00.json
+[experiments/results_c18/s1/n2500_k3_kap06_d01.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 2500 3 0.6 0.1 experiments/results_c18/s1/n2500_k3_kap06_d01.json
+[experiments/results_c18/s1/n2500_k3_kap06_d02.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 2500 3 0.6 0.2 experiments/results_c18/s1/n2500_k3_kap06_d02.json
+[experiments/results_c18/s1/n2500_k3_kap06_d04.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 2500 3 0.6 0.4 experiments/results_c18/s1/n2500_k3_kap06_d04.json
+[experiments/results_c18/s1/n2500_k3_kap06_d08.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 2500 3 0.6 0.8 experiments/results_c18/s1/n2500_k3_kap06_d08.json
+[experiments/results_c18/s1/n2500_k3_kap09_d00.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 2500 3 0.9 0.0 experiments/results_c18/s1/n2500_k3_kap09_d00.json
+[experiments/results_c18/s1/n2500_k3_kap09_d01.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 2500 3 0.9 0.1 experiments/results_c18/s1/n2500_k3_kap09_d01.json
+[experiments/results_c18/s1/n2500_k3_kap09_d02.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 2500 3 0.9 0.2 experiments/results_c18/s1/n2500_k3_kap09_d02.json
+[experiments/results_c18/s1/n2500_k3_kap09_d04.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 2500 3 0.9 0.4 experiments/results_c18/s1/n2500_k3_kap09_d04.json
+[experiments/results_c18/s1/n2500_k3_kap09_d08.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 2500 3 0.9 0.8 experiments/results_c18/s1/n2500_k3_kap09_d08.json
+[experiments/results_c18/s1/n2500_k6_kap03_d00.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 2500 6 0.3 0.0 experiments/results_c18/s1/n2500_k6_kap03_d00.json
+[experiments/results_c18/s1/n2500_k6_kap03_d01.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 2500 6 0.3 0.1 experiments/results_c18/s1/n2500_k6_kap03_d01.json
+[experiments/results_c18/s1/n2500_k6_kap03_d02.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 2500 6 0.3 0.2 experiments/results_c18/s1/n2500_k6_kap03_d02.json
+[experiments/results_c18/s1/n2500_k6_kap03_d04.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 2500 6 0.3 0.4 experiments/results_c18/s1/n2500_k6_kap03_d04.json
+[experiments/results_c18/s1/n2500_k6_kap03_d08.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 2500 6 0.3 0.8 experiments/results_c18/s1/n2500_k6_kap03_d08.json
+[experiments/results_c18/s1/n2500_k6_kap06_d00.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 2500 6 0.6 0.0 experiments/results_c18/s1/n2500_k6_kap06_d00.json
+[experiments/results_c18/s1/n2500_k6_kap06_d01.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 2500 6 0.6 0.1 experiments/results_c18/s1/n2500_k6_kap06_d01.json
+[experiments/results_c18/s1/n2500_k6_kap06_d02.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 2500 6 0.6 0.2 experiments/results_c18/s1/n2500_k6_kap06_d02.json
+[experiments/results_c18/s1/n2500_k6_kap06_d04.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 2500 6 0.6 0.4 experiments/results_c18/s1/n2500_k6_kap06_d04.json
+[experiments/results_c18/s1/n2500_k6_kap06_d08.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 2500 6 0.6 0.8 experiments/results_c18/s1/n2500_k6_kap06_d08.json
+[experiments/results_c18/s1/n2500_k6_kap09_d00.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 2500 6 0.9 0.0 experiments/results_c18/s1/n2500_k6_kap09_d00.json
+[experiments/results_c18/s1/n2500_k6_kap09_d01.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 2500 6 0.9 0.1 experiments/results_c18/s1/n2500_k6_kap09_d01.json
+[experiments/results_c18/s1/n2500_k6_kap09_d02.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 2500 6 0.9 0.2 experiments/results_c18/s1/n2500_k6_kap09_d02.json
+[experiments/results_c18/s1/n2500_k6_kap09_d04.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 2500 6 0.9 0.4 experiments/results_c18/s1/n2500_k6_kap09_d04.json
+[experiments/results_c18/s1/n2500_k6_kap09_d08.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1 2500 6 0.9 0.8 experiments/results_c18/s1/n2500_k6_kap09_d08.json
+[experiments/results_c18/s1/boot_0.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1boot 0 10 experiments/results_c18/s1/boot_0.json
+[experiments/results_c18/s1/boot_1.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1boot 10 10 experiments/results_c18/s1/boot_1.json
+[experiments/results_c18/s1/boot_2.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1boot 20 10 experiments/results_c18/s1/boot_2.json
+[experiments/results_c18/s1/boot_3.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1boot 30 10 experiments/results_c18/s1/boot_3.json
+[experiments/results_c18/s1/boot_4.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1boot 40 10 experiments/results_c18/s1/boot_4.json
+[experiments/results_c18/s1/boot_5.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1boot 50 10 experiments/results_c18/s1/boot_5.json
+[experiments/results_c18/s1/boot_6.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1boot 60 10 experiments/results_c18/s1/boot_6.json
+[experiments/results_c18/s1/boot_7.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1boot 70 10 experiments/results_c18/s1/boot_7.json
+[experiments/results_c18/s1/boot_8.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1boot 80 10 experiments/results_c18/s1/boot_8.json
+[experiments/results_c18/s1/boot_9.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c18_ident.py s1boot 90 10 experiments/results_c18/s1/boot_9.json
