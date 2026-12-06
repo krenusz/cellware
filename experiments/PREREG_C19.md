@@ -101,3 +101,18 @@ Question: if the fitted model includes the sister-only shared fraction m as a fr
 - Otherwise: mixed.
 - Claim if Recover: family trees with positions identify kappa when a sister-environment term is fitted, and cousins make that term estimable; the SE ratio is the stated price. Claim if Fail: route B cannot separate sister environment from coupling at this design; C19 closes on that.
 Compute: GitHub Actions (sweeps/), synthetic only. Fixed before running.
+
+## S4B: stress test of S3B under misspecified sister environment (pre-registered 2026-12-06 after S3B RECOVER, before running; Bence: "Yes, log + stress test")
+Question: does the S3B fit (constant sister-only m) still recover kappa when the true extra environment has a different form?
+- Fit: exactly the S3B model (free constant sister-only m). No changes.
+- Generators (all at total residual variance unchanged, kappa 0.6, other parameters at the grid centre):
+  - F1 distance-dependent: sister shared component scaled by exp(-d/L_s), L_s = L/2, chosen so that the mean shared fraction across sister pairs is 0.1.
+  - F2 heterogeneous: m drawn per tree from Beta with mean 0.1 and SD 0.07.
+  - F3 leak to cousins: sister-only fraction 0.1 plus a cousin-level shared fraction 0.05 (shared by all four cells of a tree, beyond distance decay).
+- Cells: tree a, tree b x F1, F2, F3; 1250 trees, 200 sims per cell.
+- Readout: as S3B (SD, bias, 95% Wald coverage with Wilson CI, failures, mean m-hat).
+- Robust (per form): in both shapes |bias| <= 0.02, coverage within [0.90, 0.98], SD <= 0.05, failures <= 5%.
+- Breaks (per form): in either shape |bias| > 0.05 or coverage < 0.80.
+- Otherwise: mixed.
+- Claim: the C19 result is stated with the list of forms under which it holds; any form that breaks is named as a limit. F3 is the key threat, because the identification rests on cousins not sharing the extra environment.
+Compute: GitHub Actions (sweeps/), synthetic only. Fixed before running.

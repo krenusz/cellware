@@ -1,0 +1,13 @@
+# C19-S4B (PREREG_C19.md S4B): S3B fit (free sister-only m) under misspecified sister environment F1 distance-dependent, F2 per-tree Beta m, F3 sister 0.1 plus cousin-level 0.05; kappa 0.6; 2 shapes x 3 forms x 200 sims (2 parts of 100), 1250 trees per sim. Synthetic only.
+[experiments/results_c19/s4b/s4b_a_f1_p0.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c19b_sim.py sim a 0.6 0 100 experiments/results_c19/s4b/s4b_a_f1_p0.json 0.0 free F1
+[experiments/results_c19/s4b/s4b_a_f1_p1.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c19b_sim.py sim a 0.6 1 100 experiments/results_c19/s4b/s4b_a_f1_p1.json 0.0 free F1
+[experiments/results_c19/s4b/s4b_b_f1_p0.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c19b_sim.py sim b 0.6 0 100 experiments/results_c19/s4b/s4b_b_f1_p0.json 0.0 free F1
+[experiments/results_c19/s4b/s4b_b_f1_p1.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c19b_sim.py sim b 0.6 1 100 experiments/results_c19/s4b/s4b_b_f1_p1.json 0.0 free F1
+[experiments/results_c19/s4b/s4b_a_f2_p0.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c19b_sim.py sim a 0.6 0 100 experiments/results_c19/s4b/s4b_a_f2_p0.json 0.0 free F2
+[experiments/results_c19/s4b/s4b_a_f2_p1.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c19b_sim.py sim a 0.6 1 100 experiments/results_c19/s4b/s4b_a_f2_p1.json 0.0 free F2
+[experiments/results_c19/s4b/s4b_b_f2_p0.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c19b_sim.py sim b 0.6 0 100 experiments/results_c19/s4b/s4b_b_f2_p0.json 0.0 free F2
+[experiments/results_c19/s4b/s4b_b_f2_p1.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c19b_sim.py sim b 0.6 1 100 experiments/results_c19/s4b/s4b_b_f2_p1.json 0.0 free F2
+[experiments/results_c19/s4b/s4b_a_f3_p0.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c19b_sim.py sim a 0.6 0 100 experiments/results_c19/s4b/s4b_a_f3_p0.json 0.0 free F3
+[experiments/results_c19/s4b/s4b_a_f3_p1.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c19b_sim.py sim a 0.6 1 100 experiments/results_c19/s4b/s4b_a_f3_p1.json 0.0 free F3
+[experiments/results_c19/s4b/s4b_b_f3_p0.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c19b_sim.py sim b 0.6 0 100 experiments/results_c19/s4b/s4b_b_f3_p0.json 0.0 free F3
+[experiments/results_c19/s4b/s4b_b_f3_p1.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c19b_sim.py sim b 0.6 1 100 experiments/results_c19/s4b/s4b_b_f3_p1.json 0.0 free F3

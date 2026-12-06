@@ -62,13 +62,38 @@ def cov_of(q):
     return cov
 
 
-def simulate(shape, kappa, rng, n=NTREES, m=0.0):
+LS = L0 / 2
+F1_C = 0.1 / ((LS / 3) * (1 - math.exp(-3 / LS)))  # mean over d ~ U(0, 3) of F1_C exp(-d / LS) = 0.1
+BETA_AB = (0.1 * 0.9 / 0.07 ** 2 - 1) * 0.1, (0.1 * 0.9 / 0.07 ** 2 - 1) * 0.9  # Beta with mean 0.1, SD 0.07
+
+
+def s4b_cov(shape, kappa, d, form, rng):
+    """S4B misspecified generators (PREREG_C19 S4B); total residual variance 1 in every form.
+    F1: sister shared fraction F1_C exp(-d/(L/2)) (mean 0.1 over sister pairs); F2: per-tree m ~ Beta (mean 0.1, SD 0.07);
+    F3: sister-only 0.1 plus a fraction 0.05 shared by all four cells of a tree."""
+    pw = powers(shape)
+    sis = (pw == 2)
+    e = np.exp(-d / L0)
+    if form == "F1":
+        md = np.where(sis, F1_C * np.exp(-d / LS), 0.0)
+        res = (1 - md) * e + md * sis
+    elif form == "F2":
+        mt = rng.beta(*BETA_AB, size=(len(d), 1))
+        res = (1 - mt) * e + mt * sis
+    elif form == "F3":
+        res = (1 - 0.1 - 0.05) * e + 0.1 * sis + 0.05
+    else:
+        raise ValueError(form)
+    return cov_of(kappa * kappa * RHO0 ** pw + (1 - kappa * kappa) * res)
+
+
+def simulate(shape, kappa, rng, n=NTREES, m=0.0, form=None):
     """m > 0 (S2B): a fraction m of the residual variance is shared within each sister pair only
     (residual correlation (1-m) exp(-d/L) + m for sisters, (1-m) exp(-d/L) for cousins; total residual variance unchanged)."""
     d = distances(shape, rng, n)
     pw = powers(shape)
     q = kappa * kappa * RHO0 ** pw + (1 - kappa * kappa) * ((1 - m) * np.exp(-d / L0) + m * (pw == 2))
-    cov = cov_of(q)
+    cov = cov_of(q) if form is None else s4b_cov(shape, kappa, d, form, rng)
     x = np.einsum("nij,nj->ni", np.linalg.cholesky(cov), rng.standard_normal((n, 4)))
     return x, d
 
@@ -270,6 +295,29 @@ def selftest():
             resid_sister = (emp - 0.36 * RHO0 ** 2) / 0.64
             check(f"6b tree {shape} m {m}: sister and cousin correlations match; implied sister residual corr {resid_sister:.3f}", ok2,
                   f"sister {emp:.4f} vs {want:.4f}; cousin {emp_c:.4f} vs {want_c:.4f}")
+    # (8) S4B generators: positive definite, stated moments, and a 20-sim smoke per form with the S3B fit
+    for shape in ("a", "b"):
+        pw = powers(shape)
+        for form in ("F1", "F2", "F3"):
+            rg = np.random.default_rng(21)
+            ds = distances(shape, rg, 20000)
+            cv = s4b_cov(shape, 0.6, ds, form, rg)
+            check(f"8a tree {shape} {form}: covariance positive definite over 20000 draws", np.linalg.eigvalsh(cv).min() > 0,
+                  f"min eig {np.linalg.eigvalsh(cv).min():.4f}")
+        ds = distances(shape, np.random.default_rng(22), 200000)
+        md = F1_C * np.exp(-ds[:, pw == 2] / LS)
+        check(f"8b tree {shape} F1: mean sister shared fraction 0.1, max {md.max():.3f}", abs(md.mean() - 0.1) < 0.002, f"mean {md.mean():.4f}")
+        mb = np.random.default_rng(23).beta(*BETA_AB, 400000)
+        check(f"8c tree {shape} F2: Beta mean 0.1, SD 0.07", abs(mb.mean() - 0.1) < 0.001 and abs(mb.std() - 0.07) < 0.001, f"mean {mb.mean():.4f}, SD {mb.std():.4f}")
+        xs, dsx = simulate(shape, 0.6, np.random.default_rng(24), 80000, form="F3")
+        want_c = (0.36 * RHO0 ** 4 + 0.64 * (0.85 * np.exp(-dsx[:, 1] / L0) + 0.05)).mean()
+        check(f"8d tree {shape} F3: cousin correlation includes the 0.05 shared level", abs((xs[:, 0] * xs[:, 2]).mean() - want_c) < 0.015,
+              f"{(xs[:, 0] * xs[:, 2]).mean():.4f} vs {want_c:.4f}")
+    for form in ("F1", "F2", "F3"):
+        r8 = run_sims("a", 0.6, 0, 20, 99, free_m=True, form=form)
+        g8 = [r for r in r8 if not r["fail"]]
+        check(f"8e 20-sim smoke tree a {form}, S3B fit", len(g8) >= 16,
+              f"{len(g8)}/20 fits, mean kappa-hat {np.mean([r['kappa'] for r in g8]):.3f}, mean m-hat {np.mean([r['m_hat'] for r in g8]):.3f}")
     # (5) 20-sim smoke at one cell
     res = run_sims("a", 0.6, 0, 20, 99)
     res4 = run_sims("a", 0.6, 0, 20, 99, m=0.1, free_m=True)
@@ -284,12 +332,12 @@ def selftest():
     return ok
 
 
-def run_sims(shape, kappa, part, nsims, base=None, m=0.0, free_m=False):
+def run_sims(shape, kappa, part, nsims, base=None, m=0.0, free_m=False, form=None):
     pw = powers(shape)
     out = []
     for i in range(nsims):
         seed = (base if base is not None else 20261206) + 100000 * part + 1000 * int(round(kappa * 10)) + i + (7 if shape == "b" else 0) * 10 ** 7
-        x, d = simulate(shape, kappa, np.random.default_rng(seed), m=m)
+        x, d = simulate(shape, kappa, np.random.default_rng(seed), m=m, form=form)
         r = fit_free_m(x, d, pw) if free_m else fit(x, d, pw)
         r["seed"] = seed
         out.append(r)
@@ -430,6 +478,36 @@ def report3(dirpath, s1b_dir="experiments/results_c19/s1b"):
     return lines
 
 
+def report4(dirpath):
+    cells = {}
+    for f in sorted(os.listdir(dirpath)):
+        if f.startswith("s4b_") and f.endswith(".json"):
+            js = json.load(open(os.path.join(dirpath, f)))
+            cells.setdefault((js["shape"], js["form"]), []).extend(js["rows"])
+    lines = ["C19 S4B report (misspecified sister environment, S3B fit; kappa 0.6; synthetic): 1250 trees per sim"]
+    st = {}
+    for form in ("F1", "F2", "F3"):
+        for sh in ("a", "b"):
+            rr = cells.get((sh, form))
+            if not rr:
+                continue
+            c = st[(sh, form)] = cell_stats(rr, 0.6)
+            mh = np.mean([r["m_hat"] for r in rr if not r["fail"]])
+            lines.append(f"{form} tree {sh}: sims {c['n']}, fits {c['fits']}, fail rate {c['fail_rate']:.3f}, SD {c['sd']:.4f}, bias {c['bias']:+.4f}, "
+                         f"coverage {c['cover']:.3f} (Wilson {c['cover_lo']:.3f} to {c['cover_hi']:.3f}), mean m-hat {mh:.3f}")
+        cs = [st.get((sh, form)) for sh in ("a", "b")]
+        if None in cs or any(c["n"] < 200 for c in cs):
+            lines.append(f"VERDICT {form}: incomplete")
+        elif any(abs(c["bias"]) > 0.05 or c["cover"] < 0.80 for c in cs):
+            lines.append(f"VERDICT {form}: BREAKS")
+        elif all(abs(c["bias"]) <= 0.02 and 0.90 <= c["cover"] <= 0.98 and c["sd"] <= 0.05 and c["fail_rate"] <= 0.05 for c in cs):
+            lines.append(f"VERDICT {form}: ROBUST")
+        else:
+            lines.append(f"VERDICT {form}: MIXED")
+    print(chr(10).join(lines))
+    return lines
+
+
 def guard(run, sweep_file, poll=45, s2b=False):
     """Cancel the run once the kappa 0.6 pass rule cannot be met: after >= 100 sims in a kappa 0.6 cell,
     SD > 0.065 or failure rate > 0.10 (both clearly beyond the pre-registered limits 0.05 and 5%)."""
@@ -497,12 +575,15 @@ if __name__ == "__main__":
         m = float(sys.argv[7]) if len(sys.argv) > 7 else 0.0
         t0 = time.time()
         free = len(sys.argv) > 8 and sys.argv[8] == "free"
-        rows = run_sims(shape, kappa, part, nsims, m=m, free_m=free)
+        form = sys.argv[9] if len(sys.argv) > 9 else None
+        rows = run_sims(shape, kappa, part, nsims, m=m, free_m=free, form=form)
         os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
-        json.dump(dict(shape=shape, kappa=kappa, m=m, free_m=free, part=part, ntrees=NTREES, rows=rows, seconds=time.time() - t0), open(out, "w"))
+        json.dump(dict(shape=shape, kappa=kappa, m=m, free_m=free, form=form, part=part, ntrees=NTREES, rows=rows, seconds=time.time() - t0), open(out, "w"))
         print(f"{out}: {len(rows)} sims, {sum(r['fail'] for r in rows)} failures, {time.time() - t0:.0f} s")
     if mode == "guard":
         guard(sys.argv[2], sys.argv[3], s2b=len(sys.argv) > 4 and sys.argv[4] == "s2b")
+    if mode == "report4":
+        report4(sys.argv[2])
     if mode == "report3":
         report3(sys.argv[2])
     if mode == "report2":
