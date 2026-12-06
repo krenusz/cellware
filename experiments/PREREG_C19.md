@@ -75,3 +75,16 @@ Question: does the maximum-likelihood estimate of kappa reach the information-bo
 - Otherwise: mixed, reported as such.
 - Selftest before the sweep: the likelihood reproduces s0b_tree2.py's information at one point (numeric Hessian within 5%), and a 20-sim local smoke.
 Compute: GitHub Actions (sweeps/), synthetic only. Fixed before running.
+
+## Re-scope and S2B: shared sister environment (pre-registered 2026-12-06 before running; Bence: "1, re-scope and pre-register it"; Codex result17)
+Re-scope: C19's question becomes "under which spatial assumptions can the coupling kappa be estimated reliably from family trees with positions?" Route A stays provisional pending the overflow recheck. Route B pass (amendment 2) and S1B are the correctly specified baseline.
+S2B question: does an extra environment shared only within sister pairs (beyond distance decay) bias kappa-hat when the original model is fitted?
+- Generator: the S1B generator, plus a sister-only shared component: residual exposure z gets an added term so that a fraction m of residual variance is shared within each sister pair (not across cousins); total residual variance unchanged. m in {0.1, 0.3}.
+- Fit: the original route B model (no sister term), exactly as in S1B.
+- Cells: tree a, tree b x kappa {0.3, 0.6, 0.9} x m {0.1, 0.3}; 1250 trees, 200 sims per cell.
+- Readout and thresholds as S1B: empirical SD, bias, 95% Wald coverage (Wilson), failures.
+- Robust (per m): at kappa 0.6 in both shapes |bias| <= 0.02 and coverage within [0.90, 0.98].
+- Fragile (per m): at kappa 0.6 |bias| > 0.05 or coverage < 0.80 in either shape.
+- Otherwise: mixed.
+- Claim allowed if fragile at m 0.1: route B needs the absence of extra sister environment, the same trap as C18 in another form.
+Compute: GitHub Actions, dispatched after S1B finishes, synthetic only. Fixed before running.

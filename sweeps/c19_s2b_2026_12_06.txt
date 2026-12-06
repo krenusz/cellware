@@ -1,0 +1,25 @@
+# C19-S2B (PREREG_C19.md Re-scope and S2B): route B with an extra sister-only shared residual fraction m, original model fitted; 2 shapes x 3 kappa x m {0.1, 0.3} x 200 sims (2 parts of 100), 1250 trees per sim. Synthetic only. kappa 0.6 first.
+[experiments/results_c19/s2b/s2b_a_k06_m01_p0.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c19b_sim.py sim a 0.6 0 100 experiments/results_c19/s2b/s2b_a_k06_m01_p0.json 0.1
+[experiments/results_c19/s2b/s2b_a_k06_m01_p1.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c19b_sim.py sim a 0.6 1 100 experiments/results_c19/s2b/s2b_a_k06_m01_p1.json 0.1
+[experiments/results_c19/s2b/s2b_b_k06_m01_p0.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c19b_sim.py sim b 0.6 0 100 experiments/results_c19/s2b/s2b_b_k06_m01_p0.json 0.1
+[experiments/results_c19/s2b/s2b_b_k06_m01_p1.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c19b_sim.py sim b 0.6 1 100 experiments/results_c19/s2b/s2b_b_k06_m01_p1.json 0.1
+[experiments/results_c19/s2b/s2b_a_k06_m03_p0.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c19b_sim.py sim a 0.6 0 100 experiments/results_c19/s2b/s2b_a_k06_m03_p0.json 0.3
+[experiments/results_c19/s2b/s2b_a_k06_m03_p1.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c19b_sim.py sim a 0.6 1 100 experiments/results_c19/s2b/s2b_a_k06_m03_p1.json 0.3
+[experiments/results_c19/s2b/s2b_b_k06_m03_p0.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c19b_sim.py sim b 0.6 0 100 experiments/results_c19/s2b/s2b_b_k06_m03_p0.json 0.3
+[experiments/results_c19/s2b/s2b_b_k06_m03_p1.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c19b_sim.py sim b 0.6 1 100 experiments/results_c19/s2b/s2b_b_k06_m03_p1.json 0.3
+[experiments/results_c19/s2b/s2b_a_k03_m01_p0.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c19b_sim.py sim a 0.3 0 100 experiments/results_c19/s2b/s2b_a_k03_m01_p0.json 0.1
+[experiments/results_c19/s2b/s2b_a_k03_m01_p1.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c19b_sim.py sim a 0.3 1 100 experiments/results_c19/s2b/s2b_a_k03_m01_p1.json 0.1
+[experiments/results_c19/s2b/s2b_b_k03_m01_p0.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c19b_sim.py sim b 0.3 0 100 experiments/results_c19/s2b/s2b_b_k03_m01_p0.json 0.1
+[experiments/results_c19/s2b/s2b_b_k03_m01_p1.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c19b_sim.py sim b 0.3 1 100 experiments/results_c19/s2b/s2b_b_k03_m01_p1.json 0.1
+[experiments/results_c19/s2b/s2b_a_k03_m03_p0.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c19b_sim.py sim a 0.3 0 100 experiments/results_c19/s2b/s2b_a_k03_m03_p0.json 0.3
+[experiments/results_c19/s2b/s2b_a_k03_m03_p1.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c19b_sim.py sim a 0.3 1 100 experiments/results_c19/s2b/s2b_a_k03_m03_p1.json 0.3
+[experiments/results_c19/s2b/s2b_b_k03_m03_p0.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c19b_sim.py sim b 0.3 0 100 experiments/results_c19/s2b/s2b_b_k03_m03_p0.json 0.3
+[experiments/results_c19/s2b/s2b_b_k03_m03_p1.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c19b_sim.py sim b 0.3 1 100 experiments/results_c19/s2b/s2b_b_k03_m03_p1.json 0.3
+[experiments/results_c19/s2b/s2b_a_k09_m01_p0.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c19b_sim.py sim a 0.9 0 100 experiments/results_c19/s2b/s2b_a_k09_m01_p0.json 0.1
+[experiments/results_c19/s2b/s2b_a_k09_m01_p1.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c19b_sim.py sim a 0.9 1 100 experiments/results_c19/s2b/s2b_a_k09_m01_p1.json 0.1
+[experiments/results_c19/s2b/s2b_b_k09_m01_p0.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c19b_sim.py sim b 0.9 0 100 experiments/results_c19/s2b/s2b_b_k09_m01_p0.json 0.1
+[experiments/results_c19/s2b/s2b_b_k09_m01_p1.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c19b_sim.py sim b 0.9 1 100 experiments/results_c19/s2b/s2b_b_k09_m01_p1.json 0.1
+[experiments/results_c19/s2b/s2b_a_k09_m03_p0.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c19b_sim.py sim a 0.9 0 100 experiments/results_c19/s2b/s2b_a_k09_m03_p0.json 0.3
+[experiments/results_c19/s2b/s2b_a_k09_m03_p1.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c19b_sim.py sim a 0.9 1 100 experiments/results_c19/s2b/s2b_a_k09_m03_p1.json 0.3
+[experiments/results_c19/s2b/s2b_b_k09_m03_p0.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c19b_sim.py sim b 0.9 0 100 experiments/results_c19/s2b/s2b_b_k09_m03_p0.json 0.3
+[experiments/results_c19/s2b/s2b_b_k09_m03_p1.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c19b_sim.py sim b 0.9 1 100 experiments/results_c19/s2b/s2b_b_k09_m03_p1.json 0.3

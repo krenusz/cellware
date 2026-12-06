@@ -60,9 +60,13 @@ def cov_of(q):
     return cov
 
 
-def simulate(shape, kappa, rng, n=NTREES):
+def simulate(shape, kappa, rng, n=NTREES, m=0.0):
+    """m > 0 (S2B): a fraction m of the residual variance is shared within each sister pair only
+    (residual correlation (1-m) exp(-d/L) + m for sisters, (1-m) exp(-d/L) for cousins; total residual variance unchanged)."""
     d = distances(shape, rng, n)
-    cov = cov_of(corr_q((kappa, RHO0, L0), d, powers(shape)))
+    pw = powers(shape)
+    q = kappa * kappa * RHO0 ** pw + (1 - kappa * kappa) * ((1 - m) * np.exp(-d / L0) + m * (pw == 2))
+    cov = cov_of(q)
     x = np.einsum("nij,nj->ni", np.linalg.cholesky(cov), rng.standard_normal((n, 4)))
     return x, d
 
@@ -180,6 +184,25 @@ def selftest():
         want = cov_of(corr_q((0.6, RHO0, L0), ds, pw)).mean(axis=0)
         check(f"4 tree {shape}: simulated mean correlation matches model", np.abs(corr - want).max() < 0.02,
               f"max diff {np.abs(corr - want).max():.4f}")
+    # (6) S2B generator: m = 0 equals the S1B generator (same seed); m > 0 gives the stated sister residual correlation
+    for shape in ("a", "b"):
+        x0, d0 = simulate(shape, 0.6, np.random.default_rng(5))
+        x1, d1 = simulate(shape, 0.6, np.random.default_rng(5), m=0.0)
+        check(f"6a tree {shape}: m = 0 reproduces the S1B generator exactly", np.array_equal(x0, x1) and np.array_equal(d0, d1), "")
+        for m in (0.1, 0.3):
+            xs, ds = simulate(shape, 0.6, np.random.default_rng(6), 80000, m=m)
+            pw = powers(shape)
+            cov_s = cov_of(0.36 * RHO0 ** pw + 0.64 * ((1 - m) * np.exp(-ds / L0) + m * (pw == 2)))
+            # empirical sister correlation, residual-scale: compare mean empirical sister corr with model mean
+            emp = (xs[:, 0] * xs[:, 1]).mean()
+            want = cov_s[:, 0, 1].mean()
+            # cousin pair (0,2) must be unchanged by m
+            emp_c = (xs[:, 0] * xs[:, 2]).mean()
+            want_c = (0.36 * RHO0 ** 4 + 0.64 * (1 - m) * np.exp(-ds[:, 1] / L0)).mean()
+            ok2 = abs(emp - want) < 0.015 and abs(emp_c - want_c) < 0.015
+            resid_sister = (emp - 0.36 * RHO0 ** 2) / 0.64
+            check(f"6b tree {shape} m {m}: sister and cousin correlations match; implied sister residual corr {resid_sister:.3f}", ok2,
+                  f"sister {emp:.4f} vs {want:.4f}; cousin {emp_c:.4f} vs {want_c:.4f}")
     # (5) 20-sim smoke at one cell
     res = run_sims("a", 0.6, 0, 20, 99)
     ks = np.array([r["kappa"] for r in res if not r["fail"]])
@@ -190,12 +213,12 @@ def selftest():
     return ok
 
 
-def run_sims(shape, kappa, part, nsims, base=None):
+def run_sims(shape, kappa, part, nsims, base=None, m=0.0):
     pw = powers(shape)
     out = []
     for i in range(nsims):
         seed = (base if base is not None else 20261206) + 100000 * part + 1000 * int(round(kappa * 10)) + i + (7 if shape == "b" else 0) * 10 ** 7
-        x, d = simulate(shape, kappa, np.random.default_rng(seed))
+        x, d = simulate(shape, kappa, np.random.default_rng(seed), m=m)
         r = fit(x, d, pw)
         r["seed"] = seed
         out.append(r)
@@ -255,7 +278,52 @@ def report(dirpath):
     return lines
 
 
-def guard(run, sweep_file, poll=45):
+def s2b_cells(dirpath):
+    cells = {}
+    for f in sorted(os.listdir(dirpath)):
+        if f.startswith("s2b_") and f.endswith(".json"):
+            js = json.load(open(os.path.join(dirpath, f)))
+            cells.setdefault((js["shape"], js["kappa"], js["m"]), []).extend(js["rows"])
+    return cells
+
+
+def s2b_status(cells, m, need=200):
+    """Per m, at kappa 0.6: robust / fragile / mixed / incomplete (PREREG_C19 S2B)."""
+    st = {}
+    for sh in ("a", "b"):
+        rr = cells.get((sh, 0.6, m))
+        if not rr or len(rr) < need:
+            st[sh] = None
+        else:
+            st[sh] = cell_stats(rr, 0.6)
+    got = [c for c in st.values() if c is not None]
+    if any(abs(c["bias"]) > 0.05 or c["cover"] < 0.80 for c in got):
+        return "FRAGILE", st
+    if len(got) < 2:
+        return "incomplete", st
+    if all(abs(c["bias"]) <= 0.02 and 0.90 <= c["cover"] <= 0.98 for c in got):
+        return "ROBUST", st
+    return "MIXED", st
+
+
+def report2(dirpath):
+    cells = s2b_cells(dirpath)
+    lines = ["C19 S2B report (extra sister-only shared environment, original model fitted; synthetic): 1250 trees per sim"]
+    for m in (0.1, 0.3):
+        for sh in ("a", "b"):
+            for k in (0.3, 0.6, 0.9):
+                rr = cells.get((sh, k, m))
+                if rr:
+                    c = cell_stats(rr, k)
+                    lines.append(f"m {m} tree {sh} kappa {k}: sims {c['n']}, fits {c['fits']}, fail rate {c['fail_rate']:.3f}, SD {c['sd']:.4f}, "
+                                 f"bias {c['bias']:+.4f}, coverage {c['cover']:.3f} (Wilson {c['cover_lo']:.3f} to {c['cover_hi']:.3f})")
+        v, _ = s2b_status(cells, m)
+        lines.append(f"VERDICT m {m} (kappa 0.6; point-estimate coverage): {v}")
+    print(chr(10).join(lines))
+    return lines
+
+
+def guard(run, sweep_file, poll=45, s2b=False):
     """Cancel the run once the kappa 0.6 pass rule cannot be met: after >= 100 sims in a kappa 0.6 cell,
     SD > 0.065 or failure rate > 0.10 (both clearly beyond the pre-registered limits 0.05 and 5%)."""
     import subprocess, tempfile
@@ -287,8 +355,19 @@ def guard(run, sweep_file, poll=45):
                 f = os.path.join(d, outs[ln])
             if os.path.exists(f):
                 js = json.load(open(f))
-                rows.setdefault((js["shape"], js["kappa"]), []).extend(js["rows"])
-        for (sh, k), rr in rows.items():
+                rows.setdefault((js["shape"], js["kappa"], js.get("m", 0.0)), []).extend(js["rows"])
+        if s2b:
+            cells = rows
+            if all(s2b_status(cells, m, need=100)[0] == "FRAGILE" for m in (0.1, 0.3)):
+                print("S2B: fragile at both m on the kappa 0.6 cells (>= 100 sims): verdict decided, cancelling", run, flush=True)
+                gh("run", "cancel", run)
+                return
+            if final:
+                print("run finished", flush=True)
+                return
+            time.sleep(poll)
+            continue
+        for (sh, k, _m), rr in rows.items():
             if abs(k - 0.6) < 1e-9 and len(rr) >= 100:
                 c = cell_stats(rr, k)
                 print(f"guard tree {sh} k 0.6: {len(rr)} sims, SD {c['sd']:.4f}, fail rate {c['fail_rate']:.3f}", flush=True)
@@ -308,12 +387,15 @@ if __name__ == "__main__":
         sys.exit(0 if selftest() else 1)
     if mode == "sim":
         shape, kappa, part, nsims, out = sys.argv[2], float(sys.argv[3]), int(sys.argv[4]), int(sys.argv[5]), sys.argv[6]
+        m = float(sys.argv[7]) if len(sys.argv) > 7 else 0.0
         t0 = time.time()
-        rows = run_sims(shape, kappa, part, nsims)
+        rows = run_sims(shape, kappa, part, nsims, m=m)
         os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
-        json.dump(dict(shape=shape, kappa=kappa, part=part, ntrees=NTREES, rows=rows, seconds=time.time() - t0), open(out, "w"))
+        json.dump(dict(shape=shape, kappa=kappa, m=m, part=part, ntrees=NTREES, rows=rows, seconds=time.time() - t0), open(out, "w"))
         print(f"{out}: {len(rows)} sims, {sum(r['fail'] for r in rows)} failures, {time.time() - t0:.0f} s")
     if mode == "guard":
-        guard(sys.argv[2], sys.argv[3])
+        guard(sys.argv[2], sys.argv[3], s2b=len(sys.argv) > 4 and sys.argv[4] == "s2b")
+    if mode == "report2":
+        report2(sys.argv[2])
     if mode == "report":
         report(sys.argv[2])
