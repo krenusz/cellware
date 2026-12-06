@@ -52,6 +52,9 @@ def distances(shape, rng, n):
 def corr_q(th, d, power):
     """th = (kappa, rho, L) or (kappa, rho, L, m); m = sister-only shared fraction of the residual variance (S3B fit)."""
     k, rho, L = th[:3]
+    if len(th) == 6:  # S6B: th = (kappa, rho, L, m_c, m_d, L_s); sister-only shared fraction m_c + m_d exp(-d/L_s)
+        md = (th[3] + th[4] * np.exp(-d / th[5])) * (power == 2)
+        return k * k * rho ** power + (1 - k * k) * ((1 - md) * np.exp(-d / L) + md)
     if len(th) == 5:  # S5B: th = (kappa, rho, L, m, L_s); sister-only shared fraction m exp(-d/L_s) (cousins none)
         md = th[3] * np.exp(-d / th[4]) * (power == 2)
         return k * k * rho ** power + (1 - k * k) * ((1 - md) * np.exp(-d / L) + md)
@@ -239,6 +242,54 @@ def fit_decay_m(x, d, power):
     return out
 
 
+BOUNDS6 = [(1e-3, 0.999), (0.05, 0.995), (0.05, 20.0), (-9.0, 4.0), (-9.0, 4.0), (math.log(0.05), math.log(20.0))]  # softmax logits a, b; log L_s
+STARTS6 = [(0.3, 0.6, 0.7, -3.0, -3.0, math.log(0.5)), (0.6, 0.75, 1.0, -3.0, -2.3, math.log(1.0)), (0.9, 0.9, 1.5, -4.0, -4.0, math.log(0.3)),
+           (0.5, 0.5, 2.0, -1.0, -3.0, math.log(2.0)), (0.6, 0.75, 1.0, -2.3, -4.0, math.log(5.0)), (0.6, 0.75, 1.0, -4.0, -1.5, math.log(0.5))]
+
+
+def split_cd(a, b):
+    """Softmax-type: m_c = e^a / (1 + e^a + e^b), m_d = e^b / (1 + e^a + e^b); m_c, m_d >= 0 and m_c + m_d < 1."""
+    z = 1.0 + math.exp(a) + math.exp(b)
+    return math.exp(a) / z, math.exp(b) / z
+
+
+def fit_cd(x, d, power):
+    """S6B: ML with sister term m_c + m_d exp(-d/L_s) (softmax m_c, m_d; log L_s), 6 starts. kappa's Wald SE from the numeric Hessian in
+    (kappa, rho, L, m_c, m_d, L_s) at m_c, m_d floored at 0.02 (same choice as S5B) and L_s_hat. m_c, m_d or L_s at a bound is not a failure;
+    kappa, rho or L at a bound, non-PD Hessian or no finite fit are failures."""
+    n = len(x)
+
+    def f(t):
+        mc, md = split_cd(t[3], t[4])
+        return nll_total((t[0], t[1], t[2], mc, md, math.exp(t[5])), x, d, power) / n
+
+    best = None
+    for s0 in STARTS6:
+        r = minimize(f, s0, method="L-BFGS-B", bounds=BOUNDS6, options=dict(ftol=1e-13, gtol=1e-9, maxiter=500))
+        if np.isfinite(r.fun) and r.fun < 1e11 and (best is None or r.fun < best.fun):
+            best = r
+    nan = float("nan")
+    if best is None:
+        return dict(kappa=nan, rho=nan, L=nan, mc_hat=nan, md_hat=nan, Ls_hat=nan, se=nan, fail=True, reason="no finite fit")
+    th = best.x
+    mc, md = split_cd(th[3], th[4])
+    ls_hat = math.exp(th[5])
+    out = dict(kappa=float(th[0]), rho=float(th[1]), L=float(th[2]), mc_hat=float(mc), md_hat=float(md), Ls_hat=float(ls_hat), se=nan, fail=False, reason="")
+    if not best.success and best.status != 0:
+        out.update(fail=True, reason="not converged")
+    if any(abs(th[i] - lo) < 1e-6 or abs(th[i] - hi) < 1e-6 for i, (lo, hi) in enumerate(BOUNDS[:3])):
+        out.update(fail=True, reason="at bound")
+        return out
+    pt = np.array([th[0], th[1], th[2], max(mc, 0.02), max(md, 0.02), ls_hat])
+    H = num_hessian(lambda t: nll_total(t, x, d, power), pt, h=np.array([2e-3, 2e-3, 5e-3, 1e-2, 1e-2, 0.05 * ls_hat]))
+    try:
+        np.linalg.cholesky(H)
+        out["se"] = float(np.sqrt(np.linalg.inv(H)[0, 0]))
+    except np.linalg.LinAlgError:
+        out.update(fail=True, reason="Hessian not PD")
+    return out
+
+
 # ---------------------------------------------------------------- reference information (port of s0b_tree2.py)
 def ref_model(d, power, k, L=1.0):
     decay = np.exp(-d / L)
@@ -282,6 +333,38 @@ def rank5(verbose=True):
                   f"fit covariance equals F1 generator (max diff {same:.1e}); expected SE(kappa) at {NTREES} trees {se_k:.4f}")
     if not good:
         print("RANK DEFICIENT at G1 truth: decaying sister term not identified with kappa; STOP (no sweep)")
+    return good
+
+
+def rank6(verbose=True):
+    """S6B selftest: information rank with (kappa, rho, L, m_c, m_d, L_s) free at the G1 truth (m_c 0, m_d F1_C, L_s L/2) and at the
+    mixed truth (m_c 0.05, m_d 0.1, L_s 0.5), both shapes. Expected-likelihood Hessian, unit-diagonal scaling, rule: smallest scaled eigenvalue > 1e-6."""
+    good = True
+    for shape in ("a", "b"):
+        pw = powers(shape)
+        d = distances(shape, np.random.default_rng(31), 20000)
+        for name, th0 in (("G1", [0.6, RHO0, L0, 0.0, F1_C, LS]), ("mixed", [0.6, RHO0, L0, 0.05, 0.1, 0.5])):
+            C0 = cov_of(corr_q(th0, d, pw))
+            if name == "G1":
+                same = np.abs(C0 - s4b_cov(shape, 0.6, d, "F1", np.random.default_rng(0))).max()
+            else:
+                same = 0.0
+
+            def enll(t):
+                C = cov_of(corr_q(t, d, pw))
+                return 0.5 * (np.linalg.slogdet(C)[1] + np.trace(np.linalg.solve(C, C0), axis1=1, axis2=2)).sum()
+
+            H = num_hessian(enll, th0, h=np.array([1e-3] * 6)) / len(d)
+            sc = H / np.sqrt(np.outer(np.diag(H), np.diag(H)))
+            ev = np.linalg.eigvalsh(sc)
+            se_k = float(np.sqrt(np.linalg.inv(H)[0, 0] / NTREES))
+            ok = bool(ev[0] > 1e-6 and same < 1e-12)
+            good &= ok
+            if verbose:
+                print(("PASS " if ok else "FAIL ") + f"S6B rank tree {shape} at {name} truth, 6 params free: min scaled eigenvalue {ev[0]:.3e}; "
+                      f"fit covariance equals generator (max diff {same:.1e}); expected SE(kappa) at {NTREES} trees {se_k:.4f}")
+    if not good:
+        print("RANK DEFICIENT: combined term not identified with kappa; STOP (no sweep)")
     return good
 
 
@@ -396,6 +479,14 @@ def selftest():
         g9 = [r for r in r9 if not r["fail"]]
         check(f"9 20-sim smoke tree a {gname}, S5B fit", len(g9) >= 14,
               f"{len(g9)}/20 fits, mean kappa-hat {np.mean([r['kappa'] for r in g9]):.3f}, mean m-hat {np.mean([r['m_hat'] for r in g9]):.3f}, median L_s-hat {np.median([r['Ls_hat'] for r in g9]):.3f}")
+    # (10) S6B: rank at G1 and mixed truths and 20-sim smoke per generator with the combined fit
+    ok &= rank6()
+    for gname, kw in (("G0", dict()), ("G1", dict(form="F1")), ("G2", dict(m=0.1)), ("G3", dict(form="F2"))):
+        r10 = run_sims("a", 0.6, 0, 20, 99, free_m=True, decay="cd", **kw)
+        g10 = [r for r in r10 if not r["fail"]]
+        check(f"10 20-sim smoke tree a {gname}, S6B fit (informational: runs, no gate on the fit rate, S6B pre-registers none)", len(g10) >= 1,
+              f"{len(g10)}/20 fits, mean kappa-hat {np.mean([r['kappa'] for r in g10]):.3f}, mean m_c-hat {np.mean([r['mc_hat'] for r in g10]):.3f}, "
+              f"mean m_d-hat {np.mean([r['md_hat'] for r in g10]):.3f}, median L_s-hat {np.median([r['Ls_hat'] for r in g10]):.3f}")
     # (5) 20-sim smoke at one cell
     res = run_sims("a", 0.6, 0, 20, 99)
     res4 = run_sims("a", 0.6, 0, 20, 99, m=0.1, free_m=True)
@@ -416,7 +507,7 @@ def run_sims(shape, kappa, part, nsims, base=None, m=0.0, free_m=False, form=Non
     for i in range(nsims):
         seed = (base if base is not None else 20261206) + 100000 * part + 1000 * int(round(kappa * 10)) + i + (7 if shape == "b" else 0) * 10 ** 7
         x, d = simulate(shape, kappa, np.random.default_rng(seed), m=m, form=form)
-        r = fit_decay_m(x, d, pw) if decay else (fit_free_m(x, d, pw) if free_m else fit(x, d, pw))
+        r = fit_cd(x, d, pw) if decay == "cd" else (fit_decay_m(x, d, pw) if decay else (fit_free_m(x, d, pw) if free_m else fit(x, d, pw)))
         r["seed"] = seed
         out.append(r)
     return out
@@ -626,6 +717,48 @@ def report5(dirpath, s1b_dir="experiments/results_c19/s1b"):
     return lines
 
 
+def report6(dirpath, s1b_dir="experiments/results_c19/s1b"):
+    """S6B: cells s6b_{a|b}_{g0..g3}_p*.json; SE ratio vs the S1B mean Wald SE at kappa 0.6 of the same shape."""
+    cells = {}
+    for f in sorted(os.listdir(dirpath)):
+        if f.startswith("s6b_") and f.endswith(".json"):
+            js = json.load(open(os.path.join(dirpath, f)))
+            cells.setdefault((js["shape"], js["gen"]), []).extend(js["rows"])
+    base = {}
+    for f in sorted(os.listdir(s1b_dir)):
+        if f.startswith("s1b_") and f.endswith(".json"):
+            js = json.load(open(os.path.join(s1b_dir, f)))
+            base.setdefault((js["shape"], js["kappa"]), []).extend(js["rows"])
+    lines = ["C19 S6B report (combined sister term m_c + m_d exp(-d/L_s) in the fit; kappa 0.6; synthetic): 1250 trees per sim; SE ratio = mean Wald SE / S1B mean Wald SE (same shape, kappa 0.6)"]
+    st = {}
+    for g in ("G0", "G1", "G2", "G3"):
+        for sh in ("a", "b"):
+            rr = cells.get((sh, g))
+            if not rr:
+                continue
+            c = st[(sh, g)] = cell_stats(rr, 0.6)
+            good = [r for r in rr if not r["fail"]]
+            mc = np.mean([r["mc_hat"] for r in good])
+            md = np.mean([r["md_hat"] for r in good])
+            lh = float(np.median([r["Ls_hat"] for r in good]))
+            b = cell_stats(base[(sh, 0.6)], 0.6)["mean_se"] if (sh, 0.6) in base else float("nan")
+            lines.append(f"{g} tree {sh}: sims {c['n']}, fits {c['fits']}, fail rate {c['fail_rate']:.3f}, SD {c['sd']:.4f}, bias {c['bias']:+.4f}, "
+                         f"coverage {c['cover']:.3f} (Wilson {c['cover_lo']:.3f} to {c['cover_hi']:.3f}), mean m_c-hat {mc:.3f}, mean m_d-hat {md:.3f}, "
+                         f"median L_s-hat {lh:.3f}, SE ratio {c['mean_se'] / b:.2f}")
+    cs = [st.get((sh, g)) for g in ("G1", "G2", "G3") for sh in ("a", "b")]
+    tag = "VERDICT (G1, G2, G3, both shapes; point-estimate coverage): "
+    if None in cs or any(c["n"] < 200 for c in cs):
+        lines.append(tag + "incomplete")
+    elif any(abs(c["bias"]) > 0.05 or c["cover"] < 0.80 for c in cs):
+        lines.append(tag + "FAIL")
+    elif all(abs(c["bias"]) <= 0.02 and 0.90 <= c["cover"] <= 0.98 and c["sd"] <= 0.05 and c["fail_rate"] <= 0.05 for c in cs):
+        lines.append(tag + "RECOVER")
+    else:
+        lines.append(tag + "MIXED")
+    print(chr(10).join(lines))
+    return lines
+
+
 def guard(run, sweep_file, poll=45, s2b=False):
     """Cancel the run once the kappa 0.6 pass rule cannot be met: after >= 100 sims in a kappa 0.6 cell,
     SD > 0.065 or failure rate > 0.10 (both clearly beyond the pre-registered limits 0.05 and 5%)."""
@@ -692,8 +825,8 @@ if __name__ == "__main__":
         shape, kappa, part, nsims, out = sys.argv[2], float(sys.argv[3]), int(sys.argv[4]), int(sys.argv[5]), sys.argv[6]
         m = float(sys.argv[7]) if len(sys.argv) > 7 else 0.0
         t0 = time.time()
-        free = len(sys.argv) > 8 and sys.argv[8] in ("free", "decay")
-        decay = len(sys.argv) > 8 and sys.argv[8] == "decay"
+        free = len(sys.argv) > 8 and sys.argv[8] in ("free", "decay", "cd")
+        decay = ("cd" if sys.argv[8] == "cd" else True) if len(sys.argv) > 8 and sys.argv[8] in ("decay", "cd") else False
         form = sys.argv[9] if len(sys.argv) > 9 and sys.argv[9] != "-" else None
         gen = sys.argv[10] if len(sys.argv) > 10 else None
         rows = run_sims(shape, kappa, part, nsims, m=m, free_m=free, form=form, decay=decay)
@@ -702,6 +835,10 @@ if __name__ == "__main__":
         print(f"{out}: {len(rows)} sims, {sum(r['fail'] for r in rows)} failures, {time.time() - t0:.0f} s")
     if mode == "rank5":
         sys.exit(0 if rank5() else 1)
+    if mode == "rank6":
+        sys.exit(0 if rank6() else 1)
+    if mode == "report6":
+        report6(sys.argv[2])
     if mode == "report5":
         report5(sys.argv[2])
     if mode == "guard":

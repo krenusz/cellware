@@ -129,3 +129,16 @@ Question: is kappa still identified when the sister-only share decays with dista
 - Otherwise: mixed. G0 and G2 are reported, not gated.
 - Claim if Recover: the F1 break is misspecification; a flexible sister term restores kappa, at the stated SE price. Claim if Fail: kappa is not separable from a distance-decaying sister environment at this design; that is a limit of C19.
 Compute: GitHub Actions (sweeps/), synthetic only. Fixed before running.
+
+## S6B: combined sister term, constant plus decaying (pre-registered 2026-12-06 after S5B, before running; Bence: "1")
+Question: does one fit with sister term m_c + m_d*exp(-d/L_s) recover kappa under all sister-environment forms tested so far, and at what precision cost?
+- Fit: S3B model with sister share m_c + m_d*exp(-d/L_s); m_c, m_d >= 0 with m_c + m_d < 1 (softmax-type parametrisation), L_s > 0 (log); at least 6 starts; SE from the full numeric Hessian at m_c, m_d floored at 0.02 (same choice as S5B). m_c, m_d or L_s at a bound is not a failure; kappa, rho or L at a bound, non-PD Hessian or no finite fit are failures.
+- Generators at kappa 0.6, grid centre: G0 no sister share; G1 = S4B F1 (decaying); G2 = constant m 0.1; G3 = S4B F2 (per-tree Beta m, mean 0.1).
+- Cells: tree a, tree b x G0, G1, G2, G3; 1250 trees, 200 sims per cell.
+- Selftest before the sweep: information rank at the G1 truth and at a mixed truth (m_c 0.05, m_d 0.1, L_s 0.5), both shapes. Rank-deficient -> STOP, verdict "combined term not identified with kappa", no sweep. Then a 20-sim smoke per generator.
+- Readout: per cell SD, bias, 95% Wald coverage (point estimate; Wilson CI reported), failures, mean m_c-hat, m_d-hat, median L_s-hat, SE ratio vs S1B.
+- Recover: under G1, G2 and G3, in both shapes: |bias| <= 0.02, coverage within [0.90, 0.98], SD <= 0.05, failures <= 5%.
+- Fail: under any of G1, G2, G3 in either shape |bias| > 0.05 or coverage < 0.80.
+- Otherwise: mixed. G0 is reported, not gated (bias and coverage still stated; failures expected at the boundary).
+- Claim if Recover: a combined sister term makes kappa estimable without knowing the sister-environment form, at the stated SE price. Claim if not: C19 states which forms each fit tolerates.
+Compute: GitHub Actions (sweeps/), synthetic only. Fixed before running.
