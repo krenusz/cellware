@@ -160,3 +160,14 @@ ratio_b (extra basis) range over full-rank b>0 points: 1.420 to 22.940
 rank-deficient b>0 points (rho, kappa, c1, b, g, rank): (0.6, 0.6, 0.2, 2.65, 9.81, 0); (0.9, 0.3, 0.2, 1.13, 10.98, 0)
 VERDICT cell A-b basis a: STOP (rank deficient somewhere with b>0)
 elapsed 4763 s
+
+NUMERICAL CHECK of the two overflow points (complement probabilities as sigmoid(-v), no 1 - p cancellation; rule unchanged)
+control point (rho 0.75 kappa 0.6 c1 0.6, b>0 g>0) is included to show the stable path reproduces the original result
+== cell A-a ==
+rho 0.60 kappa 0.6 c1 0.2 b 2.648 g 9.811 | rank 0/7 min_scaled 0.00e+00 raw_min 1.07e+237 | SE(kappa) inf SE(g) inf known inf | ratio_a nan ratio_b(extra) nan
+rho 0.90 kappa 0.3 c1 0.2 b 1.128 g 10.980 | rank 0/7 min_scaled 0.00e+00 raw_min 5.27e+243 | SE(kappa) inf SE(g) inf known inf | ratio_a nan ratio_b(extra) nan
+rho 0.75 kappa 0.6 c1 0.6 b 1.531 g 1.473 | rank 7/7 min_scaled 1.02e-03 raw_min 2.55e-04 | SE(kappa) 0.6082 SE(g) 1.4512 known 0.1053 | ratio_a 13.782 ratio_b(extra) 19.490
+== cell A-b ==
+rho 0.60 kappa 0.6 c1 0.2 b 2.648 g 9.811 | rank 0/7 min_scaled 0.00e+00 raw_min 5.18e+243 | SE(kappa) inf SE(g) inf known inf | ratio_a nan ratio_b(extra) nan
+rho 0.90 kappa 0.3 c1 0.2 b 1.128 g 10.980 | rank 0/7 min_scaled 0.00e+00 raw_min 6.00e+251 | SE(kappa) inf SE(g) inf known inf | ratio_a nan ratio_b(extra) nan
+rho 0.75 kappa 0.6 c1 0.6 b 1.531 g 1.473 | rank 7/7 min_scaled 7.28e-04 raw_min 1.79e-04 | SE(kappa) 0.7140 SE(g) 1.7081 known 0.1053 | ratio_a 16.221 ratio_b(extra) 22.940

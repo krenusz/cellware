@@ -259,7 +259,10 @@ def fate_fisher(th, unit, nx, ns, chunk=400):
             t = th + 0j
             t[j] += 1j * H
             dp[j] = probs(t, xc[sl], ns).imag / H
-        out += np.einsum("jnf,knf,n,nf->jk", dp, dp, wx[sl], 1 / p0)
+        inv = 1 / p0
+        if STABLE:  # cells with P < 1e-200 carry information <= P * score^2 ~ 0; the clip would turn derivative noise into 1e+260
+            inv = np.where(p0 > 1e-200, inv, 0.0)
+        out += np.einsum("jnf,knf,n,nf->jk", dp, dp, wx[sl], inv)
     return out
 
 

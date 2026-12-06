@@ -1,0 +1,13 @@
+# C19-S5B (PREREG_C19.md S5B): fit with decaying sister term m*exp(-d/L_s) (m, L_s free) under G0 no sister share, G1 = S4B F1 decaying share, G2 = constant m 0.1; kappa 0.6; 2 shapes x 3 generators x 200 sims (2 parts of 100), 1250 trees per sim. Synthetic only, no data.
+[experiments/results_c19/s5b/s5b_a_g0_p0.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c19b_sim.py sim a 0.6 0 100 experiments/results_c19/s5b/s5b_a_g0_p0.json 0.0 decay - G0
+[experiments/results_c19/s5b/s5b_a_g0_p1.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c19b_sim.py sim a 0.6 1 100 experiments/results_c19/s5b/s5b_a_g0_p1.json 0.0 decay - G0
+[experiments/results_c19/s5b/s5b_a_g1_p0.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c19b_sim.py sim a 0.6 0 100 experiments/results_c19/s5b/s5b_a_g1_p0.json 0.0 decay F1 G1
+[experiments/results_c19/s5b/s5b_a_g1_p1.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c19b_sim.py sim a 0.6 1 100 experiments/results_c19/s5b/s5b_a_g1_p1.json 0.0 decay F1 G1
+[experiments/results_c19/s5b/s5b_a_g2_p0.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c19b_sim.py sim a 0.6 0 100 experiments/results_c19/s5b/s5b_a_g2_p0.json 0.1 decay - G2
+[experiments/results_c19/s5b/s5b_a_g2_p1.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c19b_sim.py sim a 0.6 1 100 experiments/results_c19/s5b/s5b_a_g2_p1.json 0.1 decay - G2
+[experiments/results_c19/s5b/s5b_b_g0_p0.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c19b_sim.py sim b 0.6 0 100 experiments/results_c19/s5b/s5b_b_g0_p0.json 0.0 decay - G0
+[experiments/results_c19/s5b/s5b_b_g0_p1.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c19b_sim.py sim b 0.6 1 100 experiments/results_c19/s5b/s5b_b_g0_p1.json 0.0 decay - G0
+[experiments/results_c19/s5b/s5b_b_g1_p0.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c19b_sim.py sim b 0.6 0 100 experiments/results_c19/s5b/s5b_b_g1_p0.json 0.0 decay F1 G1
+[experiments/results_c19/s5b/s5b_b_g1_p1.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c19b_sim.py sim b 0.6 1 100 experiments/results_c19/s5b/s5b_b_g1_p1.json 0.0 decay F1 G1
+[experiments/results_c19/s5b/s5b_b_g2_p0.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c19b_sim.py sim b 0.6 0 100 experiments/results_c19/s5b/s5b_b_g2_p0.json 0.1 decay - G2
+[experiments/results_c19/s5b/s5b_b_g2_p1.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/c19b_sim.py sim b 0.6 1 100 experiments/results_c19/s5b/s5b_b_g2_p1.json 0.1 decay - G2

@@ -116,3 +116,16 @@ Question: does the S3B fit (constant sister-only m) still recover kappa when the
 - Otherwise: mixed.
 - Claim: the C19 result is stated with the list of forms under which it holds; any form that breaks is named as a limit. F3 is the key threat, because the identification rests on cousins not sharing the extra environment.
 Compute: GitHub Actions (sweeps/), synthetic only. Fixed before running.
+
+## S5B: fit a distance-decaying sister term (pre-registered 2026-12-06 after S4B, before running; Bence: "2, run S5B first")
+Question: is kappa still identified when the sister-only share decays with distance and the fit models that form, i.e. is the S4B F1 break a misspecification of the constant-m fit or a loss of identification?
+- Fit: S3B model with the sister term m*exp(-d/L_s) instead of constant m; m in [0, 1) (logit), L_s > 0 (log) free; several starts.
+- Generators at kappa 0.6, other parameters at the grid centre: G1 = S4B F1 (true decaying share); G2 = S2B constant m 0.1 (checks the decaying fit when L_s is effectively infinite); G0 = no sister share (cost when absent).
+- Cells: tree a, tree b x G0, G1, G2; 1250 trees, 200 sims per cell.
+- Selftest before the sweep: information rank at the G1 truth with m and L_s free, both shapes. Rank-deficient in either shape -> STOP, verdict "decaying sister term not identified with kappa", no sweep. Then a 20-sim local smoke per generator.
+- Readout: as S3B (SD, bias, 95% Wald coverage with Wilson CI, failures, mean m-hat, median L_s-hat), plus SE ratio vs S1B.
+- Recover: under G1, in both shapes |bias| <= 0.02, coverage within [0.90, 0.98] (point estimate), SD <= 0.05, failures <= 5%.
+- Fail: under G1 in either shape |bias| > 0.05 or coverage < 0.80 or SD > 0.05.
+- Otherwise: mixed. G0 and G2 are reported, not gated.
+- Claim if Recover: the F1 break is misspecification; a flexible sister term restores kappa, at the stated SE price. Claim if Fail: kappa is not separable from a distance-decaying sister environment at this design; that is a limit of C19.
+Compute: GitHub Actions (sweeps/), synthetic only. Fixed before running.
