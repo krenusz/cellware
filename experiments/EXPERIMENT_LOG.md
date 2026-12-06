@@ -16301,6 +16301,26 @@ SG_kit1 holds 25 spatial tables (labeller header check). `clone_id` there is lik
 - Candidate R stays closed (published in kind; power borderline at k >= 1, failing at k >= 2).
 - Variant-call route on B (genetic vs non-genetic state, about 564 GB): not a next step. A B look on this set replicates C10-S2; the same-data preprint assigns most of the pre-treatment signal to growth fitness; the source abstract ties pre-resistant traits to upcoming subclonal selection; and the set is a treatment-response line, off the stem-cell fate goal. Not to do.
 
+### Dryad S1: local compute, one-off exception (2026-12-04; Sonnet worker lane)
+- **Authority:** Bence: "Local, logged", relayed by the Cellware session. One-off for Dryad S1b and S1c; the GitHub Actions rule is unchanged.
+- **Pre-registration:** PREREG_DRYAD.md amendments 1 and 2. Script experiments/dryad_s1.py. Log files in experiments/results_dryad/.
+- **S1a (earlier the same day, local, 17 s):** PASS. Train 1614 families: 575 events, 1039 non-events.
+
+Dryad S1b result (2026-12-04, local one-off exception, 5.4 min on 6 processes; log
+experiments/results_dryad/dryad_s1b.log): FAIL. Planted dC 0.0300; power (full rule) 0.725 at 1614 and 0.635 at 807,
+required 0.8 at both. Share with permutation p < 0.05: 0.985 / 0.830. S1c not run: no Mean2 statistic on real train.
+A, B and C not read. Nothing committed.
+
+Dryad amendment 3 (2026-12-04, Bence: "go" on the Cellware session's pick, relayed): pass floor dC 0.02 -> 0.01
+(p < 0.05 and the 3-of-4 sign rule unchanged); planted dC 0.03 and power >= 0.8 at 1614 and 807 unchanged. Made after
+the S1b FAIL, with no real-outcome statistic seen. Last rule change for this chapter; if power still fails, Dryad
+closes as underpowered. S1b rerun and S1c under the same one-off local exception; log
+experiments/results_dryad/dryad_s1b_a3.log.
+
+Dryad S1b rerun, amendment 3 (2026-12-04, 5.3 min local; log experiments/results_dryad/dryad_s1b_a3.log): FAIL. Power
+0.950 at 1614, 0.790 (158/200) at 807; required 0.8 at both. S1c not run. Dryad CLOSED underpowered (amendment 3, last
+rule change). No real-outcome Mean2 statistic computed; A, B and C unread and unspent. Nothing committed.
+
 ## C18: identifiability bound, chapter opened (pre-registered 2026-12-05; Bence: "yes and go forward with our chapter sectioning")
 - High ground (Codex result8): three directions. Checks (Codex result9/10): 1 sisters-whose-neighbours-diverge published in kind (doi 10.1126/science.aar5663) -> C18-SIS published_closed; 2 pooled within-sister effect novel but family count unverified -> C18-POOL parked; 3 identifiability bound partly published, no derived threshold -> C18 open.
 - Design: PREREG_C18.md (S0 analytic equivalence set, S1 simulation power grid on Actions). No data read, no partition touched.
@@ -16360,3 +16380,35 @@ kappa 0.9 the argmin of the max distance over delta within +/- 0.05 of 1 - rho^2
   A dip is not equivalence: I+ sisters keep a residual correlation given x that E cannot make (min max 0.011 > 0).
   The informative |x| <= 3 argmin agrees within one grid step.
 - Bearing on S0': on this grid rho 0.6 at kappa 0.9 also falls below 0.02 (0.0181), so its "above 0.02 for every delta" in S0' was a coarse-grid result. S0' verdict not rewritten; for review.
+
+## C18: repeat novelty check, prior-art note (2026-12-05; Bence: "repeat the novelty check", "double that work you perform it as well", "Yes, add note")
+Literature only, no data read. Two independent searches: Codex (E:/codex_work/cw_astra_10/result12.md) and the Sonnet
+lane (result12_sonnet.md, done before opening Codex's). Both: PARTLY PUBLISHED on all three claims; neither found a
+derivation of the C18 bound.
+- A (sister separation needed for power at given family and specimen counts): not found for these two logistic models.
+  Binary-outcome sibling-design power exists (doi 10.1515/ijb-2014-0015).
+- B (coupling kappa): unmeasured-confounder strength is a known general problem. Exposure pairs alone give one moment and
+  cannot fix kappa; fates add information, and no proof of non-identification from exposures plus fates exists here or in
+  the hits. Wording for claims: "weakly identified in the numerical check", not "not separable" (this qualifies the
+  amendment 3 reason; PREREG_C18.md not edited).
+- C (hardest at c = rho^2): location close to published. Frisell et al. 2012 (doi 10.1097/EDE.0b013e31825fa230):
+  within-pair estimates are more biased than unpaired ones when pairs share less of the confounder than of the exposure.
+  Sonnet lane derivation, linear Gaussian version, not stated in the paper: exposure sister correlation
+  r_x = kappa^2 rho^2 + (1-kappa^2) c equals the state correlation rho^2 iff c = rho^2; within-pair slope of state on
+  exposure kappa (1-rho^2)/(1-r_x) equals the unpaired slope kappa exactly there. The distance minimum between the two
+  logistic models was not found; it rests on our simulation (check R).
+- Related: doi 10.1017/thg.2019.67, 10.1093/ije/dyad179, 10.1214/10-STS326, 10.1093/biomet/asac069,
+  10.48550/arXiv.2611.16994.
+- Limits: mostly abstracts; no Google Scholar results; OpenAlex coverage patchy. One 2026 embryo lineage preprint on
+  position vs lineage (doi 10.64898/2026.05.07.722278) seen as a search summary only, not read.
+
+## C18: S1 result and chapter CLOSED (2026-12-06; Bence: "yes make sense, close it")
+- Run 47545771635 (commit dfddf99), 102/102 jobs, results_c18/c18_s1.log. rho 0.75, kappa known (upper bound).
+- Power flat over delta 0..0.8: ~1.00 at kappa 0.3/0.6 for all n, k; kappa 0.9: 0.40-0.62 (n 500), 0.76-0.91 (n 1250), 0.95-1.00 (n 2500). No dip at delta 0.4 (ridge 0.4375).
+- Type I (kappa true) > 0.06 in 30/90 cells, max 0.138; pass rule failed; calibrated critical values used there as pre-registered.
+- Misspecified kappa (+/-0.15): type I above 0.06 in 90/90 and 88/90 cells, up to 1.0.
+- Bootstrap null (n 1250, k 3, kappa 0.9, delta 0.2): 3/100 = 0.030 [0.010, 0.085], PASS.
+- Caveat: ~half the fits at delta 0 put rho on the bound.
+- Verdict: failed_gate on the type I rule. Finding stands as a negative bound: sister separation does not identify
+  inheritance vs surroundings; known coupling does, and a wrong coupling gives false detections.
+- Follow-on (not opened): can extra relatives (cousins, later generations) identify the coupling?
