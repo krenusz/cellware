@@ -16412,3 +16412,12 @@ derivation of the C18 bound.
 - Verdict: failed_gate on the type I rule. Finding stands as a negative bound: sister separation does not identify
   inheritance vs surroundings; known coupling does, and a wrong coupling gives false detections.
 - Follow-on (not opened): can extra relatives (cousins, later generations) identify the coupling?
+
+## C19: family-structure identification of the coupling, chapter opened (pre-registered 2026-12-06; Bence: "yes", "both / use codex")
+- Design: PREREG_C19.md. Route A S0 = Fisher information of the two-generation tree; route B = distance-decay check (Codex, c19b/ in E:/codex_work/cw_astra_10). No data read, no partition touched.
+- Route B result (Codex): coupling identified when pair distance varies; SE(kappa) 0.113 / 0.061 / 0.040 at kappa 0.3 / 0.6 / 0.9 (625 sister + 625 cousin pairs). Neither pass nor stop; recording decision with Bence.
+- Pre-flight: unit = one simulated two-generation tree (two sister pairs, four cousin cross pairs); readout = Fisher information rank and SE(g) vs C18 known-kappa SE(g); used data first: none, theory only; exposure: none; power: S0 is the information bound; literature: Codex result12 (PARTLY); readout gate: not applicable.
+- Serves: C12 CLOSED (C19 chapter, PREREG_C19.md), scripts experiments/c19_ident.py and experiments/c19b_sim.py (S1B, Bence: "1, run it on gh action") (route A S0, Sonnet lane); Bence OK: "send both o1 o2 to sonnet" (2026-12-06; tree a, basis a primary, basis b extra figure).
+- Compute: local, synthetic only.
+- Practice: neutral wording; DOIs only; COVERAGE row C19 and coverage check; no commit without Bence.
+- Route B on trees (Codex result16, amendment 2, planar positions): B-a SE(kappa) 0.056 / 0.030 / 0.020, B-b 0.055 / 0.031 / 0.022 at kappa 0.3 / 0.6 / 0.9, 1250 trees; full rank everywhere; min covariance eigenvalue 0.039 over 131,072 draws per shape; selftest passed. Verdict: PASS for both shapes. Self-challenge: a tree carries six pairs vs one, so most of the gain over the pairs-only run (0.061) is more pairs per unit; result assumes known marginals and planar placement. Amendment 1 run (independent pair distances) invalid, kept on record (result15).

@@ -1,0 +1,162 @@
+C19 S0 (exact Fisher, local, no data). nodes: x 10 per component, s 12. n units = 1250.
+grid points per tree 68, skipped (calibration not reachable) 4: [(0.6, 0.3, 0.2, 0.0, None), (0.6, 0.3, 0.2, 2.6477769770048765, None), (0.75, 0.3, 0.2, 0.0, None), (0.75, 0.3, 0.2, 1.53085102176219, None)]
+cells: A-a = tree a (two sister pairs, four cross cousin pairs); A-b = tree b (one sister pair, five cousin pairs)
+
+== cell A-a ==
+rho 0.60 kappa 0.3 c1 0.2 b 0.000 g 0.000 | rank 5/7 min_scaled -2.82e-16 raw_min -6.59e-17 | SE(kappa) inf SE(g) inf known inf | ratio_a nan ratio_b(extra) nan
+rho 0.60 kappa 0.3 c1 0.2 b 2.648 g 0.000 | rank 7/7 min_scaled 2.57e-03 raw_min 2.49e-04 | SE(kappa) 0.1940 SE(g) 0.6665 known 0.1981 | ratio_a 3.364 ratio_b(extra) 4.758
+rho 0.60 kappa 0.3 c1 0.6 b 0.000 g 0.000 | rank 5/7 min_scaled -2.35e-16 raw_min -1.03e-17 | SE(kappa) inf SE(g) inf known inf | ratio_a nan ratio_b(extra) nan
+rho 0.60 kappa 0.3 c1 0.6 b 0.000 g 1.492 | rank 5/7 min_scaled -2.35e-16 raw_min -1.03e-17 | SE(kappa) inf SE(g) inf known inf | ratio_a nan ratio_b(extra) nan
+rho 0.60 kappa 0.3 c1 0.6 b 2.648 g 0.000 | rank 7/7 min_scaled 2.44e-03 raw_min 2.52e-04 | SE(kappa) 0.2048 SE(g) 0.4551 known 0.1261 | ratio_a 3.610 ratio_b(extra) 5.106
+rho 0.60 kappa 0.3 c1 0.6 b 2.648 g 1.492 | rank 7/7 min_scaled 1.54e-03 raw_min 1.66e-04 | SE(kappa) 0.2207 SE(g) 1.1417 known 0.2883 | ratio_a 3.960 ratio_b(extra) 5.600
+rho 0.60 kappa 0.6 c1 0.2 b 0.000 g 0.000 | rank 5/7 min_scaled -6.42e-16 raw_min -1.80e-16 | SE(kappa) inf SE(g) inf known inf | ratio_a nan ratio_b(extra) nan
+rho 0.60 kappa 0.6 c1 0.2 b 0.000 g 9.811 | rank 2/7 min_scaled -6.42e-16 raw_min -3.10e-16 | SE(kappa) inf SE(g) inf known inf | ratio_a nan ratio_b(extra) nan
+rho 0.60 kappa 0.6 c1 0.2 b 2.648 g 0.000 | rank 7/7 min_scaled 1.40e-03 raw_min 2.09e-04 | SE(kappa) 0.2221 SE(g) 1.1299 known 0.2882 | ratio_a 3.921 ratio_b(extra) 5.545
+rho 0.60 kappa 0.6 c1 0.2 b 2.648 g 9.811 | rank 0/7 min_scaled 0.00e+00 raw_min 1.07e+237 | SE(kappa) inf SE(g) inf known inf | ratio_a nan ratio_b(extra) nan
+rho 0.60 kappa 0.6 c1 0.6 b 0.000 g 0.000 | rank 5/7 min_scaled -1.15e-16 raw_min -2.35e-16 | SE(kappa) inf SE(g) inf known inf | ratio_a nan ratio_b(extra) nan
+rho 0.60 kappa 0.6 c1 0.6 b 0.000 g 1.674 | rank 5/7 min_scaled -1.15e-16 raw_min -2.35e-16 | SE(kappa) inf SE(g) inf known inf | ratio_a nan ratio_b(extra) nan
+rho 0.60 kappa 0.6 c1 0.6 b 2.648 g 0.000 | rank 7/7 min_scaled 1.23e-03 raw_min 3.85e-04 | SE(kappa) 0.3282 SE(g) 0.9930 known 0.1753 | ratio_a 5.664 ratio_b(extra) 8.010
+rho 0.60 kappa 0.6 c1 0.6 b 2.648 g 1.674 | rank 7/7 min_scaled 1.22e-03 raw_min 2.21e-04 | SE(kappa) 0.3283 SE(g) 1.5518 known 0.1629 | ratio_a 9.527 ratio_b(extra) 13.474
+rho 0.60 kappa 0.9 c1 0.2 b 0.000 g 0.000 | rank 5/7 min_scaled -6.66e-16 raw_min 1.37e-17 | SE(kappa) inf SE(g) inf known inf | ratio_a nan ratio_b(extra) nan
+rho 0.60 kappa 0.9 c1 0.2 b 0.000 g 3.135 | rank 5/7 min_scaled -6.66e-16 raw_min 1.37e-17 | SE(kappa) inf SE(g) inf known inf | ratio_a nan ratio_b(extra) nan
+rho 0.60 kappa 0.9 c1 0.2 b 2.648 g 0.000 | rank 7/7 min_scaled 2.10e-04 raw_min 3.77e-05 | SE(kappa) 0.1912 SE(g) 3.1986 known 0.9043 | ratio_a 3.537 ratio_b(extra) 5.002
+rho 0.60 kappa 0.9 c1 0.2 b 2.648 g 3.135 | rank 7/7 min_scaled 4.65e-04 raw_min 3.12e-05 | SE(kappa) 0.2417 SE(g) 3.5161 known 0.5863 | ratio_a 5.997 ratio_b(extra) 8.481
+rho 0.60 kappa 0.9 c1 0.6 b 0.000 g 0.000 | rank 5/7 min_scaled -4.08e-17 raw_min -3.11e-16 | SE(kappa) inf SE(g) inf known inf | ratio_a nan ratio_b(extra) nan
+rho 0.60 kappa 0.9 c1 0.6 b 0.000 g 2.208 | rank 5/7 min_scaled -4.08e-17 raw_min -3.11e-16 | SE(kappa) inf SE(g) inf known inf | ratio_a nan ratio_b(extra) nan
+rho 0.60 kappa 0.9 c1 0.6 b 2.648 g 0.000 | rank 7/7 min_scaled 3.37e-04 raw_min 7.63e-05 | SE(kappa) 0.2541 SE(g) 2.6483 known 0.5781 | ratio_a 4.581 ratio_b(extra) 6.479
+rho 0.60 kappa 0.9 c1 0.6 b 2.648 g 2.208 | rank 7/7 min_scaled 5.05e-04 raw_min 5.18e-05 | SE(kappa) 0.2664 SE(g) 3.2353 known 0.5099 | ratio_a 6.346 ratio_b(extra) 8.974
+rho 0.75 kappa 0.3 c1 0.2 b 0.000 g 0.000 | rank 5/7 min_scaled 4.58e-17 raw_min -5.98e-17 | SE(kappa) inf SE(g) inf known inf | ratio_a nan ratio_b(extra) nan
+rho 0.75 kappa 0.3 c1 0.2 b 1.531 g 0.000 | rank 7/7 min_scaled 1.54e-02 raw_min 3.16e-03 | SE(kappa) 0.0961 SE(g) 0.2129 known 0.1223 | ratio_a 1.740 ratio_b(extra) 2.461
+rho 0.75 kappa 0.3 c1 0.6 b 0.000 g 0.000 | rank 5/7 min_scaled 7.22e-17 raw_min -1.08e-16 | SE(kappa) inf SE(g) inf known inf | ratio_a nan ratio_b(extra) nan
+rho 0.75 kappa 0.3 c1 0.6 b 0.000 g 1.450 | rank 5/7 min_scaled 7.22e-17 raw_min -1.08e-16 | SE(kappa) inf SE(g) inf known inf | ratio_a nan ratio_b(extra) nan
+rho 0.75 kappa 0.3 c1 0.6 b 1.531 g 0.000 | rank 7/7 min_scaled 1.34e-03 raw_min 7.28e-04 | SE(kappa) 0.5325 SE(g) 0.8827 known 0.0886 | ratio_a 9.958 ratio_b(extra) 14.083
+rho 0.75 kappa 0.3 c1 0.6 b 1.531 g 1.450 | rank 7/7 min_scaled 1.59e-03 raw_min 5.42e-04 | SE(kappa) 0.6009 SE(g) 1.0351 known 0.1213 | ratio_a 8.530 ratio_b(extra) 12.064
+rho 0.75 kappa 0.6 c1 0.2 b 0.000 g 0.000 | rank 5/7 min_scaled 0.00e+00 raw_min -1.47e-16 | SE(kappa) inf SE(g) inf known inf | ratio_a nan ratio_b(extra) nan
+rho 0.75 kappa 0.6 c1 0.2 b 0.000 g 3.116 | rank 5/7 min_scaled 0.00e+00 raw_min -1.47e-16 | SE(kappa) inf SE(g) inf known inf | ratio_a nan ratio_b(extra) nan
+rho 0.75 kappa 0.6 c1 0.2 b 1.531 g 0.000 | rank 7/7 min_scaled 5.90e-03 raw_min 1.80e-03 | SE(kappa) 0.1203 SE(g) 0.4048 known 0.1988 | ratio_a 2.036 ratio_b(extra) 2.879
+rho 0.75 kappa 0.6 c1 0.2 b 1.531 g 3.116 | rank 7/7 min_scaled 1.15e-02 raw_min 1.56e-03 | SE(kappa) 0.1659 SE(g) 0.3697 known 0.2443 | ratio_a 1.513 ratio_b(extra) 2.140
+rho 0.75 kappa 0.6 c1 0.6 b 0.000 g 0.000 | rank 5/7 min_scaled -5.85e-16 raw_min -2.28e-16 | SE(kappa) inf SE(g) inf known inf | ratio_a nan ratio_b(extra) nan
+rho 0.75 kappa 0.6 c1 0.6 b 0.000 g 1.473 | rank 5/7 min_scaled -5.85e-16 raw_min -2.28e-16 | SE(kappa) inf SE(g) inf known inf | ratio_a nan ratio_b(extra) nan
+rho 0.75 kappa 0.6 c1 0.6 b 1.531 g 0.000 | rank 7/7 min_scaled 7.84e-04 raw_min 3.54e-04 | SE(kappa) 0.5214 SE(g) 1.2251 known 0.1367 | ratio_a 8.959 ratio_b(extra) 12.670
+rho 0.75 kappa 0.6 c1 0.6 b 1.531 g 1.473 | rank 7/7 min_scaled 1.02e-03 raw_min 2.55e-04 | SE(kappa) 0.6082 SE(g) 1.4512 known 0.1053 | ratio_a 13.782 ratio_b(extra) 19.490
+rho 0.75 kappa 0.9 c1 0.2 b 0.000 g 0.000 | rank 5/7 min_scaled -2.69e-16 raw_min -2.87e-17 | SE(kappa) inf SE(g) inf known inf | ratio_a nan ratio_b(extra) nan
+rho 0.75 kappa 0.9 c1 0.2 b 0.000 g 1.745 | rank 5/7 min_scaled -2.69e-16 raw_min -2.87e-17 | SE(kappa) inf SE(g) inf known inf | ratio_a nan ratio_b(extra) nan
+rho 0.75 kappa 0.9 c1 0.2 b 1.531 g 0.000 | rank 7/7 min_scaled 5.81e-04 raw_min 2.09e-04 | SE(kappa) 0.1201 SE(g) 1.3551 known 0.7778 | ratio_a 1.742 ratio_b(extra) 2.464
+rho 0.75 kappa 0.9 c1 0.2 b 1.531 g 1.745 | rank 7/7 min_scaled 1.13e-03 raw_min 1.72e-04 | SE(kappa) 0.1459 SE(g) 1.4640 known 0.8300 | ratio_a 1.764 ratio_b(extra) 2.494
+rho 0.75 kappa 0.9 c1 0.6 b 0.000 g 0.000 | rank 5/7 min_scaled -4.49e-16 raw_min -4.02e-17 | SE(kappa) inf SE(g) inf known inf | ratio_a nan ratio_b(extra) nan
+rho 0.75 kappa 0.9 c1 0.6 b 0.000 g 1.513 | rank 5/7 min_scaled -4.49e-16 raw_min -4.02e-17 | SE(kappa) inf SE(g) inf known inf | ratio_a nan ratio_b(extra) nan
+rho 0.75 kappa 0.9 c1 0.6 b 1.531 g 0.000 | rank 7/7 min_scaled 8.23e-05 raw_min 3.00e-05 | SE(kappa) 0.4846 SE(g) 3.8324 known 0.5261 | ratio_a 7.285 ratio_b(extra) 10.302
+rho 0.75 kappa 0.9 c1 0.6 b 1.531 g 1.513 | rank 7/7 min_scaled 1.25e-04 raw_min 2.05e-05 | SE(kappa) 0.5856 SE(g) 4.6441 known 0.5954 | ratio_a 7.800 ratio_b(extra) 11.031
+rho 0.90 kappa 0.3 c1 0.2 b 0.000 g 0.000 | rank 5/7 min_scaled 1.21e-16 raw_min 4.18e-17 | SE(kappa) inf SE(g) inf known inf | ratio_a nan ratio_b(extra) nan
+rho 0.90 kappa 0.3 c1 0.2 b 0.000 g 10.980 | rank 2/7 min_scaled 0.00e+00 raw_min 2.30e-17 | SE(kappa) inf SE(g) inf known inf | ratio_a nan ratio_b(extra) nan
+rho 0.90 kappa 0.3 c1 0.2 b 1.128 g 0.000 | rank 7/7 min_scaled 3.76e-02 raw_min 1.30e-02 | SE(kappa) 0.0587 SE(g) 0.1065 known 0.0957 | ratio_a 1.114 ratio_b(extra) 1.575
+rho 0.90 kappa 0.3 c1 0.2 b 1.128 g 10.980 | rank 0/7 min_scaled 0.00e+00 raw_min 5.27e+243 | SE(kappa) inf SE(g) inf known inf | ratio_a nan ratio_b(extra) nan
+rho 0.90 kappa 0.3 c1 0.6 b 0.000 g 0.000 | rank 5/7 min_scaled -2.42e-16 raw_min -4.49e-16 | SE(kappa) inf SE(g) inf known inf | ratio_a nan ratio_b(extra) nan
+rho 0.90 kappa 0.3 c1 0.6 b 0.000 g 1.403 | rank 5/7 min_scaled -2.42e-16 raw_min -4.49e-16 | SE(kappa) inf SE(g) inf known inf | ratio_a nan ratio_b(extra) nan
+rho 0.90 kappa 0.3 c1 0.6 b 1.128 g 0.000 | rank 7/7 min_scaled 1.17e-02 raw_min 4.99e-03 | SE(kappa) 0.1560 SE(g) 0.2346 known 0.0761 | ratio_a 3.083 ratio_b(extra) 4.360
+rho 0.90 kappa 0.3 c1 0.6 b 1.128 g 1.403 | rank 7/7 min_scaled 1.39e-02 raw_min 4.08e-03 | SE(kappa) 0.1910 SE(g) 0.2088 known 0.0883 | ratio_a 2.365 ratio_b(extra) 3.345
+rho 0.90 kappa 0.6 c1 0.2 b 0.000 g 0.000 | rank 5/7 min_scaled -3.26e-16 raw_min -1.67e-17 | SE(kappa) inf SE(g) inf known inf | ratio_a nan ratio_b(extra) nan
+rho 0.90 kappa 0.6 c1 0.2 b 0.000 g 2.110 | rank 5/7 min_scaled -3.26e-16 raw_min -1.67e-17 | SE(kappa) inf SE(g) inf known inf | ratio_a nan ratio_b(extra) nan
+rho 0.90 kappa 0.6 c1 0.2 b 1.128 g 0.000 | rank 7/7 min_scaled 1.63e-02 raw_min 9.02e-03 | SE(kappa) 0.0683 SE(g) 0.1815 known 0.1637 | ratio_a 1.109 ratio_b(extra) 1.569
+rho 0.90 kappa 0.6 c1 0.2 b 1.128 g 2.110 | rank 7/7 min_scaled 1.65e-02 raw_min 6.78e-03 | SE(kappa) 0.0925 SE(g) 0.1870 known 0.1190 | ratio_a 1.572 ratio_b(extra) 2.223
+rho 0.90 kappa 0.6 c1 0.6 b 0.000 g 0.000 | rank 5/7 min_scaled 6.94e-17 raw_min -2.23e-15 | SE(kappa) inf SE(g) inf known inf | ratio_a nan ratio_b(extra) nan
+rho 0.90 kappa 0.6 c1 0.6 b 0.000 g 1.302 | rank 5/7 min_scaled 6.94e-17 raw_min -2.23e-15 | SE(kappa) inf SE(g) inf known inf | ratio_a nan ratio_b(extra) nan
+rho 0.90 kappa 0.6 c1 0.6 b 1.128 g 0.000 | rank 7/7 min_scaled 1.89e-03 raw_min 1.06e-03 | SE(kappa) 0.2722 SE(g) 0.6000 known 0.1230 | ratio_a 4.879 ratio_b(extra) 6.901
+rho 0.90 kappa 0.6 c1 0.6 b 1.128 g 1.302 | rank 7/7 min_scaled 1.96e-03 raw_min 7.68e-04 | SE(kappa) 0.3398 SE(g) 0.6666 known 0.1070 | ratio_a 6.230 ratio_b(extra) 8.811
+rho 0.90 kappa 0.9 c1 0.2 b 0.000 g 0.000 | rank 5/7 min_scaled -2.40e-16 raw_min 4.61e-17 | SE(kappa) inf SE(g) inf known inf | ratio_a nan ratio_b(extra) nan
+rho 0.90 kappa 0.9 c1 0.2 b 0.000 g 1.273 | rank 5/7 min_scaled -2.40e-16 raw_min 4.61e-17 | SE(kappa) inf SE(g) inf known inf | ratio_a nan ratio_b(extra) nan
+rho 0.90 kappa 0.9 c1 0.2 b 1.128 g 0.000 | rank 7/7 min_scaled 2.47e-03 raw_min 1.43e-03 | SE(kappa) 0.0625 SE(g) 0.5139 known 0.6818 | ratio_a 0.754 ratio_b(extra) 1.066
+rho 0.90 kappa 0.9 c1 0.2 b 1.128 g 1.273 | rank 7/7 min_scaled 2.96e-03 raw_min 1.08e-03 | SE(kappa) 0.0770 SE(g) 0.5818 known 0.7692 | ratio_a 0.756 ratio_b(extra) 1.070
+rho 0.90 kappa 0.9 c1 0.6 b 0.000 g 0.000 | rank 5/7 min_scaled -1.37e-16 raw_min -2.38e-16 | SE(kappa) inf SE(g) inf known inf | ratio_a nan ratio_b(extra) nan
+rho 0.90 kappa 0.9 c1 0.6 b 0.000 g 1.173 | rank 5/7 min_scaled -1.37e-16 raw_min -2.38e-16 | SE(kappa) inf SE(g) inf known inf | ratio_a nan ratio_b(extra) nan
+rho 0.90 kappa 0.9 c1 0.6 b 1.128 g 0.000 | rank 7/7 min_scaled 1.10e-04 raw_min 5.63e-05 | SE(kappa) 0.3591 SE(g) 2.6737 known 0.4960 | ratio_a 5.391 ratio_b(extra) 7.624
+rho 0.90 kappa 0.9 c1 0.6 b 1.128 g 1.173 | rank 7/7 min_scaled 1.34e-04 raw_min 3.85e-05 | SE(kappa) 0.4424 SE(g) 3.2082 known 0.5662 | ratio_a 5.666 ratio_b(extra) 8.013
+
+SUMMARY cell A-a (basis a, b>0 points: 34); breakdowns by g are extra
+full rank: 32 of 34; rank deficient: 2
+  b>0, g=0: 18/18 full rank; ratio_a range 0.754 to 9.958; within 2x at 5/18; SE(kappa) range 0.0587 to 0.5325
+  b>0, g>0: 14/16 full rank; ratio_a range 0.756 to 13.782; within 2x at 4/14; SE(kappa) range 0.0770 to 0.6082
+min scaled eigenvalue over full-rank b>0 points: 8.231e-05
+ratio_b (extra basis) range over full-rank b>0 points: 1.066 to 19.490
+rank-deficient b>0 points (rho, kappa, c1, b, g, rank): (0.6, 0.6, 0.2, 2.65, 9.81, 0); (0.9, 0.3, 0.2, 1.13, 10.98, 0)
+VERDICT cell A-a basis a: STOP (rank deficient somewhere with b>0)
+
+== cell A-b ==
+rho 0.60 kappa 0.3 c1 0.2 b 0.000 g 0.000 | rank 5/7 min_scaled -6.05e-16 raw_min -1.23e-16 | SE(kappa) inf SE(g) inf known inf | ratio_a nan ratio_b(extra) nan
+rho 0.60 kappa 0.3 c1 0.2 b 2.648 g 0.000 | rank 7/7 min_scaled 1.95e-03 raw_min 2.02e-04 | SE(kappa) 0.2412 SE(g) 0.8043 known 0.1981 | ratio_a 4.060 ratio_b(extra) 5.742
+rho 0.60 kappa 0.3 c1 0.6 b 0.000 g 0.000 | rank 5/7 min_scaled -1.05e-16 raw_min -2.89e-17 | SE(kappa) inf SE(g) inf known inf | ratio_a nan ratio_b(extra) nan
+rho 0.60 kappa 0.3 c1 0.6 b 0.000 g 1.492 | rank 5/7 min_scaled -1.05e-16 raw_min -2.89e-17 | SE(kappa) inf SE(g) inf known inf | ratio_a nan ratio_b(extra) nan
+rho 0.60 kappa 0.3 c1 0.6 b 2.648 g 0.000 | rank 7/7 min_scaled 1.97e-03 raw_min 1.89e-04 | SE(kappa) 0.2126 SE(g) 0.4578 known 0.1261 | ratio_a 3.631 ratio_b(extra) 5.135
+rho 0.60 kappa 0.3 c1 0.6 b 2.648 g 1.492 | rank 7/7 min_scaled 1.21e-03 raw_min 1.26e-04 | SE(kappa) 0.2296 SE(g) 1.2439 known 0.2883 | ratio_a 4.314 ratio_b(extra) 6.101
+rho 0.60 kappa 0.6 c1 0.2 b 0.000 g 0.000 | rank 5/7 min_scaled -4.67e-16 raw_min 4.25e-18 | SE(kappa) inf SE(g) inf known inf | ratio_a nan ratio_b(extra) nan
+rho 0.60 kappa 0.6 c1 0.2 b 0.000 g 9.811 | rank 2/7 min_scaled -4.67e-16 raw_min -6.40e-16 | SE(kappa) inf SE(g) inf known inf | ratio_a nan ratio_b(extra) nan
+rho 0.60 kappa 0.6 c1 0.2 b 2.648 g 0.000 | rank 7/7 min_scaled 1.13e-03 raw_min 1.76e-04 | SE(kappa) 0.2591 SE(g) 1.2775 known 0.2882 | ratio_a 4.433 ratio_b(extra) 6.269
+rho 0.60 kappa 0.6 c1 0.2 b 2.648 g 9.811 | rank 0/7 min_scaled 0.00e+00 raw_min 5.18e+243 | SE(kappa) inf SE(g) inf known inf | ratio_a nan ratio_b(extra) nan
+rho 0.60 kappa 0.6 c1 0.6 b 0.000 g 0.000 | rank 5/7 min_scaled -1.11e-16 raw_min -2.24e-16 | SE(kappa) inf SE(g) inf known inf | ratio_a nan ratio_b(extra) nan
+rho 0.60 kappa 0.6 c1 0.6 b 0.000 g 1.674 | rank 5/7 min_scaled -1.11e-16 raw_min -2.24e-16 | SE(kappa) inf SE(g) inf known inf | ratio_a nan ratio_b(extra) nan
+rho 0.60 kappa 0.6 c1 0.6 b 2.648 g 0.000 | rank 7/7 min_scaled 1.16e-03 raw_min 3.16e-04 | SE(kappa) 0.3350 SE(g) 0.9734 known 0.1753 | ratio_a 5.552 ratio_b(extra) 7.852
+rho 0.60 kappa 0.6 c1 0.6 b 2.648 g 1.674 | rank 7/7 min_scaled 1.21e-03 raw_min 2.02e-04 | SE(kappa) 0.3238 SE(g) 1.5484 known 0.1629 | ratio_a 9.506 ratio_b(extra) 13.444
+rho 0.60 kappa 0.9 c1 0.2 b 0.000 g 0.000 | rank 5/7 min_scaled -5.33e-16 raw_min -1.70e-17 | SE(kappa) inf SE(g) inf known inf | ratio_a nan ratio_b(extra) nan
+rho 0.60 kappa 0.9 c1 0.2 b 0.000 g 3.135 | rank 5/7 min_scaled -5.33e-16 raw_min -1.70e-17 | SE(kappa) inf SE(g) inf known inf | ratio_a nan ratio_b(extra) nan
+rho 0.60 kappa 0.9 c1 0.2 b 2.648 g 0.000 | rank 7/7 min_scaled 1.75e-04 raw_min 3.18e-05 | SE(kappa) 0.2175 SE(g) 3.5145 known 0.9043 | ratio_a 3.886 ratio_b(extra) 5.496
+rho 0.60 kappa 0.9 c1 0.2 b 2.648 g 3.135 | rank 7/7 min_scaled 3.60e-04 raw_min 2.43e-05 | SE(kappa) 0.2785 SE(g) 4.0203 known 0.5863 | ratio_a 6.857 ratio_b(extra) 9.697
+rho 0.60 kappa 0.9 c1 0.6 b 0.000 g 0.000 | rank 5/7 min_scaled -1.01e-16 raw_min -1.25e-16 | SE(kappa) inf SE(g) inf known inf | ratio_a nan ratio_b(extra) nan
+rho 0.60 kappa 0.9 c1 0.6 b 0.000 g 2.208 | rank 5/7 min_scaled -1.01e-16 raw_min -1.25e-16 | SE(kappa) inf SE(g) inf known inf | ratio_a nan ratio_b(extra) nan
+rho 0.60 kappa 0.9 c1 0.6 b 2.648 g 0.000 | rank 7/7 min_scaled 3.80e-04 raw_min 8.65e-05 | SE(kappa) 0.2451 SE(g) 2.4996 known 0.5781 | ratio_a 4.324 ratio_b(extra) 6.115
+rho 0.60 kappa 0.9 c1 0.6 b 2.648 g 2.208 | rank 7/7 min_scaled 5.28e-04 raw_min 5.39e-05 | SE(kappa) 0.2625 SE(g) 3.1748 known 0.5099 | ratio_a 6.227 ratio_b(extra) 8.806
+rho 0.75 kappa 0.3 c1 0.2 b 0.000 g 0.000 | rank 5/7 min_scaled 5.46e-17 raw_min -9.02e-18 | SE(kappa) inf SE(g) inf known inf | ratio_a nan ratio_b(extra) nan
+rho 0.75 kappa 0.3 c1 0.2 b 1.531 g 0.000 | rank 7/7 min_scaled 9.60e-03 raw_min 1.88e-03 | SE(kappa) 0.1184 SE(g) 0.2693 known 0.1223 | ratio_a 2.202 ratio_b(extra) 3.113
+rho 0.75 kappa 0.3 c1 0.6 b 0.000 g 0.000 | rank 5/7 min_scaled -1.08e-16 raw_min -2.29e-16 | SE(kappa) inf SE(g) inf known inf | ratio_a nan ratio_b(extra) nan
+rho 0.75 kappa 0.3 c1 0.6 b 0.000 g 1.450 | rank 5/7 min_scaled -1.08e-16 raw_min -2.29e-16 | SE(kappa) inf SE(g) inf known inf | ratio_a nan ratio_b(extra) nan
+rho 0.75 kappa 0.3 c1 0.6 b 1.531 g 0.000 | rank 7/7 min_scaled 9.40e-04 raw_min 5.05e-04 | SE(kappa) 0.6233 SE(g) 1.0475 known 0.0886 | ratio_a 11.816 ratio_b(extra) 16.711
+rho 0.75 kappa 0.3 c1 0.6 b 1.531 g 1.450 | rank 7/7 min_scaled 1.15e-03 raw_min 3.91e-04 | SE(kappa) 0.7079 SE(g) 1.1973 known 0.1213 | ratio_a 9.867 ratio_b(extra) 13.954
+rho 0.75 kappa 0.6 c1 0.2 b 0.000 g 0.000 | rank 5/7 min_scaled -6.38e-16 raw_min -2.08e-16 | SE(kappa) inf SE(g) inf known inf | ratio_a nan ratio_b(extra) nan
+rho 0.75 kappa 0.6 c1 0.2 b 0.000 g 3.116 | rank 5/7 min_scaled -6.38e-16 raw_min -2.08e-16 | SE(kappa) inf SE(g) inf known inf | ratio_a nan ratio_b(extra) nan
+rho 0.75 kappa 0.6 c1 0.2 b 1.531 g 0.000 | rank 7/7 min_scaled 3.76e-03 raw_min 1.11e-03 | SE(kappa) 0.1501 SE(g) 0.5133 known 0.1988 | ratio_a 2.582 ratio_b(extra) 3.651
+rho 0.75 kappa 0.6 c1 0.2 b 1.531 g 3.116 | rank 7/7 min_scaled 8.59e-03 raw_min 1.07e-03 | SE(kappa) 0.2006 SE(g) 0.4324 known 0.2443 | ratio_a 1.770 ratio_b(extra) 2.503
+rho 0.75 kappa 0.6 c1 0.6 b 0.000 g 0.000 | rank 5/7 min_scaled -4.09e-16 raw_min -4.12e-16 | SE(kappa) inf SE(g) inf known inf | ratio_a nan ratio_b(extra) nan
+rho 0.75 kappa 0.6 c1 0.6 b 0.000 g 1.473 | rank 5/7 min_scaled -4.09e-16 raw_min -4.12e-16 | SE(kappa) inf SE(g) inf known inf | ratio_a nan ratio_b(extra) nan
+rho 0.75 kappa 0.6 c1 0.6 b 1.531 g 0.000 | rank 7/7 min_scaled 5.61e-04 raw_min 2.50e-04 | SE(kappa) 0.6050 SE(g) 1.4436 known 0.1367 | ratio_a 10.557 ratio_b(extra) 14.930
+rho 0.75 kappa 0.6 c1 0.6 b 1.531 g 1.473 | rank 7/7 min_scaled 7.28e-04 raw_min 1.79e-04 | SE(kappa) 0.7140 SE(g) 1.7081 known 0.1053 | ratio_a 16.221 ratio_b(extra) 22.940
+rho 0.75 kappa 0.9 c1 0.2 b 0.000 g 0.000 | rank 5/7 min_scaled -1.35e-16 raw_min 8.38e-19 | SE(kappa) inf SE(g) inf known inf | ratio_a nan ratio_b(extra) nan
+rho 0.75 kappa 0.9 c1 0.2 b 0.000 g 1.745 | rank 5/7 min_scaled -1.35e-16 raw_min 8.38e-19 | SE(kappa) inf SE(g) inf known inf | ratio_a nan ratio_b(extra) nan
+rho 0.75 kappa 0.9 c1 0.2 b 1.531 g 0.000 | rank 7/7 min_scaled 3.95e-04 raw_min 1.41e-04 | SE(kappa) 0.1443 SE(g) 1.6501 known 0.7778 | ratio_a 2.122 ratio_b(extra) 3.000
+rho 0.75 kappa 0.9 c1 0.2 b 1.531 g 1.745 | rank 7/7 min_scaled 8.10e-04 raw_min 1.20e-04 | SE(kappa) 0.1735 SE(g) 1.7530 known 0.8300 | ratio_a 2.112 ratio_b(extra) 2.987
+rho 0.75 kappa 0.9 c1 0.6 b 0.000 g 0.000 | rank 5/7 min_scaled -9.60e-19 raw_min -6.92e-17 | SE(kappa) inf SE(g) inf known inf | ratio_a nan ratio_b(extra) nan
+rho 0.75 kappa 0.9 c1 0.6 b 0.000 g 1.513 | rank 5/7 min_scaled -9.60e-19 raw_min -6.92e-17 | SE(kappa) inf SE(g) inf known inf | ratio_a nan ratio_b(extra) nan
+rho 0.75 kappa 0.9 c1 0.6 b 1.531 g 0.000 | rank 7/7 min_scaled 5.79e-05 raw_min 2.11e-05 | SE(kappa) 0.5683 SE(g) 4.5551 known 0.5261 | ratio_a 8.659 ratio_b(extra) 12.245
+rho 0.75 kappa 0.9 c1 0.6 b 1.531 g 1.513 | rank 7/7 min_scaled 8.64e-05 raw_min 1.41e-05 | SE(kappa) 0.6950 SE(g) 5.5678 known 0.5954 | ratio_a 9.351 ratio_b(extra) 13.225
+rho 0.90 kappa 0.3 c1 0.2 b 0.000 g 0.000 | rank 5/7 min_scaled -9.11e-17 raw_min -1.91e-16 | SE(kappa) inf SE(g) inf known inf | ratio_a nan ratio_b(extra) nan
+rho 0.90 kappa 0.3 c1 0.2 b 0.000 g 10.980 | rank 2/7 min_scaled -9.11e-17 raw_min -4.30e-16 | SE(kappa) inf SE(g) inf known inf | ratio_a nan ratio_b(extra) nan
+rho 0.90 kappa 0.3 c1 0.2 b 1.128 g 0.000 | rank 7/7 min_scaled 2.00e-02 raw_min 6.69e-03 | SE(kappa) 0.0732 SE(g) 0.1413 known 0.0957 | ratio_a 1.477 ratio_b(extra) 2.089
+rho 0.90 kappa 0.3 c1 0.2 b 1.128 g 10.980 | rank 0/7 min_scaled 0.00e+00 raw_min 6.00e+251 | SE(kappa) inf SE(g) inf known inf | ratio_a nan ratio_b(extra) nan
+rho 0.90 kappa 0.3 c1 0.6 b 0.000 g 0.000 | rank 5/7 min_scaled -6.21e-16 raw_min -1.06e-16 | SE(kappa) inf SE(g) inf known inf | ratio_a nan ratio_b(extra) nan
+rho 0.90 kappa 0.3 c1 0.6 b 0.000 g 1.403 | rank 5/7 min_scaled -6.21e-16 raw_min -1.06e-16 | SE(kappa) inf SE(g) inf known inf | ratio_a nan ratio_b(extra) nan
+rho 0.90 kappa 0.3 c1 0.6 b 1.128 g 0.000 | rank 7/7 min_scaled 7.44e-03 raw_min 2.96e-03 | SE(kappa) 0.1796 SE(g) 0.2844 known 0.0761 | ratio_a 3.737 ratio_b(extra) 5.284
+rho 0.90 kappa 0.3 c1 0.6 b 1.128 g 1.403 | rank 7/7 min_scaled 9.72e-03 raw_min 2.62e-03 | SE(kappa) 0.2131 SE(g) 0.2218 known 0.0883 | ratio_a 2.512 ratio_b(extra) 3.553
+rho 0.90 kappa 0.6 c1 0.2 b 0.000 g 0.000 | rank 5/7 min_scaled -3.97e-17 raw_min -1.07e-16 | SE(kappa) inf SE(g) inf known inf | ratio_a nan ratio_b(extra) nan
+rho 0.90 kappa 0.6 c1 0.2 b 0.000 g 2.110 | rank 5/7 min_scaled -3.97e-17 raw_min -1.07e-16 | SE(kappa) inf SE(g) inf known inf | ratio_a nan ratio_b(extra) nan
+rho 0.90 kappa 0.6 c1 0.2 b 1.128 g 0.000 | rank 7/7 min_scaled 8.99e-03 raw_min 4.68e-03 | SE(kappa) 0.0884 SE(g) 0.2486 known 0.1637 | ratio_a 1.519 ratio_b(extra) 2.148
+rho 0.90 kappa 0.6 c1 0.2 b 1.128 g 2.110 | rank 7/7 min_scaled 1.06e-02 raw_min 3.73e-03 | SE(kappa) 0.1167 SE(g) 0.2320 known 0.1190 | ratio_a 1.951 ratio_b(extra) 2.758
+rho 0.90 kappa 0.6 c1 0.6 b 0.000 g 0.000 | rank 5/7 min_scaled -5.47e-16 raw_min -9.51e-16 | SE(kappa) inf SE(g) inf known inf | ratio_a nan ratio_b(extra) nan
+rho 0.90 kappa 0.6 c1 0.6 b 0.000 g 1.302 | rank 5/7 min_scaled -5.47e-16 raw_min -9.51e-16 | SE(kappa) inf SE(g) inf known inf | ratio_a nan ratio_b(extra) nan
+rho 0.90 kappa 0.6 c1 0.6 b 1.128 g 0.000 | rank 7/7 min_scaled 1.26e-03 raw_min 6.77e-04 | SE(kappa) 0.3204 SE(g) 0.7363 known 0.1230 | ratio_a 5.988 ratio_b(extra) 8.468
+rho 0.90 kappa 0.6 c1 0.6 b 1.128 g 1.302 | rank 7/7 min_scaled 1.49e-03 raw_min 5.50e-04 | SE(kappa) 0.3813 SE(g) 0.7631 known 0.1070 | ratio_a 7.132 ratio_b(extra) 10.087
+rho 0.90 kappa 0.9 c1 0.2 b 0.000 g 0.000 | rank 5/7 min_scaled -3.30e-16 raw_min -6.56e-18 | SE(kappa) inf SE(g) inf known inf | ratio_a nan ratio_b(extra) nan
+rho 0.90 kappa 0.9 c1 0.2 b 0.000 g 1.273 | rank 5/7 min_scaled -3.30e-16 raw_min -6.56e-18 | SE(kappa) inf SE(g) inf known inf | ratio_a nan ratio_b(extra) nan
+rho 0.90 kappa 0.9 c1 0.2 b 1.128 g 0.000 | rank 7/7 min_scaled 1.45e-03 raw_min 7.87e-04 | SE(kappa) 0.0772 SE(g) 0.6893 known 0.6818 | ratio_a 1.011 ratio_b(extra) 1.430
+rho 0.90 kappa 0.9 c1 0.2 b 1.128 g 1.273 | rank 7/7 min_scaled 1.92e-03 raw_min 6.02e-04 | SE(kappa) 0.0941 SE(g) 0.7726 known 0.7692 | ratio_a 1.004 ratio_b(extra) 1.420
+rho 0.90 kappa 0.9 c1 0.6 b 0.000 g 0.000 | rank 5/7 min_scaled -3.91e-16 raw_min -4.63e-17 | SE(kappa) inf SE(g) inf known inf | ratio_a nan ratio_b(extra) nan
+rho 0.90 kappa 0.9 c1 0.6 b 0.000 g 1.173 | rank 5/7 min_scaled -3.91e-16 raw_min -4.63e-17 | SE(kappa) inf SE(g) inf known inf | ratio_a nan ratio_b(extra) nan
+rho 0.90 kappa 0.9 c1 0.6 b 1.128 g 0.000 | rank 7/7 min_scaled 7.61e-05 raw_min 3.87e-05 | SE(kappa) 0.4159 SE(g) 3.2180 known 0.4960 | ratio_a 6.488 ratio_b(extra) 9.176
+rho 0.90 kappa 0.9 c1 0.6 b 1.128 g 1.173 | rank 7/7 min_scaled 1.04e-04 raw_min 2.93e-05 | SE(kappa) 0.4884 SE(g) 3.6637 known 0.5662 | ratio_a 6.470 ratio_b(extra) 9.151
+
+SUMMARY cell A-b (basis a, b>0 points: 34); breakdowns by g are extra
+full rank: 32 of 34; rank deficient: 2
+  b>0, g=0: 18/18 full rank; ratio_a range 1.011 to 11.816; within 2x at 3/18; SE(kappa) range 0.0732 to 0.6233
+  b>0, g>0: 14/16 full rank; ratio_a range 1.004 to 16.221; within 2x at 3/14; SE(kappa) range 0.0941 to 0.7140
+min scaled eigenvalue over full-rank b>0 points: 5.793e-05
+ratio_b (extra basis) range over full-rank b>0 points: 1.420 to 22.940
+rank-deficient b>0 points (rho, kappa, c1, b, g, rank): (0.6, 0.6, 0.2, 2.65, 9.81, 0); (0.9, 0.3, 0.2, 1.13, 10.98, 0)
+VERDICT cell A-b basis a: STOP (rank deficient somewhere with b>0)
+elapsed 4763 s

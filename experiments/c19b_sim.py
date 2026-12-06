@@ -1,0 +1,319 @@
+"""C19 S1B: finite-sample check of route B (distance-tied residual exposure correlation) on trees.
+
+PREREG_C19.md section S1B and amendment 2. Synthetic only, no data.
+Model: four cells in a plane; the exposure vector x (standardised, known marginals) is Gaussian with
+  corr(x_i, x_j) = kappa^2 rho^power_ij + (1 - kappa^2) exp(-d_ij / L),
+power 2 for sisters, 4 for cousins; d_ij from the planar positions (amendment 2).
+  tree a: cells [-u/2, u/2, w - v/2, w + v/2] (two sister pairs; four cousin pairs)
+  tree b: cells [-u/2, u/2, v, w]            (one sister pair; five cousin pairs)
+  |u|, |v|, |w| ~ Uniform(0, 3), angles uniform, independent.
+Truth: rho 0.75, L 1, kappa in {0.3, 0.6, 0.9}. Free parameters (kappa, rho, L), fitted by ML from several starts.
+Reference for the information: E:/codex_work/cw_astra_10/c19b/s0b_tree2.py (model and info there).
+
+Fit failure (a design choice, stated here): optimiser not finite or not converged on every start, any parameter at its bound,
+or the numeric Hessian not positive definite (no Wald SE).
+
+Usage (repo root):  uv run python -I experiments/c19b_sim.py selftest
+                    uv run python -I experiments/c19b_sim.py sim SHAPE KAPPA PART NSIMS OUT.json
+                    uv run python -I experiments/c19b_sim.py report DIR
+                    uv run python -I experiments/c19b_sim.py guard RUN_ID SWEEP_FILE
+"""
+import json
+import math
+import os
+import sys
+import time
+
+import numpy as np
+from scipy.optimize import minimize
+
+NTREES = 1250
+RHO0, L0 = 0.75, 1.0
+I6, J6 = np.triu_indices(4, 1)
+BOUNDS = [(1e-3, 0.999), (0.05, 0.995), (0.05, 20.0)]
+STARTS = [(0.3, 0.6, 0.7), (0.6, 0.75, 1.0), (0.9, 0.9, 1.5), (0.5, 0.5, 2.0)]
+
+
+def powers(shape):
+    return np.array([2, 4, 4, 4, 4, 2 if shape == "a" else 4])
+
+
+def distances(shape, rng, n):
+    radius = 3 * rng.random((n, 3))
+    ang = 2 * np.pi * rng.random((n, 3))
+    vec = radius[:, :, None] * np.stack((np.cos(ang), np.sin(ang)), axis=-1)
+    u, v, w = vec.transpose(1, 0, 2)
+    cells = [-u / 2, u / 2]
+    cells.extend([w - v / 2, w + v / 2] if shape == "a" else [v, w])
+    pos = np.stack(cells, axis=1)
+    return np.linalg.norm(pos[:, I6] - pos[:, J6], axis=-1)
+
+
+def corr_q(th, d, power):
+    k, rho, L = th
+    return k * k * rho ** power + (1 - k * k) * np.exp(-d / L)
+
+
+def cov_of(q):
+    cov = np.tile(np.eye(4), (len(q), 1, 1))
+    cov[:, I6, J6] = cov[:, J6, I6] = q
+    return cov
+
+
+def simulate(shape, kappa, rng, n=NTREES):
+    d = distances(shape, rng, n)
+    cov = cov_of(corr_q((kappa, RHO0, L0), d, powers(shape)))
+    x = np.einsum("nij,nj->ni", np.linalg.cholesky(cov), rng.standard_normal((n, 4)))
+    return x, d
+
+
+def nll_total(th, x, d, power):
+    """Total negative log likelihood (without constants)."""
+    try:
+        cov = cov_of(corr_q(th, d, power))
+        chol = np.linalg.cholesky(cov)
+    except np.linalg.LinAlgError:
+        return 1e12
+    logdet = 2 * np.log(np.diagonal(chol, axis1=1, axis2=2)).sum()
+    y = np.linalg.solve(chol, x[..., None])[..., 0]
+    return 0.5 * (logdet + (y * y).sum())
+
+
+def num_hessian(f, th, h):
+    k = len(th)
+    H = np.zeros((k, k))
+    for a in range(k):
+        for b in range(a, k):
+            def at(sa, sb):
+                t = np.array(th, dtype=float)
+                t[a] += sa * h[a]
+                t[b] += sb * h[b]
+                return f(t)
+            H[a, b] = H[b, a] = (at(1, 1) - at(1, -1) - at(-1, 1) + at(-1, -1)) / (4 * h[a] * h[b])
+    return H
+
+
+def fit(x, d, power):
+    """ML fit of (kappa, rho, L) from several starts. Returns dict(kappa, rho, L, se, fail, reason)."""
+    n = len(x)
+    best = None
+    for s in STARTS:
+        r = minimize(lambda t: nll_total(t, x, d, power) / n, s, method="L-BFGS-B", bounds=BOUNDS,
+                     options=dict(ftol=1e-13, gtol=1e-9, maxiter=300))
+        if np.isfinite(r.fun) and r.fun < 1e11 and (best is None or r.fun < best.fun):
+            best = r
+    if best is None:
+        return dict(kappa=float("nan"), rho=float("nan"), L=float("nan"), se=float("nan"), fail=True, reason="no finite fit")
+    th = best.x
+    atb = [abs(th[i] - lo) < 1e-6 or abs(th[i] - hi) < 1e-6 for i, (lo, hi) in enumerate(BOUNDS)]
+    out = dict(kappa=float(th[0]), rho=float(th[1]), L=float(th[2]), se=float("nan"), fail=False, reason="")
+    if not best.success and best.status != 0:
+        out.update(fail=True, reason="not converged")
+    if any(atb):
+        out.update(fail=True, reason="at bound")
+        return out
+    H = num_hessian(lambda t: nll_total(t, x, d, power), th, h=np.array([2e-3, 2e-3, 5e-3]))
+    try:
+        np.linalg.cholesky(H)
+        out["se"] = float(np.sqrt(np.linalg.inv(H)[0, 0]))
+    except np.linalg.LinAlgError:
+        out.update(fail=True, reason="Hessian not PD")
+    return out
+
+
+# ---------------------------------------------------------------- reference information (port of s0b_tree2.py)
+def ref_model(d, power, k, L=1.0):
+    decay = np.exp(-d / L)
+    r = RHO0 ** power
+    q = k * k * r + (1 - k * k) * decay
+    grad = np.stack(np.broadcast_arrays(2 * k * (r - decay), k * k * power * r / RHO0,
+                                        (1 - k * k) * d / L ** 2 * decay), axis=1)
+    return cov_of(q), grad
+
+
+def ref_info(cov, grad):
+    n = len(cov)
+    deriv = np.zeros((n, 3, 4, 4))
+    deriv[:, :, I6, J6] = deriv[:, :, J6, I6] = grad
+    prod = np.linalg.inv(cov)[:, None] @ deriv
+    return np.einsum("naij,nbji->ab", prod, prod) / (2 * n)
+
+
+def selftest():
+    ok = True
+
+    def check(name, cond, info):
+        nonlocal ok
+        ok &= bool(cond)
+        print(("PASS " if cond else "FAIL ") + name + " " + info)
+
+    rng = np.random.default_rng(1)
+    for shape in ("a", "b"):
+        pw = powers(shape)
+        d = distances(shape, rng, 20000)
+        for k in (0.3, 0.6, 0.9):
+            cov, grad = ref_model(d, pw, k)
+            check(f"1 tree {shape} k {k}: covariance positive definite over 20000 draws",
+                  np.linalg.eigvalsh(cov).min() > 0, f"min eig {np.linalg.eigvalsh(cov).min():.4f}")
+            I_ref = ref_info(cov, grad)
+            # (2) expected-likelihood Hessian: E nll(th) = 0.5 sum [logdet C(th) + tr(C(th)^-1 C0)], Hessian at truth = n * info
+            C0 = cov
+
+            def enll(t):
+                C = cov_of(corr_q(t, d, pw))
+                return 0.5 * (np.linalg.slogdet(C)[1] + np.trace(np.linalg.solve(C, C0), axis1=1, axis2=2)).sum()
+
+            H = num_hessian(enll, [k, RHO0, L0], h=np.array([1e-3, 1e-3, 1e-3])) / len(d)
+            rel = np.abs(H - I_ref).max() / np.abs(I_ref).max()
+            check(f"2 tree {shape} k {k}: expected-likelihood Hessian vs reference information within 5%", rel < 0.05,
+                  f"max rel diff {rel:.2e}")
+        # (3) sample Hessian of nll_total on simulated data vs n * reference information
+        x, ds = simulate(shape, 0.6, rng, 60000)
+        H = num_hessian(lambda t: nll_total(t, x, ds, pw), [0.6, RHO0, L0], h=np.array([2e-3, 2e-3, 5e-3])) / len(x)
+        cov, grad = ref_model(ds, pw, 0.6)
+        I_ref = ref_info(cov, grad)
+        rel = np.abs(H - I_ref).max() / np.abs(I_ref).max()
+        check(f"3 tree {shape}: sample Hessian of nll_total (60000 trees) vs reference information within 5%", rel < 0.05,
+              f"max rel diff {rel:.3f}")
+        # (4) x moments
+        corr = np.corrcoef(x.T)
+        want = cov_of(corr_q((0.6, RHO0, L0), ds, pw)).mean(axis=0)
+        check(f"4 tree {shape}: simulated mean correlation matches model", np.abs(corr - want).max() < 0.02,
+              f"max diff {np.abs(corr - want).max():.4f}")
+    # (5) 20-sim smoke at one cell
+    res = run_sims("a", 0.6, 0, 20, 99)
+    ks = np.array([r["kappa"] for r in res if not r["fail"]])
+    check("5 20-sim smoke tree a k 0.6: fit works, estimates near truth",
+          len(ks) >= 19 and abs(ks.mean() - 0.6) < 0.03,
+          f"{len(ks)}/20 fits, mean {ks.mean():.3f}, SD {ks.std(ddof=1):.3f}")
+    print("selftest", "PASS" if ok else "FAIL")
+    return ok
+
+
+def run_sims(shape, kappa, part, nsims, base=None):
+    pw = powers(shape)
+    out = []
+    for i in range(nsims):
+        seed = (base if base is not None else 20261206) + 100000 * part + 1000 * int(round(kappa * 10)) + i + (7 if shape == "b" else 0) * 10 ** 7
+        x, d = simulate(shape, kappa, np.random.default_rng(seed))
+        r = fit(x, d, pw)
+        r["seed"] = seed
+        out.append(r)
+    return out
+
+
+def wilson(k, n, z=1.96):
+    if n == 0:
+        return float("nan"), float("nan")
+    p = k / n
+    den = 1 + z * z / n
+    c = (p + z * z / (2 * n)) / den
+    h = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / den
+    return c - h, c + h
+
+
+def cell_stats(rows, kappa):
+    n = len(rows)
+    good = [r for r in rows if not r["fail"]]
+    ks = np.array([r["kappa"] for r in good])
+    se = np.array([r["se"] for r in good])
+    cover = int(np.sum(np.abs(ks - kappa) <= 1.96 * se))
+    lo, hi = wilson(cover, len(good))
+    return dict(n=n, fits=len(good), fail_rate=1 - len(good) / n, sd=float(ks.std(ddof=1)) if len(ks) > 1 else float("nan"),
+                bias=float(ks.mean() - kappa) if len(ks) else float("nan"), cover=cover / max(len(good), 1),
+                cover_lo=lo, cover_hi=hi, mean_se=float(se.mean()) if len(se) else float("nan"))
+
+
+def report(dirpath):
+    lines = ["C19 S1B report (route B finite-sample check, synthetic): 1250 trees per sim; SD/bias over successful fits"]
+    cells = {}
+    for shape in ("a", "b"):
+        for kappa in (0.3, 0.6, 0.9):
+            rows = []
+            for f in sorted(os.listdir(dirpath)):
+                if f.startswith(f"s1b_{shape}_k{int(round(kappa * 10)):02d}_p") and f.endswith(".json"):
+                    rows += json.load(open(os.path.join(dirpath, f)))["rows"]
+            if not rows:
+                continue
+            c = cells[(shape, kappa)] = cell_stats(rows, kappa)
+            lines.append(f"tree {shape} kappa {kappa}: sims {c['n']}, fits {c['fits']}, fail rate {c['fail_rate']:.3f}, "
+                         f"SD {c['sd']:.4f} (mean Wald SE {c['mean_se']:.4f}), bias {c['bias']:+.4f}, "
+                         f"coverage {c['cover']:.3f} (Wilson {c['cover_lo']:.3f} to {c['cover_hi']:.3f})")
+    need = [cells.get((s, 0.6)) for s in ("a", "b")]
+    if None in need:
+        lines.append("VERDICT: incomplete (kappa 0.6 missing in a shape)")
+    else:
+        full = all(c["n"] >= 200 for c in need)
+        ok = all(c["sd"] <= 0.05 and abs(c["bias"]) <= 0.02 and 0.90 <= c["cover"] <= 0.98 and c["fail_rate"] <= 0.05 for c in need)
+        stop = all(c["sd"] > 0.05 for c in need)
+        v = "PASS" if ok else ("STOP" if stop else "MIXED")
+        lines.append(f"VERDICT (kappa 0.6, both shapes; point-estimate coverage): {v}" + ("" if full else " (fewer than 200 sims: incomplete)"))
+        for s, c in zip(("a", "b"), need):
+            lines.append(f"  tree {s}: SD<=0.05 {c['sd'] <= 0.05}; |bias|<=0.02 {abs(c['bias']) <= 0.02}; "
+                         f"coverage in [0.90,0.98] {0.90 <= c['cover'] <= 0.98}; failures<=5% {c['fail_rate'] <= 0.05}")
+    print("\n".join(lines))
+    return lines
+
+
+def guard(run, sweep_file, poll=45):
+    """Cancel the run once the kappa 0.6 pass rule cannot be met: after >= 100 sims in a kappa 0.6 cell,
+    SD > 0.065 or failure rate > 0.10 (both clearly beyond the pre-registered limits 0.05 and 5%)."""
+    import subprocess, tempfile
+    def gh(*a):
+        return subprocess.run(["gh", *a], capture_output=True, text=True)
+    outs = {}
+    for i, ln in enumerate(open(sweep_file), 1):
+        if not ln.startswith("["):
+            continue
+        outs[str(i)] = ln[1:ln.index("]")]
+    tmp, seen, rows = tempfile.mkdtemp(prefix="c19b_guard_"), set(), {}
+    while True:
+        r = gh("run", "view", run, "--json", "status,jobs")
+        if r.returncode:
+            time.sleep(60)
+            continue
+        info = json.loads(r.stdout)
+        final = info["status"] == "completed"
+        for j in [j for j in info["jobs"] if j["name"].startswith("run (")]:
+            ln = j["name"][5:-1]
+            if j["status"] != "completed" or ln in seen:
+                continue
+            d = os.path.join(tmp, ln)
+            if gh("run", "download", run, "-n", f"line-{ln}", "-D", d).returncode:
+                continue
+            seen.add(ln)
+            f = os.path.join(d, os.path.basename(outs[ln]))
+            if not os.path.exists(f):
+                f = os.path.join(d, outs[ln])
+            if os.path.exists(f):
+                js = json.load(open(f))
+                rows.setdefault((js["shape"], js["kappa"]), []).extend(js["rows"])
+        for (sh, k), rr in rows.items():
+            if abs(k - 0.6) < 1e-9 and len(rr) >= 100:
+                c = cell_stats(rr, k)
+                print(f"guard tree {sh} k 0.6: {len(rr)} sims, SD {c['sd']:.4f}, fail rate {c['fail_rate']:.3f}", flush=True)
+                if c["sd"] > 0.065 or c["fail_rate"] > 0.10:
+                    print("kappa 0.6 pass rule cannot be met: cancelling", run, flush=True)
+                    gh("run", "cancel", run)
+                    return
+        if final:
+            print("run finished", flush=True)
+            return
+        time.sleep(poll)
+
+
+if __name__ == "__main__":
+    mode = sys.argv[1] if len(sys.argv) > 1 else "selftest"
+    if mode == "selftest":
+        sys.exit(0 if selftest() else 1)
+    if mode == "sim":
+        shape, kappa, part, nsims, out = sys.argv[2], float(sys.argv[3]), int(sys.argv[4]), int(sys.argv[5]), sys.argv[6]
+        t0 = time.time()
+        rows = run_sims(shape, kappa, part, nsims)
+        os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
+        json.dump(dict(shape=shape, kappa=kappa, part=part, ntrees=NTREES, rows=rows, seconds=time.time() - t0), open(out, "w"))
+        print(f"{out}: {len(rows)} sims, {sum(r['fail'] for r in rows)} failures, {time.time() - t0:.0f} s")
+    if mode == "guard":
+        guard(sys.argv[2], sys.argv[3])
+    if mode == "report":
+        report(sys.argv[2])

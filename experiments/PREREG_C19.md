@@ -1,0 +1,77 @@
+# C19: can fates plus two kinship levels identify the coupling? (pre-registered 2026-12-06)
+
+Bence: "yes" (route A, after C18 closed as a negative bound: measured exposure separates inheritance from
+surroundings only if the coupling kappa is known).
+
+## Question
+With sister pairs and cousin pairs (kinship levels 1 and 2), binary fates and measured exposure, is kappa
+identifiable from the joint fate-exposure distribution, without fixing the residual exposure correlations?
+
+## Novelty (Codex result12, 2026-12-06)
+PARTLY. Extended family designs use several relationships to estimate inheritance-environment covariance
+(doi 10.1375/twin.12.1.8; 10.1017/thg.2020.76); kinship-level correlations constrain lineage state dynamics
+(doi 10.1073/pnas.1504407112). No identification result for this binary-fate model found.
+Exposure moments alone: q_j = kappa^2 r_j + (1-kappa^2) c_j, one new unknown c_j per level, so identification,
+if any, must come from the fates.
+
+## Data
+None. Theory and exact grid only. No partition read, no download.
+
+## Model (C18 amendment 1 extended)
+- State on a tree: sisters share mother (corr r1 = rho^2), cousins share grandmother (r2 = rho^4).
+- x_i = kappa*s_i + sqrt(1-kappa^2)*z_i; corr(z) = c1 for sisters, c2 for cousins, both free.
+- M: logit P(f_i=1) = a + b*s_i + g*x_i. Calibration as C18 (marginal 0.3).
+- Observed unit: one sister pair plus one cousin of each (four cells), fates and x.
+
+## S0 (local, exact)
+Fisher information of (a, b, g, rho, kappa, c1, c2) at grid points rho {0.6, 0.75, 0.9}, kappa {0.3, 0.6, 0.9},
+c1 {0.2, 0.6}, c2 = c1/2, b and g each in {0, calibrated}. Report the smallest eigenvalue and the expected SE of
+kappa and g per 1250 units.
+- Clarification before any run (Bence 2026-12-06): the unit is a two-generation tree, two sister pairs (B1, B2 sisters), with all four cross pairs cousins (rho^4, c2). The pass/stop basis is 1250 units vs 1250 C18 sister pairs. The equal-cell basis (1250 units vs 2500 C18 pairs) is reported as an extra figure and does not affect pass or stop.
+- Identified: information matrix full rank (smallest eigenvalue > 1e-6 relative) at every point with b > 0.
+- Pass: identified, and expected SE(g) at n 1250 within 2x of the C18 known-kappa SE at the same point.
+- Stop: rank deficient anywhere with b > 0, or SE(g) > 2x known-kappa everywhere: close C19 as negative
+  (two levels do not rescue identification without a restriction); route B (distance-tied c) is the fallback.
+
+## Compute
+Local, small; script c19_ident.py by the Sonnet lane, with selftest. S1 (power) only after S0 passes,
+pre-registered then.
+
+## Route B, run in parallel (2026-12-06; Bence: "both", "use codex")
+Restriction: residual exposure correlation tied to measured distance, c(d) = exp(-d/L), with d observed per pair
+and L unknown. Question: are kappa and L identified from exposure moments alone across pairs with varied d
+(sisters and cousins pooled), and how precisely at 1250 pairs?
+S0-B (Codex, analytic + small exact check): derive identification of (kappa, rho, L) from q(d, j) = kappa^2 r_j +
+(1-kappa^2) exp(-d/L); report the condition on the spread of d needed; expected SE(kappa) at 1250 pairs for
+rho 0.75, kappa {0.3, 0.6, 0.9}, L 1, d ~ Uniform(0, 3).
+Pass: identified, and SE(kappa) <= 0.05 at kappa 0.6 (the C18 misspecification of 0.15 then sits at >= 3 SE).
+Stop: not identified, or SE(kappa) > 0.05 everywhere.
+- Allocation fixed before the numeric check: 625 sister + 625 cousin pairs, d ~ Uniform(0, 3) within each level; standardized Gaussian pairs, known marginals.
+
+## Amendment 1: 2 x 2 design, route x tree shape (2026-12-06, before any route A result; Bence: "i meant both route and tree shape A B so 4 scenario")
+Route B was already run on independent pairs (625 sister + 625 cousin); that result stands as reported. This adds tree shapes to both routes. Pass/stop rules for each route are unchanged.
+- Tree a: two sister pairs; the four cross pairs are cousins (rho^4, c2).
+- Tree b: one sister pair; B1 and B2 are cousins of each other and of both sisters (one sister pair, five cousin pairs).
+- Cells: A-a (running, c19_ident.py, Sonnet lane), A-b (same script, tree b), B-a and B-b (Codex: route B Fisher information per tree, with d ~ Uniform(0, 3) drawn per pair in the tree, 1250 trees).
+- Basis: 1250 trees vs 1250 C18 sister pairs (primary); the equal-cell figure is extra only.
+- Readout: one 2 x 2 table of verdicts (pass / stop / mixed / in-between) with SE maps. No ranking of shapes is chosen after the fact; tree a stays the primary shape because it is the common two-generation tree.
+Fixed before running.
+
+## Amendment 2: planar positions for route B trees (2026-12-06, after a covariance failure, before any verdict; Bence: "go forward with your supervision")
+Reason: amendment 1 drew six pair distances independently; these need not fit together, and at kappa 0.6 the four-cell covariance had negative eigenvalues (Codex result15). This is a design change after seeing that failure, logged as such. No verdict was read.
+- Cells are placed in a plane; every distance comes from positions. exp(-d/L) is a valid covariance for Euclidean distances, so the joint covariance is valid.
+- Tree a: pair 1 centre at origin, pair 2 centre at offset v; each sister pair split by offset u_j around its centre. |u_j|, |v| ~ Uniform(0, 3), angles uniform, all independent.
+- Tree b: sisters split by u around the origin; B1 and B2 at independent offsets v1, v2 from the origin, |.| ~ Uniform(0, 3).
+- Everything else (rules, kappa grid, 1250 trees, basis) is unchanged. A check that the minimum eigenvalue is > 0 over all draws is reported.
+Fixed before rerunning.
+
+## S1B: finite-sample check of route B on trees (pre-registered 2026-12-06 before running; Bence: "1, run it on gh action")
+Question: does the maximum-likelihood estimate of kappa reach the information-bound precision of amendment 2 at 1250 trees?
+- Generator and likelihood: the route B model on trees exactly as in amendment 2 (planar positions, c(d) = exp(-d/L)), reference code E:/codex_work/cw_astra_10/c19b/s0b_tree2.py, ported into experiments/c19b_sim.py.
+- Cells: tree a, tree b x kappa {0.3, 0.6, 0.9}; other parameters at the amendment 2 grid centre. 1250 trees per sim, 200 sims per cell. Fit all free parameters by ML from several starts; record kappa-hat, its Wald SE and fit failures.
+- Readout per cell: empirical SD of kappa-hat, bias, 95% Wald coverage (Wilson interval), fit-failure rate.
+- Pass: at kappa 0.6, in both shapes: empirical SD <= 0.05, |bias| <= 0.02, coverage within [0.90, 0.98], failures <= 5%.
+- Stop: at kappa 0.6 empirical SD > 0.05 in both shapes.
+- Otherwise: mixed, reported as such.
+- Selftest before the sweep: the likelihood reproduces s0b_tree2.py's information at one point (numeric Hessian within 5%), and a 20-sim local smoke.
+Compute: GitHub Actions (sweeps/), synthetic only. Fixed before running.
