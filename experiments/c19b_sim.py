@@ -255,7 +255,7 @@ def split_cd(a, b):
 
 def fit_cd(x, d, power):
     """S6B: ML with sister term m_c + m_d exp(-d/L_s) (softmax m_c, m_d; log L_s), 6 starts. kappa's Wald SE from the numeric Hessian in
-    (kappa, rho, L, m_c, m_d, L_s) at m_c, m_d floored at 0.02 (same choice as S5B) and L_s_hat. m_c, m_d or L_s at a bound is not a failure;
+    (kappa, rho, L, m_c, m_d, L_s) at the fitted values (amendment 1), bound parameters held fixed and dropped. m_c, m_d or L_s at a bound is not a failure;
     kappa, rho or L at a bound, non-PD Hessian or no finite fit are failures."""
     n = len(x)
 
@@ -280,8 +280,18 @@ def fit_cd(x, d, power):
     if any(abs(th[i] - lo) < 1e-6 or abs(th[i] - hi) < 1e-6 for i, (lo, hi) in enumerate(BOUNDS[:3])):
         out.update(fail=True, reason="at bound")
         return out
-    pt = np.array([th[0], th[1], th[2], max(mc, 0.02), max(md, 0.02), ls_hat])
-    H = num_hessian(lambda t: nll_total(t, x, d, power), pt, h=np.array([2e-3, 2e-3, 5e-3, 1e-2, 1e-2, 0.05 * ls_hat]))
+    # S6B amendment 1: Hessian at the fitted values; a parameter at a bound (m_c or m_d < 1e-3, L_s at its limit) is held fixed and dropped
+    pt = np.array([th[0], th[1], th[2], mc, md, ls_hat])
+    hs = np.array([2e-3, 2e-3, 5e-3, 1e-2, 1e-2, 0.05 * ls_hat])
+    free = [0, 1, 2] + [i for i, bad in ((3, mc < 1e-3), (4, md < 1e-3), (5, abs(th[5] - BOUNDS6[5][0]) < 1e-6 or abs(th[5] - BOUNDS6[5][1]) < 1e-6)) if not bad]
+
+    def fsub(u):
+        t = pt.copy()
+        t[free] = u
+        return nll_total(t, x, d, power)
+
+    H = num_hessian(fsub, pt[free], h=hs[free])
+    out["free"] = free
     try:
         np.linalg.cholesky(H)
         out["se"] = float(np.sqrt(np.linalg.inv(H)[0, 0]))
