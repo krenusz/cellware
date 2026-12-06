@@ -727,6 +727,58 @@ def report5(dirpath, s1b_dir="experiments/results_c19/s1b"):
     return lines
 
 
+def diag6(outdir="experiments/results_c19/s6b_diag", nsims=20):
+    """S6B diagnostic (explanatory only): G2 generator (constant sister share 0.1), tree a, kappa 0.6, 1250 trees, fixed seeds.
+    Per sim: log-lik (no constants) at the truth (kappa 0.6, m_c 0.1, m_d 0, rho, L true, L_s 1), of the standard 6-start S6B fit,
+    of a refit started at the truth, and of the S3B constant-m fit. TSV to outdir/diag6.tsv; summary line printed."""
+    pw = powers("a")
+    os.makedirs(outdir, exist_ok=True)
+    a0 = math.log(0.1 / 0.9)  # softmax with b at its bound -9: m_c = e^a / (1 + e^a + e^-9) ~ 0.1
+
+    def run6(x, d, starts):
+        def f(t):
+            mc, md = split_cd(t[3], t[4])
+            return nll_total((t[0], t[1], t[2], mc, md, math.exp(t[5])), x, d, pw)
+        best = None
+        for s0 in starts:
+            r = minimize(lambda t: f(t) / len(x), s0, method="L-BFGS-B", bounds=BOUNDS6, options=dict(ftol=1e-13, gtol=1e-9, maxiter=500))
+            if np.isfinite(r.fun) and r.fun < 1e11 and (best is None or r.fun < best.fun):
+                best = r
+        mc, md = split_cd(best.x[3], best.x[4])
+        return dict(ll=-f(best.x), kappa=best.x[0], mc=mc, md=md, Ls=math.exp(best.x[5]))
+
+    rows = []
+    for i in range(nsims):
+        seed = 99 + 1000 * 6 + i  # run_sims seed for part 0, kappa 0.6, tree a, base 99
+        x, d = simulate("a", 0.6, np.random.default_rng(seed), m=0.1)
+        ll_truth = -nll_total((0.6, RHO0, L0, 0.1, 0.0, 1.0), x, d, pw)
+        std = run6(x, d, STARTS6)
+        ts = run6(x, d, [(0.6, RHO0, L0, a0, -9.0, 0.0)])
+        best3 = None
+        for s0 in STARTS4:
+            r = minimize(lambda t: nll_total((t[0], t[1], t[2], expit(t[3])), x, d, pw) / len(x), s0, method="L-BFGS-B", bounds=BOUNDS4,
+                         options=dict(ftol=1e-13, gtol=1e-9, maxiter=500))
+            if np.isfinite(r.fun) and r.fun < 1e11 and (best3 is None or r.fun < best3.fun):
+                best3 = r
+        ll_const = -nll_total((best3.x[0], best3.x[1], best3.x[2], expit(best3.x[3])), x, d, pw)
+        rows.append(dict(sim=i, seed=seed, ll_truth=ll_truth, ll_fit=std["ll"], ll_truthstart=ts["ll"], ll_const=ll_const,
+                         kappa_fit=std["kappa"], kappa_truthstart=ts["kappa"], kappa_const=float(best3.x[0]), m_const=float(expit(best3.x[3])),
+                         mc_fit=std["mc"], md_fit=std["md"], Ls_fit=std["Ls"], mc_ts=ts["mc"], md_ts=ts["md"], Ls_ts=ts["Ls"]))
+    cols = list(rows[0])
+    with open(os.path.join(outdir, "diag6.tsv"), "w") as fh:
+        fh.write("\t".join(cols) + "\n")
+        for r in rows:
+            fh.write("\t".join(f"{r[c]:.6f}" if isinstance(r[c], float) else str(r[c]) for c in cols) + "\n")
+    g = lambda k: np.array([r[k] for r in rows])
+    beats = int(np.sum(g("ll_truthstart") - g("ll_fit") > 0.5))
+    line = (f"diag6: {nsims} sims; mean(ll_fit - ll_truth) {np.mean(g('ll_fit') - g('ll_truth')):.3f}; mean(ll_truthstart - ll_fit) {np.mean(g('ll_truthstart') - g('ll_fit')):.3f}; "
+            f"truthstart beats standard fit by > 0.5 in {beats}/{nsims}; mean(ll_fit - ll_const) {np.mean(g('ll_fit') - g('ll_const')):.3f}; "
+            f"mean kappa: standard {g('kappa_fit').mean():.4f}, truthstart {g('kappa_truthstart').mean():.4f}, const-m {g('kappa_const').mean():.4f}")
+    print(line)
+    open(os.path.join(outdir, "diag6_summary.txt"), "w").write(line + "\n")
+    return rows
+
+
 def report6(dirpath, s1b_dir="experiments/results_c19/s1b"):
     """S6B: cells s6b_{a|b}_{g0..g3}_p*.json; SE ratio vs the S1B mean Wald SE at kappa 0.6 of the same shape."""
     cells = {}
@@ -845,6 +897,8 @@ if __name__ == "__main__":
         print(f"{out}: {len(rows)} sims, {sum(r['fail'] for r in rows)} failures, {time.time() - t0:.0f} s")
     if mode == "rank5":
         sys.exit(0 if rank5() else 1)
+    if mode == "diag6":
+        diag6()
     if mode == "rank6":
         sys.exit(0 if rank6() else 1)
     if mode == "report6":
