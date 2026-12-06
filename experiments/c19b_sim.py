@@ -50,8 +50,10 @@ def distances(shape, rng, n):
 
 
 def corr_q(th, d, power):
-    k, rho, L = th
-    return k * k * rho ** power + (1 - k * k) * np.exp(-d / L)
+    """th = (kappa, rho, L) or (kappa, rho, L, m); m = sister-only shared fraction of the residual variance (S3B fit)."""
+    k, rho, L = th[:3]
+    m = th[3] if len(th) > 3 else 0.0
+    return k * k * rho ** power + (1 - k * k) * ((1 - m) * np.exp(-d / L) + m * (power == 2))
 
 
 def cov_of(q):
@@ -125,6 +127,50 @@ def fit(x, d, power):
     return out
 
 
+BOUNDS4 = [(1e-3, 0.999), (0.05, 0.995), (0.05, 20.0), (-9.0, 4.0)]  # last: logit of m
+STARTS4 = [(0.3, 0.6, 0.7, -3.0), (0.6, 0.75, 1.0, -1.5), (0.9, 0.9, 1.5, -4.0), (0.5, 0.5, 2.0, 0.0)]
+
+
+def expit(u):
+    return 1.0 / (1.0 + math.exp(-u))
+
+
+def fit_free_m(x, d, power):
+    """S3B: ML with m free (logit scale, bounds [-9, 4], 4 starts). kappa's Wald SE from the numeric Hessian in
+    (kappa, rho, L, m) evaluated at m_use = max(m_hat, 0.02) (central steps stay inside m >= 0; design choice, stated).
+    m at its bound is not a failure (m = 0 is a true value in some cells); kappa, rho or L at a bound, a non-PD Hessian
+    or no finite fit are failures."""
+    n = len(x)
+
+    def f(t):
+        return nll_total((t[0], t[1], t[2], expit(t[3])), x, d, power) / n
+
+    best = None
+    for s0 in STARTS4:
+        r = minimize(f, s0, method="L-BFGS-B", bounds=BOUNDS4, options=dict(ftol=1e-13, gtol=1e-9, maxiter=400))
+        if np.isfinite(r.fun) and r.fun < 1e11 and (best is None or r.fun < best.fun):
+            best = r
+    nan = float("nan")
+    if best is None:
+        return dict(kappa=nan, rho=nan, L=nan, m_hat=nan, se=nan, fail=True, reason="no finite fit")
+    th = best.x
+    m_hat = expit(th[3])
+    out = dict(kappa=float(th[0]), rho=float(th[1]), L=float(th[2]), m_hat=float(m_hat), se=nan, fail=False, reason="")
+    if not best.success and best.status != 0:
+        out.update(fail=True, reason="not converged")
+    if any(abs(th[i] - lo) < 1e-6 or abs(th[i] - hi) < 1e-6 for i, (lo, hi) in enumerate(BOUNDS[:3])):
+        out.update(fail=True, reason="at bound")
+        return out
+    pt = np.array([th[0], th[1], th[2], max(m_hat, 0.02)])
+    H = num_hessian(lambda t: nll_total(t, x, d, power), pt, h=np.array([2e-3, 2e-3, 5e-3, 1e-2]))
+    try:
+        np.linalg.cholesky(H)
+        out["se"] = float(np.sqrt(np.linalg.inv(H)[0, 0]))
+    except np.linalg.LinAlgError:
+        out.update(fail=True, reason="Hessian not PD")
+    return out
+
+
 # ---------------------------------------------------------------- reference information (port of s0b_tree2.py)
 def ref_model(d, power, k, L=1.0):
     decay = np.exp(-d / L)
@@ -184,6 +230,27 @@ def selftest():
         want = cov_of(corr_q((0.6, RHO0, L0), ds, pw)).mean(axis=0)
         check(f"4 tree {shape}: simulated mean correlation matches model", np.abs(corr - want).max() < 0.02,
               f"max diff {np.abs(corr - want).max():.4f}")
+    # (7) S3B: information rank with m free at the grid centre (expected-likelihood Hessian, unit-diagonal scaling, rule > 1e-6)
+    rank_ok = True
+    for shape in ("a", "b"):
+        pw = powers(shape)
+        d = distances(shape, np.random.default_rng(11), 20000)
+        for m0 in (0.1, 0.3):
+            C0 = cov_of(corr_q((0.6, RHO0, L0, m0), d, pw))
+
+            def enll(t):
+                C = cov_of(corr_q(t, d, pw))
+                return 0.5 * (np.linalg.slogdet(C)[1] + np.trace(np.linalg.solve(C, C0), axis1=1, axis2=2)).sum()
+
+            H = num_hessian(enll, [0.6, RHO0, L0, m0], h=np.array([1e-3, 1e-3, 1e-3, 1e-3])) / len(d)
+            sc = H / np.sqrt(np.outer(np.diag(H), np.diag(H)))
+            ev = np.linalg.eigvalsh(sc)
+            se_k = float(np.sqrt(np.linalg.inv(H)[0, 0] / NTREES))
+            rank_ok &= bool(ev[0] > 1e-6)
+            check(f"7 tree {shape} m {m0}: information full rank with m free", ev[0] > 1e-6,
+                  f"min scaled eigenvalue {ev[0]:.3e}; expected SE(kappa) at {NTREES} trees {se_k:.4f}")
+    if not rank_ok:
+        print("RANK DEFICIENT with m free: m not identified; STOP (no sweep)")
     # (6) S2B generator: m = 0 equals the S1B generator (same seed); m > 0 gives the stated sister residual correlation
     for shape in ("a", "b"):
         x0, d0 = simulate(shape, 0.6, np.random.default_rng(5))
@@ -205,6 +272,10 @@ def selftest():
                   f"sister {emp:.4f} vs {want:.4f}; cousin {emp_c:.4f} vs {want_c:.4f}")
     # (5) 20-sim smoke at one cell
     res = run_sims("a", 0.6, 0, 20, 99)
+    res4 = run_sims("a", 0.6, 0, 20, 99, m=0.1, free_m=True)
+    g4 = [r for r in res4 if not r["fail"]]
+    check("5b 20-sim smoke tree a k 0.6 m 0.1, m free: fit works", len(g4) >= 18 and abs(np.mean([r["kappa"] for r in g4]) - 0.6) < 0.05,
+          f"{len(g4)}/20 fits, mean kappa-hat {np.mean([r['kappa'] for r in g4]):.3f}, mean m-hat {np.mean([r['m_hat'] for r in g4]):.3f}")
     ks = np.array([r["kappa"] for r in res if not r["fail"]])
     check("5 20-sim smoke tree a k 0.6: fit works, estimates near truth",
           len(ks) >= 19 and abs(ks.mean() - 0.6) < 0.03,
@@ -213,13 +284,13 @@ def selftest():
     return ok
 
 
-def run_sims(shape, kappa, part, nsims, base=None, m=0.0):
+def run_sims(shape, kappa, part, nsims, base=None, m=0.0, free_m=False):
     pw = powers(shape)
     out = []
     for i in range(nsims):
         seed = (base if base is not None else 20261206) + 100000 * part + 1000 * int(round(kappa * 10)) + i + (7 if shape == "b" else 0) * 10 ** 7
         x, d = simulate(shape, kappa, np.random.default_rng(seed), m=m)
-        r = fit(x, d, pw)
+        r = fit_free_m(x, d, pw) if free_m else fit(x, d, pw)
         r["seed"] = seed
         out.append(r)
     return out
@@ -323,6 +394,42 @@ def report2(dirpath):
     return lines
 
 
+def report3(dirpath, s1b_dir="experiments/results_c19/s1b"):
+    cells = {}
+    for f in sorted(os.listdir(dirpath)):
+        if f.startswith("s3b_") and f.endswith(".json"):
+            js = json.load(open(os.path.join(dirpath, f)))
+            cells.setdefault((js["shape"], js["kappa"], js["m"]), []).extend(js["rows"])
+    base = {}
+    for f in sorted(os.listdir(s1b_dir)):
+        if f.startswith("s1b_") and f.endswith(".json"):
+            js = json.load(open(os.path.join(s1b_dir, f)))
+            base.setdefault((js["shape"], js["kappa"]), []).extend(js["rows"])
+    lines = ["C19 S3B report (free sister-only shared fraction m in the fit; synthetic): 1250 trees per sim; SE ratio = mean Wald SE(kappa) / S1B mean Wald SE at the same shape and kappa"]
+    for m in (0.0, 0.1, 0.3):
+        for sh in ("a", "b"):
+            for k in (0.3, 0.6, 0.9):
+                rr = cells.get((sh, k, m))
+                if not rr:
+                    continue
+                c = cell_stats(rr, k)
+                mh = np.mean([r["m_hat"] for r in rr if not r["fail"]])
+                b = cell_stats(base[(sh, k)], k)["mean_se"] if (sh, k) in base else float("nan")
+                lines.append(f"m {m} tree {sh} kappa {k}: sims {c['n']}, fits {c['fits']}, fail rate {c['fail_rate']:.3f}, SD {c['sd']:.4f}, "
+                             f"bias {c['bias']:+.4f}, coverage {c['cover']:.3f} (Wilson {c['cover_lo']:.3f} to {c['cover_hi']:.3f}), "
+                             f"mean m-hat {mh:.3f}, SE ratio {c['mean_se'] / b:.2f}")
+    need = {(sh, m): cells.get((sh, 0.6, m)) for sh in ("a", "b") for m in (0.1, 0.3)}
+    if any(v is None or len(v) < 200 for v in need.values()):
+        lines.append("VERDICT: incomplete")
+    else:
+        st = {key: cell_stats(v, 0.6) for key, v in need.items()}
+        rec = all(abs(c["bias"]) <= 0.02 and 0.90 <= c["cover"] <= 0.98 and c["sd"] <= 0.05 and c["fail_rate"] <= 0.05 for c in st.values())
+        fail = any(abs(st[(sh, 0.1)]["bias"]) > 0.05 or st[(sh, 0.1)]["cover"] < 0.80 or st[(sh, 0.1)]["sd"] > 0.05 for sh in ("a", "b"))
+        lines.append(f"VERDICT (kappa 0.6, point-estimate coverage): {'RECOVER' if rec else ('FAIL' if fail else 'MIXED')}")
+    print(chr(10).join(lines))
+    return lines
+
+
 def guard(run, sweep_file, poll=45, s2b=False):
     """Cancel the run once the kappa 0.6 pass rule cannot be met: after >= 100 sims in a kappa 0.6 cell,
     SD > 0.065 or failure rate > 0.10 (both clearly beyond the pre-registered limits 0.05 and 5%)."""
@@ -389,12 +496,15 @@ if __name__ == "__main__":
         shape, kappa, part, nsims, out = sys.argv[2], float(sys.argv[3]), int(sys.argv[4]), int(sys.argv[5]), sys.argv[6]
         m = float(sys.argv[7]) if len(sys.argv) > 7 else 0.0
         t0 = time.time()
-        rows = run_sims(shape, kappa, part, nsims, m=m)
+        free = len(sys.argv) > 8 and sys.argv[8] == "free"
+        rows = run_sims(shape, kappa, part, nsims, m=m, free_m=free)
         os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
-        json.dump(dict(shape=shape, kappa=kappa, m=m, part=part, ntrees=NTREES, rows=rows, seconds=time.time() - t0), open(out, "w"))
+        json.dump(dict(shape=shape, kappa=kappa, m=m, free_m=free, part=part, ntrees=NTREES, rows=rows, seconds=time.time() - t0), open(out, "w"))
         print(f"{out}: {len(rows)} sims, {sum(r['fail'] for r in rows)} failures, {time.time() - t0:.0f} s")
     if mode == "guard":
         guard(sys.argv[2], sys.argv[3], s2b=len(sys.argv) > 4 and sys.argv[4] == "s2b")
+    if mode == "report3":
+        report3(sys.argv[2])
     if mode == "report2":
         report2(sys.argv[2])
     if mode == "report":

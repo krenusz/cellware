@@ -88,3 +88,16 @@ S2B question: does an extra environment shared only within sister pairs (beyond 
 - Otherwise: mixed.
 - Claim allowed if fragile at m 0.1: route B needs the absence of extra sister environment, the same trap as C18 in another form.
 Compute: GitHub Actions, dispatched after S1B finishes, synthetic only. Fixed before running.
+
+## S3B: fit with a free sister-environment term (pre-registered 2026-12-06 after S2B FRAGILE, before running; Bence: "Yes, pre-register")
+Question: if the fitted model includes the sister-only shared fraction m as a free parameter, do bias and coverage of kappa-hat recover, and what does it cost in precision? Rationale: cousins do not share the sister-only component, so sister vs cousin pairs at overlapping distances should separate m from kappa.
+- Generator: exactly the S2B generator (m in {0, 0.1, 0.3}; m 0 = S1B generator, checks the cost of the extra term when it is absent).
+- Fit: the S1B model plus free m in [0, 1) (logit scale), several starts; all other parameters free as in S1B. Record kappa-hat, Wald SE, m-hat, failures.
+- Cells: tree a, tree b x kappa {0.3, 0.6, 0.9} x m {0, 0.1, 0.3}; 1250 trees, 200 sims per cell.
+- Selftest before the sweep: information-matrix rank check at the grid centre with m free (full rank required in both shapes; if rank-deficient in either shape, STOP without sweeping, verdict "m not identified"), plus a 20-sim local smoke.
+- Readout: as S1B, plus SE ratio = mean Wald SE(kappa) with free m / S1B SE at the same kappa (m 0 cells).
+- Recover: at kappa 0.6 in both shapes and both m {0.1, 0.3}: |bias| <= 0.02, coverage within [0.90, 0.98], empirical SD <= 0.05, failures <= 5%.
+- Fail: at kappa 0.6 |bias| > 0.05 or coverage < 0.80 or SD > 0.05 in either shape at m 0.1.
+- Otherwise: mixed.
+- Claim if Recover: family trees with positions identify kappa when a sister-environment term is fitted, and cousins make that term estimable; the SE ratio is the stated price. Claim if Fail: route B cannot separate sister environment from coupling at this design; C19 closes on that.
+Compute: GitHub Actions (sweeps/), synthetic only. Fixed before running.
