@@ -1,0 +1,15 @@
+C20 S0 amendment 1: rho-only failures (look, f 0.3, kappa 0.6, L 50 px, same 200 seeds as run 47783762972; local rerun, simulation only; added-back rows use the diagnostic sandwich SE)
+== frame1: 200 sims, 44 unusable, 43 rho-only
+1. rho end: low 43 (rho values [0.05]), high 0 (values [])
+2. baseline (valid fits)          fits 156  coverage 0.929  bias +0.0020  power(/200) 0.725  power(among fits) 0.929  mean SE 0.148
+2. valid + rho-only added back    fits 199  coverage 0.729  bias -0.0406  power(/200) 0.940  power(among fits) 0.945  mean SE 0.122
+2. rho-only fits alone            fits  43  coverage 0.000  bias -0.1953  power(/200) 0.215  power(among fits) 1.000  mean SE 0.026
+3. f_hat among 44 unusable: at 0 bound 0, at upper bound (0.95) 0, median 0.299 (IQR 0.279-0.323); valid fits median 0.306
+
+== frame2: 200 sims, 45 unusable, 44 rho-only
+1. rho end: low 43 (rho values [0.05]), high 1 (values [0.995])
+2. baseline (valid fits)          fits 155  coverage 0.955  bias -0.0263  power(/200) 0.725  power(among fits) 0.935  mean SE 0.136
+2. valid + rho-only added back    fits 199  coverage 0.829  bias -0.0538  power(/200) 0.945  power(among fits) 0.950  mean SE 0.120
+2. rho-only fits alone            fits  44  coverage 0.386  bias -0.1506  power(/200) 0.220  power(among fits) 1.000  mean SE 0.063
+3. f_hat among 45 unusable: at 0 bound 0, at upper bound (0.95) 0, median 0.305 (IQR 0.281-0.324); valid fits median 0.305
+
