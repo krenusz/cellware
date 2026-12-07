@@ -20,3 +20,12 @@ Change (test only; generator, model, bounds, seeds, look size unchanged):
 5. Outcome: both frames pass -> S1 pre-registration. Either frame fails -> C20 closes failing the amendment-2 gate; A/B/C unspent.
 
 Compute: GitHub Actions sweep (null 600 + alt 200 per frame, profile fits). Simulation only, train geometry, no outcomes.
+
+## Amendment note, 2026-12-07 (before any run)
+
+Null generation and the null refit use kappa = 0.001 (the fit's lower bound) instead of exactly 0. Reason: at kappa = 0 two cells at the same
+position have residual correlation exactly 1, so the covariance is singular; the train geometry has such quartets (77/200 in frame1, 16/188 in
+frame2 with a zero distance), and the null simulation and the kappa = 0 refit break down (found by the selftest, no run yet). The LR statistic
+tests kappa = 0.001 against the free fit; the calibration, size check, power and coverage rules are unchanged. Guard added: a refit that returns
+the 1e12 failure penalty counts as no finite fit (a non-rejection, never an LR value); the number of such fits is reported.
+Approval (Bence, 2026-12-07, verbatim): "Yes, kappa 0.001"; earlier, on the pre-registration commit fbb7a9a: "approved, keep the commit".
