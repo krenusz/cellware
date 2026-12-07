@@ -118,7 +118,95 @@ def fit_sand(x, d, cl):
     return r
 
 
-def run_cell(geo, scen, f, kappa, lpx, part, nsims, base=20261207):
+# ---- amendment 1: founder shared variance component in the fitted model -------------------------------------------------
+BOUNDS_A = c.BOUNDS4 + [(0.0, 0.95)]  # (kappa, rho, L, logit m, f)
+STARTS_A = [s0 + (fs,) for s0, fs in zip(c.STARTS4, (0.05, 0.2, 0.4, 0.1))]
+H_A = np.array([2e-3, 2e-3, 5e-3, 1e-2, 5e-3])
+
+
+def make_groups(cl):
+    """Founders grouped by number of quartets: list of (quartet index array (Gn, nq), cluster ids (Gn,)). cl is contiguous."""
+    G = int(cl.max()) + 1
+    starts = np.searchsorted(cl, np.arange(G))
+    sizes = np.diff(np.append(starts, len(cl)))
+    out = []
+    for nq in np.unique(sizes):
+        cid = np.where(sizes == nq)[0]
+        out.append((starts[cid][:, None] + np.arange(nq)[None, :], cid))
+    return out, G
+
+
+def nll_founders(th, x, d, power, groups, G):
+    """Per-founder negative log likelihood; cov of a founder's 4*nq cells = (1-f) blockdiag(C_q) + f * ones. th = (kappa, rho, L, m, f)."""
+    f = th[4]
+    cov = c.cov_of(c.corr_q(th[:4], d, power))
+    out = np.zeros(G)
+    for idx, cid in groups:
+        gn, nq = idx.shape
+        big = np.zeros((gn, 4 * nq, 4 * nq))
+        for j in range(nq):
+            big[:, 4 * j:4 * j + 4, 4 * j:4 * j + 4] = cov[idx[:, j]]
+        big = (1 - f) * big + f
+        try:
+            chol = np.linalg.cholesky(big)
+        except np.linalg.LinAlgError:
+            return np.full(G, 1e12 / G)
+        xv = x[idx].reshape(gn, 4 * nq)
+        y = np.linalg.solve(chol, xv[..., None])[..., 0]
+        out[cid] = 0.5 * (2 * np.log(np.diagonal(chol, axis1=1, axis2=2)).sum(axis=1) + (y * y).sum(axis=1))
+    return out
+
+
+def fit_sand_a(x, d, cl):
+    """Amended fit: S3B model + founder variance share f (ML jointly with kappa, rho, L, m); founder-clustered sandwich SE (CR1) for kappa."""
+    groups, G = make_groups(cl)
+    pw = c.powers("a")
+    n = len(x)
+    expit = c.expit
+
+    def nllf(t):
+        return nll_founders((t[0], t[1], t[2], expit(t[3]), t[4]), x, d, pw, groups, G).sum()
+
+    best = None
+    for s0 in STARTS_A:
+        r = c.minimize(lambda t: nllf(t) / n, s0, method="L-BFGS-B", bounds=BOUNDS_A, options=dict(ftol=1e-13, gtol=1e-9, maxiter=400))
+        if np.isfinite(r.fun) and r.fun < 1e11 and (best is None or r.fun < best.fun):
+            best = r
+    nan = float("nan")
+    if best is None:
+        return dict(kappa=nan, rho=nan, L=nan, m_hat=nan, f_hat=nan, se_naive=nan, se_sand=nan, fail=True, reason="no finite fit")
+    th = best.x
+    out = dict(kappa=float(th[0]), rho=float(th[1]), L=float(th[2]), m_hat=float(expit(th[3])), f_hat=float(th[4]), se_naive=nan, se_sand=nan, fail=False, reason="")
+    if not best.success and best.status != 0:
+        out.update(fail=True, reason="not converged")
+    if any(abs(th[i] - lo) < 1e-6 or abs(th[i] - hi) < 1e-6 for i, (lo, hi) in enumerate(c.BOUNDS[:3])):
+        out.update(fail=True, reason="at bound")
+        return out
+    pt = np.array([th[0], th[1], th[2], max(out["m_hat"], 0.02), max(th[4], 0.02)])
+
+    def nll_p(t):
+        return nll_founders(t, x, d, pw, groups, G).sum()
+
+    A = c.num_hessian(nll_p, pt, h=H_A)
+    try:
+        np.linalg.cholesky(A)
+    except np.linalg.LinAlgError:
+        out.update(fail=True, reason="Hessian not PD")
+        return out
+    S = np.zeros((G, 5))
+    hh = 1e-4
+    for a in range(5):
+        tp, tm = pt.copy(), pt.copy()
+        tp[a] += hh
+        tm[a] -= hh
+        S[:, a] = (nll_founders(tp, x, d, pw, groups, G) - nll_founders(tm, x, d, pw, groups, G)) / (2 * hh)
+    Ai = np.linalg.inv(A)
+    out["se_naive"] = float(np.sqrt(Ai[0, 0]))
+    out["se_sand"] = float(np.sqrt((Ai @ (S.T @ S) @ Ai)[0, 0] * G / (G - 1)))
+    return out
+
+
+def run_cell(geo, scen, f, kappa, lpx, part, nsims, base=20261207, amend=False):
     out = []
     for i in range(nsims):
         seed = base + 100000 * part + i + 1000 * int(round(kappa * 10)) + 10 ** 6 * int(round(f * 10)) + 10 ** 7 * (1 if scen == "look" else 0) + 10 ** 8 * int(lpx)
@@ -126,7 +214,7 @@ def run_cell(geo, scen, f, kappa, lpx, part, nsims, base=20261207):
         dpx, cl = draw_clusters(geo, scen, rng)
         d = dpx / UNIT
         x = gen(d, kappa, lpx / UNIT, M0, f, cl, rng)
-        r = fit_sand(x, d, cl)
+        r = fit_sand_a(x, d, cl) if amend else fit_sand(x, d, cl)
         r["seed"] = seed
         out.append(r)
     return out
@@ -216,6 +304,26 @@ def selftest():
     gs = [r for r in rs if not r["fail"] and np.isfinite(r["se_sand"])]
     check("7 12-sim smoke, real geometry frame1, look, f 0.3, L 50, kappa 0.6", len(gs) >= 3,
           f"{len(gs)}/12 fits, kappa-hat mean {np.mean([r['kappa'] for r in gs]):.3f}, mean sandwich SE {np.mean([r['se_sand'] for r in gs]):.3f}, naive SE {np.mean([r['se_naive'] for r in gs]):.3f}")
+    # (8) amendment 1: at f = 0 the amended fit reproduces the S3B-model kappa-hat (same data) within MC error; at f 0.3 f-hat recovers f
+    for ff in (0.0, 0.3):
+        ko, kn, fh = [], [], []
+        for i in range(16):
+            seed = 20261207 + i + 6000 + 10 ** 6 * int(round(ff * 10)) + 10 ** 7 + 10 ** 8 * 50
+            rng = np.random.default_rng(seed)
+            dpx, cl = draw_clusters(geo["frame1"], "look", rng)
+            d = dpx / UNIT
+            x = gen(d, 0.6, 1.0, M0, ff, cl, rng)
+            a, o = fit_sand_a(x, d, cl), fit_sand(x, d, cl)
+            if not a["fail"] and not o["fail"]:
+                ko.append(o["kappa"]); kn.append(a["kappa"]); fh.append(a["f_hat"])
+        ko, kn = np.array(ko), np.array(kn)
+        if ff == 0.0:
+            dz = (kn - ko).mean() / ((kn - ko).std(ddof=1) / np.sqrt(len(ko)))
+            check("8a f=0: amended kappa-hat equals the S3B-model kappa-hat within MC error (paired)", abs(dz) < 3 and abs((kn - ko).mean()) < 0.02,
+                  f"n {len(ko)}, mean diff {(kn - ko).mean():+.4f}, paired z {dz:.2f}, f-hat mean {np.mean(fh):.3f}")
+        else:
+            check("8b f=0.3: amended f-hat close to 0.3 and bias small", abs(np.mean(fh) - 0.3) < 0.1 and abs(kn.mean() - 0.6) < 0.1,
+                  f"n {len(kn)}, f-hat mean {np.mean(fh):.3f}, kappa-hat mean {kn.mean():.3f} (S3B-model {ko.mean():.3f})")
     print("selftest", "PASS" if ok else "FAIL")
     return ok
 
@@ -234,10 +342,15 @@ def report(dirpath):
         s = sm[key] = cell_summary(cells[key], key[3])
         lines.append("\t".join(map(str, key[:2])) + f"\t{key[2]}\t{key[3]}\t{key[4]}\t{s['n']}\t{s['fail']:.3f}\t{s['bias']:+.4f}\t{s['sd']:.4f}\t{s['se_sand']:.4f}\t{s['se_naive']:.4f}\t"
                      f"{s['cov_sand']:.3f}\t{s['cov_naive']:.3f}\t{s['power_all']:.3f}\t{s['power_fits']:.3f}\t{s['se_le05']:.3f}")
+    amend = "amend" in os.path.basename(os.path.abspath(dirpath))
     for geom in ("frame1", "frame2"):
         s = sm.get(("look", geom, 0.3, 0.6, 50))
         if s is None or s["n"] < 200:
             lines.append(f"GATE {geom} (look, f 0.3, L 50 px, kappa 0.6; power >= 0.8): incomplete")
+        elif amend:
+            ok3 = s["power_all"] >= 0.8 and abs(s["bias"]) <= 0.05 and s["cov_sand"] >= 0.90
+            lines.append(f"GATE {geom} (look, f 0.3, L 50 px, kappa 0.6; power >= 0.8 and |bias| <= 0.05 and coverage >= 0.90): power {s['power_all']:.3f}, bias {s['bias']:+.4f}, "
+                         f"coverage {s['cov_sand']:.3f} -> {'PASS' if ok3 else 'FAIL'}")
         else:
             lines.append(f"GATE {geom} (look, f 0.3, L 50 px, kappa 0.6; power >= 0.8): power {s['power_all']:.3f} -> {'PASS' if s['power_all'] >= 0.8 else 'FAIL'}")
     print("\n".join(lines))
@@ -251,7 +364,7 @@ if __name__ == "__main__":
     if mode == "sim":
         scen, geom, f, kappa, lpx, part, nsims, out = sys.argv[2], sys.argv[3], float(sys.argv[4]), float(sys.argv[5]), float(sys.argv[6]), int(sys.argv[7]), int(sys.argv[8]), sys.argv[9]
         t0 = time.time()
-        rows = run_cell(load_geometry()[geom], scen, f, kappa, lpx, part, nsims)
+        rows = run_cell(load_geometry()[geom], scen, f, kappa, lpx, part, nsims, amend=len(sys.argv) > 10 and sys.argv[10] == "amend")
         os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
         json.dump(dict(scen=scen, geom=geom, f=f, kappa=kappa, lpx=lpx, part=part, rows=rows, seconds=time.time() - t0), open(out, "w"))
         print(f"{out}: {len(rows)} sims, {sum(r['fail'] for r in rows)} failures, {time.time() - t0:.0f} s")
