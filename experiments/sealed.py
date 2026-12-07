@@ -203,6 +203,12 @@ DATASETS = {
     "data/gastruloid_raj/clone_bulk_chimera_08232026/1s2+bulk.json":
         ("9a1e13f904cc1012f27ff43a818c2283a046b112136d6e7f9c0538e7e7c67164", [], "locked (source of geo_metrics)"),
 }
+DATASETS["dryad_s2t5t"] = (
+    "Dryad 10.5061/dryad.s2t5t tracking tables, local copy with sha256 in data/dryad_s2t5t/SHA256SUMS. SEALED "
+    "2026-12-04 (Bence, relayed by the Cellware session: \"Yes, check and seal\") by tracked family: partitions.py "
+    "dryad_family, map partition_maps/partition_dryad_family.tsv, PREREG_DRYAD.md; train 40%, A/B/C 20%. The four "
+    "loose tables are read only through train_only / the oracle; archived tables are unused. Pre-seal exposure "
+    "(counts on all data, including an H = 2000 outcome split) is listed in the prereg.")
 
 # sealed files: path relative to repo root -> (sha256 or None, allowed reader modules, status)
 SEALED_FILES = {

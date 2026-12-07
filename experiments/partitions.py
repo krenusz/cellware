@@ -307,6 +307,22 @@ PARTITIONED = {
                           "features are PCs; accepted 2026-11-29: Bence: \"1\", answering \"Do you accept the "
                           "thesis-abstract exposure for C2 (Accept / Discuss first)?\", first option)",
     },
+    "dryad_family": {
+        "salt": "cellware-dryad-family-v1",
+        "unit": "tracked family of doi 10.5061/dryad.s2t5t, eligible at window 100: unit 'T<table>:<Position>:"
+                "<LineageID>', tables T1-T4 = the four loose tracking tables in sorted file order; families with a "
+                "repeated slice, a gap or missing Area / Mean2 or a LastIndex code within slices 1-100 have no unit. "
+                "Strata = table, size 1. Archived tables are outside the map and not used (PREREG_DRYAD.md)",
+        "fixed_file": "partition_maps/partition_dryad_family.tsv",
+        "files": ["the four loose tracking tables of data/dryad_s2t5t, sha256 in data/dryad_s2t5t/SHA256SUMS"],
+        "sealed_on": "2026-12-04",
+        "prior_exposure": "README, column names, row and distinct-value counts, file names; on all data: pair, family "
+                          "and eligibility counts (N 50/100/200, H 500/1000/2000), where the H = 2000 resolved / "
+                          "unresolved lines amount to a died / alive-at-record-end split for the shorter files (seen "
+                          "in the Sonnet worker session, not used); source (doi 10.1371/journal.pbio.2001109) "
+                          "abstract and methods section, including its pooled death numbers; other papers at "
+                          "abstract level. No per-family value or feature-outcome association read.",
+    },
 }
 BUCKETS = 5
 TRAIN = (0, 1)
