@@ -1,0 +1,45 @@
+C20 S0 amendment 1: unusable fits by cause (look, f 0.3, kappa 0.6, L 50 px, 200 sims, same seeds as run 47783762972; simulation only)
+== frame1: 200 sims; reproduces stored amend1 (seeds and fail flags exact; kappa within 1e-5, SE within 1e-4, Actions vs local float noise): False
+unusable fits: 44 (0.220); valid 156
+cause counts (non-exclusive | sole cause):
+  nofinite         0 |    0
+  nonconv          0 |    0
+  at_kappa         0 |    0
+  at_rho          43 |   43
+  at_L             0 |    0
+  nonpd            1 |    1
+  se_nonfinite     0 |    0
+  multiple causes: 0
+baseline (current rule): valid 156, power 0.725, bias +0.0020
+relax ONE criterion (rows whose only cause is that criterion are added back, diagnostic SE; failures elsewhere stay non-rejections):
+  nofinite      n/a (no estimate)
+  nonconv       valid 156  power 0.725  bias +0.0020
+  at_kappa      valid 156  power 0.725  bias +0.0020
+  at_rho        valid 199  power 0.940  bias -0.0406
+  at_L          valid 156  power 0.725  bias +0.0020
+  nonpd         valid 157  power 0.725  bias +0.0015
+  se_nonfinite  valid 156  power 0.725  bias +0.0020
+valid fits with f at 0 bound: 0/156 = 0.000; at upper bound: 0
+
+== frame2: 200 sims; reproduces stored amend1 (seeds and fail flags exact; kappa within 1e-5, SE within 1e-4, Actions vs local float noise): False
+unusable fits: 45 (0.225); valid 155
+cause counts (non-exclusive | sole cause):
+  nofinite         0 |    0
+  nonconv          0 |    0
+  at_kappa         0 |    0
+  at_rho          44 |   44
+  at_L             0 |    0
+  nonpd            1 |    1
+  se_nonfinite     0 |    0
+  multiple causes: 0
+baseline (current rule): valid 155, power 0.725, bias -0.0263
+relax ONE criterion (rows whose only cause is that criterion are added back, diagnostic SE; failures elsewhere stay non-rejections):
+  nofinite      n/a (no estimate)
+  nonconv       valid 155  power 0.725  bias -0.0263
+  at_kappa      valid 155  power 0.725  bias -0.0263
+  at_rho        valid 199  power 0.945  bias -0.0538
+  at_L          valid 155  power 0.725  bias -0.0263
+  nonpd         valid 156  power 0.730  bias -0.0260
+  se_nonfinite  valid 155  power 0.725  bias -0.0263
+valid fits with f at 0 bound: 0/155 = 0.000; at upper bound: 0
+

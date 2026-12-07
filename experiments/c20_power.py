@@ -177,11 +177,17 @@ def fit_sand_a(x, d, cl):
         return dict(kappa=nan, rho=nan, L=nan, m_hat=nan, f_hat=nan, se_naive=nan, se_sand=nan, fail=True, reason="no finite fit")
     th = best.x
     out = dict(kappa=float(th[0]), rho=float(th[1]), L=float(th[2]), m_hat=float(expit(th[3])), f_hat=float(th[4]), se_naive=nan, se_sand=nan, fail=False, reason="")
+    # reason logging (diagnostic only; no effect on the fit or on which fits count as failures)
+    out.update(nonconv=bool(not best.success and best.status != 0),
+               at_kappa=bool(abs(th[0] - BOUNDS_A[0][0]) < 1e-6 or abs(th[0] - BOUNDS_A[0][1]) < 1e-6),
+               at_rho=bool(abs(th[1] - BOUNDS_A[1][0]) < 1e-6 or abs(th[1] - BOUNDS_A[1][1]) < 1e-6),
+               at_L=bool(abs(th[2] - BOUNDS_A[2][0]) < 1e-6 or abs(th[2] - BOUNDS_A[2][1]) < 1e-6),
+               f_at0=bool(th[4] < 1e-6), f_athi=bool(th[4] > BOUNDS_A[4][1] - 1e-6), nonpd=False, se_nonfinite=False)
     if not best.success and best.status != 0:
         out.update(fail=True, reason="not converged")
     if any(abs(th[i] - lo) < 1e-6 or abs(th[i] - hi) < 1e-6 for i, (lo, hi) in enumerate(c.BOUNDS[:3])):
         out.update(fail=True, reason="at bound")
-        return out
+    # diagnostic SE (se_sand_d) is computed for every fit with an invertible Hessian, failed or not; fail/reason and se_sand keep their meaning
     pt = np.array([th[0], th[1], th[2], max(out["m_hat"], 0.02), max(th[4], 0.02)])
 
     def nll_p(t):
@@ -190,9 +196,12 @@ def fit_sand_a(x, d, cl):
     A = c.num_hessian(nll_p, pt, h=H_A)
     try:
         np.linalg.cholesky(A)
+        pd = True
     except np.linalg.LinAlgError:
-        out.update(fail=True, reason="Hessian not PD")
-        return out
+        pd = False
+        out.update(nonpd=True)
+        if not out["fail"]:
+            out.update(fail=True, reason="Hessian not PD")
     S = np.zeros((G, 5))
     hh = 1e-4
     for a in range(5):
@@ -200,9 +209,16 @@ def fit_sand_a(x, d, cl):
         tp[a] += hh
         tm[a] -= hh
         S[:, a] = (nll_founders(tp, x, d, pw, groups, G) - nll_founders(tm, x, d, pw, groups, G)) / (2 * hh)
-    Ai = np.linalg.inv(A)
-    out["se_naive"] = float(np.sqrt(Ai[0, 0]))
-    out["se_sand"] = float(np.sqrt((Ai @ (S.T @ S) @ Ai)[0, 0] * G / (G - 1)))
+    try:
+        Ai = np.linalg.inv(A)
+        sn = float(np.sqrt(Ai[0, 0])) if Ai[0, 0] >= 0 else nan
+        ss = float(np.sqrt((Ai @ (S.T @ S) @ Ai)[0, 0] * G / (G - 1)))
+    except np.linalg.LinAlgError:
+        sn = ss = nan
+    out["se_sand_d"] = ss
+    out["se_nonfinite"] = bool(not (np.isfinite(ss) and np.isfinite(sn)))
+    if not out["fail"]:
+        out["se_naive"], out["se_sand"] = sn, ss
     return out
 
 
