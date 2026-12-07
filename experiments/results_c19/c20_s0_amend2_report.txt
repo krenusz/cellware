@@ -1,0 +1,6 @@
+C20 S0 amendment 2 (profile LR test of kappa = 0.001 (null); look, f 0.3, L 50 px; synthetic only)
+frame1: refits returning the failure penalty / no finite fit (counted as failed fits, non-rejections), of 800 sims: nll_free 0, nll_fix_0.001 0, nll_fix_0.6 0
+frame1: crit (95th pct of 400 null LR) 0.001 (chi2_1 3.841); null LR nan 0/400, size sims nan 0/200; size 0.065 (<= 0.06); power 1.000 (>= 0.80); coverage 0.020 (>= 0.90; sims with no finite fit count as not covered, nan 0); bias -0.0408 (|bias| <= 0.05) over 200/200 finite fits; null LR median 0.000, 90th 0.001 -> GATE FAIL
+frame2: refits returning the failure penalty / no finite fit (counted as failed fits, non-rejections), of 800 sims: nll_free 0, nll_fix_0.001 0, nll_fix_0.6 0
+frame2: crit (95th pct of 400 null LR) 1.171 (chi2_1 3.841); null LR nan 0/400, size sims nan 0/200; size 0.045 (<= 0.06); power 1.000 (>= 0.80); coverage 0.755 (>= 0.90; sims with no finite fit count as not covered, nan 0); bias -0.0534 (|bias| <= 0.05) over 200/200 finite fits; null LR median 0.000, 90th 0.194 -> GATE FAIL
+AMENDMENT 2 GATE: FAIL -> C20 closes failing the amendment-2 gate; A/B/C unspent
