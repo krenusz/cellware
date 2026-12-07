@@ -15,6 +15,8 @@ Gate (H19): power >= 0.8 at kappa 0.6, look size, f 0.3, L 50 px, per geometry s
 Usage (repo root):  uv run python -I experiments/c20_power.py selftest
                     uv run python -I experiments/c20_power.py sim SCEN GEOM F KAPPA LPX PART NSIMS OUT.json
                     uv run python -I experiments/c20_power.py report DIR
+                    uv run python -I experiments/c20_power.py sim2 SCEN GEOM F KAPPA LPX PART NSIMS OUT.json   (amendment 2: profile LR rows)
+                    uv run python -I experiments/c20_power.py report2 DIR
 """
 import csv
 import hashlib
@@ -251,6 +253,151 @@ def cell_summary(rows, kappa):
                 power_all=rej / n, power_fits=rej / max(len(good), 1), se_le05=float(np.sum(ss <= 0.05)) / n)
 
 
+# ---- amendment 2: profile likelihood-ratio test of kappa = 0 (PREREG_C20_AMEND2.md) ----------------------------------------
+KNULL = 0.001  # amendment 2: null value of kappa (the fit's lower bound); kappa = 0 is singular for same-position cells
+
+
+def _opt(fun, starts, bounds, n):
+    """L-BFGS-B over the starts; a start that ends on the 1e12 failure penalty (non-PD covariance) is not a finite fit."""
+    best = None
+    for s0 in starts:
+        r = c.minimize(lambda t: fun(t) / n, s0, method="L-BFGS-B", bounds=bounds, options=dict(ftol=1e-13, gtol=1e-9, maxiter=400))
+        if np.isfinite(r.fun) and r.fun * n < 1e11 and (best is None or r.fun < best.fun):
+            best = r
+    return best
+
+
+def fit_a2(x, d, cl, kfixes=(KNULL,)):
+    """Free fit (as amendment 1: kappa, rho, L, logit m, f; same starts and bounds) and refits with kappa fixed at each value in kfixes
+    (same starts and bounds for the other four parameters). Returns summed negative log likelihoods (nan where no finite fit); every finite
+    free fit counts, also with rho/L at a bound. No Hessian is used."""
+    groups, G = make_groups(cl)
+    pw = c.powers("a")
+    n = len(x)
+    nan = float("nan")
+
+    def full(t):
+        return nll_founders((t[0], t[1], t[2], c.expit(t[3]), t[4]), x, d, pw, groups, G).sum()
+
+    bf = _opt(full, STARTS_A, BOUNDS_A, n)
+    out = dict(kappa=nan, rho=nan, L=nan, f_hat=nan, nll_free=nan, finite=bf is not None)
+    if bf is not None:
+        out.update(kappa=float(bf.x[0]), rho=float(bf.x[1]), L=float(bf.x[2]), f_hat=float(bf.x[4]), nll_free=float(bf.fun * n))
+    for kf in kfixes:
+        def part(t, kf=kf):
+            return nll_founders((kf, t[0], t[1], c.expit(t[2]), t[3]), x, d, pw, groups, G).sum()
+        bp = _opt(part, [s0[1:] for s0 in STARTS_A], BOUNDS_A[1:], n)
+        out["nll_fix_%g" % kf] = float(bp.fun * n) if bp is not None else nan
+    return out
+
+
+def run_cell2(geo, scen, f, kappa, lpx, part, nsims, base=20261207):
+    """Same seed formula as run_cell; kappa 0 cells (null) get only the kappa = 0 refit, kappa > 0 cells also the refit at the true kappa."""
+    kf = (KNULL,) if kappa <= KNULL else (KNULL, float(kappa))
+    out = []
+    for i in range(nsims):
+        seed = base + 100000 * part + i + 1000 * int(round(kappa * 10)) + 10 ** 6 * int(round(f * 10)) + 10 ** 7 * (1 if scen == "look" else 0) + 10 ** 8 * int(lpx)
+        rng = np.random.default_rng(seed)
+        dpx, cl = draw_clusters(geo, scen, rng)
+        d = dpx / UNIT
+        x = gen(d, kappa, lpx / UNIT, M0, f, cl, rng)
+        r = fit_a2(x, d, cl, kf)
+        r["seed"] = seed
+        out.append(r)
+    return out
+
+
+def lr_of(r, kfix=KNULL):
+    """LR for kappa = kfix: 2 (nll at kappa = kfix - best nll over the free fit and the kappa = 0 refit); never negative; nan if either side missing.
+    A sim with no finite free fit is a non-rejection (nan)."""
+    a, b = r["nll_free"], r.get("nll_fix_%g" % KNULL)
+    f = r.get("nll_fix_%g" % kfix, float("nan"))
+    cand = [v for v in (a, b) if v == v]
+    if not cand or f != f or a != a:
+        return float("nan")
+    return max(0.0, 2 * (f - min(cand)))
+
+
+def report2(dirpath, kappa=0.6):
+    """Cells by part: null calibration = parts 1-4 (400 sims), null size check = parts 5-6 (200 sims), alt = part 0 (the 200 amendment 1 seeds)."""
+    res = {}
+    lines = ["C20 S0 amendment 2 (profile LR test of kappa = 0.001 (null); look, f 0.3, L 50 px; synthetic only)"]
+    for geom in ("frame1", "frame2"):
+        cal, siz, alt = [], [], []
+        for fn in sorted(os.listdir(dirpath)):
+            if not (fn.endswith(".json") and "_" + geom + "_" in fn):
+                continue
+            js = json.load(open(os.path.join(dirpath, fn)))
+            if js["kappa"] <= KNULL:
+                (cal if js["part"] in (1, 2, 3, 4) else siz).extend(js["rows"])
+            else:
+                alt.extend(js["rows"])
+        if len(cal) < 400 or len(siz) < 200 or len(alt) < 200:
+            lines.append(f"GATE {geom}: incomplete (calibration {len(cal)}/400, size {len(siz)}/200, alt {len(alt)}/200)")
+            continue
+        pen = {k: sum(1 for r in cal + siz + alt if not (r.get(k, 0.0) == r.get(k, 0.0))) for k in ("nll_free", "nll_fix_%g" % KNULL, "nll_fix_%g" % kappa)}
+        lines.append(f"{geom}: refits returning the failure penalty / no finite fit (counted as failed fits, non-rejections), of {len(cal) + len(siz) + len(alt)} sims: "
+                     + ", ".join(f"{k} {v}" for k, v in pen.items()))
+        lc = np.array([lr_of(r) for r in cal])
+        crit = float(np.nanquantile(lc, 0.95))
+        ls = np.array([lr_of(r) for r in siz])
+        la = np.array([lr_of(r) for r in alt])
+        l6 = np.array([lr_of(r, kappa) for r in alt])
+        size = float(np.sum(ls > crit) / len(ls))
+        power = float(np.sum(la > crit) / len(la))
+        cov = float(np.sum(l6 <= crit) / len(l6))
+        k = np.array([r["kappa"] for r in alt if r["finite"]])
+        bias = float(k.mean() - kappa)
+        ok = power >= 0.8 and cov >= 0.90 and abs(bias) <= 0.05 and size <= 0.06
+        res[geom] = ok
+        lines.append(f"{geom}: crit (95th pct of 400 null LR) {crit:.3f} (chi2_1 3.841); null LR nan {int(np.sum(np.isnan(lc)))}/400, size sims nan {int(np.sum(np.isnan(ls)))}/200; "
+                     f"size {size:.3f} (<= 0.06); power {power:.3f} (>= 0.80); coverage {cov:.3f} (>= 0.90; sims with no finite fit count as not covered, "
+                     f"nan {int(np.sum(np.isnan(l6)))}); bias {bias:+.4f} (|bias| <= 0.05) over {len(k)}/{len(alt)} finite fits; "
+                     f"null LR median {np.nanmedian(lc):.3f}, 90th {np.nanquantile(lc, 0.9):.3f} -> GATE {'PASS' if ok else 'FAIL'}")
+    if len(res) == 2:
+        lines.append("AMENDMENT 2 GATE: " + ("PASS (both frames) -> S1 pre-registration" if all(res.values()) else "FAIL -> C20 closes failing the amendment-2 gate; A/B/C unspent"))
+    print("\n".join(lines))
+    return lines
+
+
+def selftest2(geo):
+    ok = True
+    print("-- amendment 2 checks")
+    def check(name, cond, info):
+        nonlocal ok
+        ok &= bool(cond)
+        print(("PASS " if cond else "FAIL ") + name + " " + info)
+
+    # a: seed blocks (null parts 1-6 vs alt part 0) are disjoint, for both null and alt scenario seeds
+    def seeds(kappa, part, n):
+        return {20261207 + 100000 * part + i + 1000 * int(round(kappa * 10)) + 10 ** 6 * 3 + 10 ** 7 + 10 ** 8 * 50 for i in range(n)}
+    nul = set().union(*[seeds(0.001, pt, 100) for pt in range(1, 7)])
+    alt = seeds(0.6, 0, 200)
+    check("a seed blocks disjoint", len(nul) == 600 and len(alt) == 200 and not (nul & alt), f"null {len(nul)}, alt {len(alt)}")
+    # b: one alt sim: LR >= 0; free fit matches the stored amendment 1 fit (same seed); fixing kappa at the free estimate gives the free likelihood
+    rows = run_cell2(geo["frame1"], "look", 0.3, 0.6, 50, 0, 1)
+    r = rows[0]
+    st = os.path.join(os.path.dirname(os.path.abspath(__file__)), "results_c19", "c20_s0_amend1", "c20_look_frame1_f3_L50_k6.json")
+    if os.path.exists(st):
+        r0 = json.load(open(st))["rows"][0]
+        check("b free-fit kappa equals stored amendment 1 kappa (seed " + str(r["seed"]) + ")", r0["seed"] == r["seed"] and abs(r0["kappa"] - r["kappa"]) < 1e-5,
+              f"{r['kappa']:.6f} vs {r0['kappa']:.6f}")
+    check("c LR >= 0 and finite on the alt sim", lr_of(r) >= 0 and lr_of(r, 0.6) >= 0 and np.isfinite(lr_of(r)), f"LR0 {lr_of(r):.3f}, LR(0.6) {lr_of(r, 0.6):.3f}")
+    # d: fit with kappa fixed at the free kappa-hat reproduces the free nll (profile equals free at the maximiser)
+    rng = np.random.default_rng(r["seed"])
+    dpx, cl = draw_clusters(geo["frame1"], "look", rng)
+    d = dpx / UNIT
+    x = gen(d, 0.6, 50 / UNIT, M0, 0.3, cl, rng)
+    r2 = fit_a2(x, d, cl, (r["kappa"],))
+    key = "nll_fix_%g" % r["kappa"]
+    check("d profile at kappa-hat equals free nll", abs(r2[key] - r2["nll_free"]) < 1e-3 * max(1.0, abs(r2["nll_free"])) * 1e-1 + 1e-2, f"{r2[key]:.5f} vs {r2['nll_free']:.5f}")
+    # e: null sims (kappa 0): LR finite, >= 0, and a kappa-0 sim sits well below an alt sim's LR on average
+    nl = [lr_of(q) for q in run_cell2(geo["frame1"], "look", 0.3, KNULL, 50, 1, 3)]
+    check("e null (kappa 0.001) LRs finite and >= 0, no penalty values", all(np.isfinite(nl)) and min(nl) >= 0 and max(nl) < 1e6, "LR " + ", ".join(f"{v:.2f}" for v in nl))
+    print("selftest2", "PASS" if ok else "FAIL")
+    return ok
+
+
 def selftest():
     ok = True
 
@@ -340,6 +487,7 @@ def selftest():
         else:
             check("8b f=0.3: amended f-hat close to 0.3 and bias small", abs(np.mean(fh) - 0.3) < 0.1 and abs(kn.mean() - 0.6) < 0.1,
                   f"n {len(kn)}, f-hat mean {np.mean(fh):.3f}, kappa-hat mean {kn.mean():.3f} (S3B-model {ko.mean():.3f})")
+    ok &= selftest2(geo)
     print("selftest", "PASS" if ok else "FAIL")
     return ok
 
@@ -384,5 +532,14 @@ if __name__ == "__main__":
         os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
         json.dump(dict(scen=scen, geom=geom, f=f, kappa=kappa, lpx=lpx, part=part, rows=rows, seconds=time.time() - t0), open(out, "w"))
         print(f"{out}: {len(rows)} sims, {sum(r['fail'] for r in rows)} failures, {time.time() - t0:.0f} s")
+    if mode == "sim2":
+        scen, geom, f, kappa, lpx, part, nsims, out = sys.argv[2], sys.argv[3], float(sys.argv[4]), float(sys.argv[5]), float(sys.argv[6]), int(sys.argv[7]), int(sys.argv[8]), sys.argv[9]
+        t0 = time.time()
+        rows = run_cell2(load_geometry()[geom], scen, f, kappa, lpx, part, nsims)
+        os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
+        json.dump(dict(scen=scen, geom=geom, f=f, kappa=kappa, lpx=lpx, part=part, rows=rows, seconds=time.time() - t0), open(out, "w"))
+        print(f"{out}: {len(rows)} sims, {sum(not r['finite'] for r in rows)} without a finite fit, {time.time() - t0:.0f} s")
+    if mode == "report2":
+        report2(sys.argv[2])
     if mode == "report":
         report(sys.argv[2])
