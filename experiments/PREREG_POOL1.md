@@ -60,3 +60,19 @@ Novelty: partly (QS4-D3 partly, QS5-H1 partly).
 - N1 and planted arms: qs4d3_size.sim arms "N1" and "planted" and qs4d3_size.arms (1000 N1 reps, 200 planted reps), with the planted effect exactly as defined there; run on the merged strata with the same within-stratum ranking. Planted rejects = rejection rate >= 0.8.
 - Step 1 stops, full list: toy check fails ("estimator unfit"); any selftest arm fails (N1, planted, condition-only); spread stop (> 60% of units at the modal fraction_F); R_lo < 0.6; train r_p CI includes 0.
 - The line "Asks still to come ... freeze and commit (this file)" is stale: freeze done (2d41ca4, a5dcc34). Remaining asks: push, the Sonnet-written pool1.py with selftest, Opus review, dispatch.
+
+## Amendment 3 (2026-12-09, before any read; records choices made while writing pool1.py)
+- Merge reading: per experiment, strata with < 8 train units go to "<exp>|merged"; if that pool is still < 8, all the experiment's strata go to "<exp>|ALL". A label with no train stratum is ranked in "<exp>|ALL". Strata are "<experiment>|<condition>" labels; the script stops if a label lacks the experiment.
+- Reliability split: each early cell goes to one half by a fair coin flip (binomial 0.5 per unit); median over 200 splits. CI: bootstrap over units, 1000 reps x 20 splits, 2.5th percentile = R_lo.
+- Toy check: scored on the mean of 20 toy reps (50 splits each) per target R (0.3, 0.6, 0.8), |mean est - mean true| <= 0.1. It tests bias only; variance is carried by R_lo.
+- Selftest arm inputs (before any train number): synthetic late counts uniform 2-20, R 0.6, target rho 0.3, mean fraction 0.3, c = min(1, 0.3/sqrt(R)). The condition-only arm draws its effect per raw experiment x condition label and ranks on merged strata.
+- Arms are run again at the train calibration (R_lo, a, b, c); N1 > 0.08 or planted fail stops step 1.
+- Planted passes only if rejection >= 0.8 AND clears_3x_penalty (as in qs4d3_size).
+- Calibration with no separable b on the grid stops step 1 ("not separable"). This adds to the step 1 stop list of amendment 2.
+- Train r_p CI: bootstrap over units on within-stratum ranks fixed once on the full train set.
+- Train unit count must equal the logged C7-S7c train n (265), or the stage exits.
+- Arm C: qs4d3_size.stage_train is re-run unchanged; its 200 pseudo-look r_p and calibration are captured by temporary patching (restored after), its result file is not rewritten; it must reproduce power 0.505 +- 0.05. Arm C null: 10000 draws at n_C under the original sim.
+- Arm B: null at n_B = 121 with train stratum shares scaled to 121 (largest remainder), 10000 draws; 2000 pseudo-looks holding out 121 train units, refit on the rest, statistic x 0.60.
+- Condition-only arm: logit = a + 1.0 x u (u ~ N(0,1) per raw label), prediction = u + 0.5 x N(0,1) noise, size as in the arms (reliability R), 400 reps; rejection = statistic above qs4d3_size.fisher_cut(n). Pass at <= 0.08.
+- Train stage exits if its unit count or merge map differs from the selftest stage, or if n is not 265. These two exits are script errors, fixed by amendment before any rerun; they are not POOL1 stops.
+- Pooled test: Stouffer equal weights via scipy combine_pvalues; critical value from power.py z_crit(0.05, one-sided).
