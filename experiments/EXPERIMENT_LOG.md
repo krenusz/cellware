@@ -16449,3 +16449,4 @@ derivation of the C18 bound.
 - **Forecast:** most likely stop at step 1 (split-half R_lo < 0.6).
 - coverage_check: ### Errors: none
 - **Amendment 1 (2026-12-09, before any read):** small-strata rule uses the train merge map only (the B threshold clause is void); script named `pool1.py` (stages selftest/train/power). Spec: PREREG_POOL1.md amendment 1.
+- **Amendment 2 (2026-12-09, before any read):** N1/planted arms defined as qs4d3_size.sim/arms (planted passes at rejection >= 0.8); step 1 stop list consolidated (estimator unfit, selftest arms, spread, R_lo < 0.6, r_p CI); stale ask line retired. Spec: PREREG_POOL1.md amendment 2.

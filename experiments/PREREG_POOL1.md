@@ -55,3 +55,8 @@ Novelty: partly (QS4-D3 partly, QS5-H1 partly).
 ## Amendment 1 (2026-12-09, before any read)
 - Small strata: the "on B, fewer than 4" clause is void. The merge map is fixed on train counts only (threshold 8) and applied to B unchanged, as the next sentence says.
 - Script: `pool1.py` (stages `selftest`, `train`, `power`; the look is added to test_oracle.py later, per step 3).
+
+## Amendment 2 (2026-12-09, before any read)
+- N1 and planted arms: qs4d3_size.sim arms "N1" and "planted" and qs4d3_size.arms (1000 N1 reps, 200 planted reps), with the planted effect exactly as defined there; run on the merged strata with the same within-stratum ranking. Planted rejects = rejection rate >= 0.8.
+- Step 1 stops, full list: toy check fails ("estimator unfit"); any selftest arm fails (N1, planted, condition-only); spread stop (> 60% of units at the modal fraction_F); R_lo < 0.6; train r_p CI includes 0.
+- The line "Asks still to come ... freeze and commit (this file)" is stale: freeze done (2d41ca4, a5dcc34). Remaining asks: push, the Sonnet-written pool1.py with selftest, Opus review, dispatch.
