@@ -51,3 +51,7 @@ Novelty: partly (QS4-D3 partly, QS5-H1 partly).
 - celltag_reprog passed the same design-level reliability rule and then measured R_lo 0.26, so arm B may share that weakness.
 - Different systems and readouts: Z is a global test, not an effect size.
 - Asks still to come, each by name: freeze and commit (this file), push, the Sonnet-written script and its selftest, dispatch.
+
+## Amendment 1 (2026-12-09, before any read)
+- Small strata: the "on B, fewer than 4" clause is void. The merge map is fixed on train counts only (threshold 8) and applied to B unchanged, as the next sentence says.
+- Script: `pool1.py` (stages `selftest`, `train`, `power`; the look is added to test_oracle.py later, per step 3).

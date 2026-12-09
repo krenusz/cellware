@@ -16448,3 +16448,4 @@ derivation of the C18 bound.
 - **Compute:** GitHub Actions (sweeps/), train-only step and power simulation; dispatch asked separately. Fixed before running.
 - **Forecast:** most likely stop at step 1 (split-half R_lo < 0.6).
 - coverage_check: ### Errors: none
+- **Amendment 1 (2026-12-09, before any read):** small-strata rule uses the train merge map only (the B threshold clause is void); script named `pool1.py` (stages selftest/train/power). Spec: PREREG_POOL1.md amendment 1.
