@@ -176,14 +176,17 @@ def _within_spearman(a, b, groups):
 
 def reliability(O, strata, rng, nsplit=N_SPLIT):
     """O = early cell counts per unit. Each unit's cells are split at random into two halves (coin flip per cell, the
-    50% harvest makes halves exchangeable). r_h = within-stratum Spearman of log1p halves, pooled by unit count;
-    R = Spearman-Brown 2 r_h / (1 + r_h); median over splits."""
+    50% harvest makes halves exchangeable). Amendment 4: r_h is scored only on units whose first half has >= 1 cell
+    (units are kept at >= 1 early cell, which forces the two halves to trade off; the first-half subset is free of
+    that cut). r_h = within-stratum Spearman of log1p halves on that subset, pooled by unit count;
+    R = Spearman-Brown 2 r_h / (1 + r_h) (r_h <= 0 gives 0); median over splits."""
     O = np.asarray(O, int)
-    groups = _groups(strata)
+    strata = np.asarray(strata, dtype=object)
     vals = []
     for _ in range(nsplit):
         h1 = rng.binomial(O, 0.5)
-        r = _within_spearman(np.log1p(h1), np.log1p(O - h1), groups)
+        s = h1 >= 1
+        r = _within_spearman(np.log1p(h1[s]), np.log1p(O[s] - h1[s]), _groups(strata[s]))
         vals.append(2 * r / (1 + r) if r > 0 else 0.0)
     return float(np.median(vals))
 

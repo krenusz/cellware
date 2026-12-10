@@ -76,3 +76,14 @@ Novelty: partly (QS4-D3 partly, QS5-H1 partly).
 - Condition-only arm: logit = a + 1.0 x u (u ~ N(0,1) per raw label), prediction = u + 0.5 x N(0,1) noise, size as in the arms (reliability R), 400 reps; rejection = statistic above qs4d3_size.fisher_cut(n). Pass at <= 0.08.
 - Train stage exits if its unit count or merge map differs from the selftest stage, or if n is not 265. These two exits are script errors, fixed by amendment before any rerun; they are not POOL1 stops.
 - Pooled test: Stouffer equal weights via scipy combine_pvalues; critical value from power.py z_crit(0.05, one-sided).
+
+## Amendment 4 (2026-12-10, after the selftest stop, before any train read)
+- Trigger: run 48528962265 stopped at step 1, "estimator unfit" (toy est 0.00 / 0.40 / ~0.79 vs true 0.29 / 0.60 / ~0.80). No train R, r_p or other train outcome was computed or seen; the only real-data read is the train stratum sizes.
+- Cause (toy only, seeds 1000+): the >= 1 early-cell cut forces the two halves to trade off. Without the cut the old estimator read 0.36 / 0.63 / 0.82. The yardstick (rank vs squared Pearson truth) and 1-cell units alone were ruled out.
+- Candidates tried: old estimator (fail); dropping units with 1 cell (fail, -0.42 r_h at 0.3); count-scale moments (miss 0.11 at two targets, ignores the cut); first-half >= 1 subset (adopted).
+- Change: r_h is scored only on units whose first half has >= 1 cell; everything else as frozen (log1p, within-stratum Spearman pooled by count, Spearman-Brown, r_h <= 0 gives 0, median over 200 splits). It feeds R, the R_lo bootstrap, and through R_lo the calibration, arms and N2. Arm C (QS4-D3) keeps its frozen numbers.
+- Toy check unchanged (targets 0.3 / 0.6 / 0.8, tolerance 0.1, truncation kept). Dev seeds: +0.02 / +0.02 / +0.01. Second latent shape (gamma, Poisson given latent): +0.02 / +0.04 / +0.03.
+- Known limit: a persistent clone-level factor that is not growth (extra between-clone noise shared by both halves) inflated the estimate by about 0.2 in a toy, so R_lo can read high there and the 0.6 gate can wrongly pass. Split-half measures repeatability, not growth itself.
+- Registered check, local runs (Opus, toy only): one seed +0.08 / +0.04 / +0.01; 24 seeds pass 21/24 at 0.3 (mean +0.08, max +0.14), 24/24 at 0.6 (mean +0.03), 24/24 at 0.8. At 0.3 the estimator reads high (the wrong-pass direction), and about 1 run in 8 fails the 0.1 tolerance.
+- A fail on the rerun is a stop ("estimator unfit"); no reseeding.
+- Rerun: selftest only (sweeps/pool1_selftest_2026_12_10.txt). Train and power each need a new OK.

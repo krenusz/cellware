@@ -73,3 +73,10 @@ def test_chain_train_stop_exits_cleanly(tmp_path, monkeypatch):
     _stub(tmp_path, monkeypatch, selftest="pass", train="stop: R_lo < 0.6")
     pool1.main(["power"])
     assert not (tmp_path / "pool1_power.json").exists()
+
+
+def test_reliability_recovers_truncated_toy():
+    import numpy as np
+    import pool1 as P
+    out = P.toy_reliability_check([133, 33, 20, 53, 26], np.random.default_rng(11), reps=8)
+    assert out["ok"], out
