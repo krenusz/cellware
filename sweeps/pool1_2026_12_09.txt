@@ -1,0 +1,2 @@
+# POOL1 (PREREG_POOL1.md, amendments 1-3; Bence: "Set up the job"): selftest -> train -> power in one job, stage JSONs chain in experiments/results_pool1/. Train partitions only (chspctrack train; celltag_reprog train re-read for arm C). Summaries only. Needs --chspctrack --celltag-reprog.
+[experiments/results_pool1/pool1_power.json] uv pip install -q h5py && python -I experiments/pool1.py selftest && python -I experiments/pool1.py train && python -I experiments/pool1.py power

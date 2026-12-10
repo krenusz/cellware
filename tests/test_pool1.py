@@ -53,3 +53,23 @@ def test_stratum_labels_carry_experiment():
 
 def test_pooled_critical_value_is_one_sided_5pct():
     assert round(pool1.Z_ONE_SIDED_05, 3) == 1.645
+
+
+def _stub(tmp_path, monkeypatch, **stages):
+    import json as _j
+    monkeypatch.setattr(pool1, "OUT", str(tmp_path))
+    for k, v in stages.items():
+        (tmp_path / f"pool1_{k}.json").write_text(_j.dumps({"verdict": v}), encoding="utf-8")
+
+
+def test_chain_selftest_fail_exits_cleanly(tmp_path, monkeypatch):
+    _stub(tmp_path, monkeypatch, selftest="fail: estimator unfit")
+    pool1.main(["train"])
+    pool1.main(["power"])
+    assert not (tmp_path / "pool1_power.json").exists()
+
+
+def test_chain_train_stop_exits_cleanly(tmp_path, monkeypatch):
+    _stub(tmp_path, monkeypatch, selftest="pass", train="stop: R_lo < 0.6")
+    pool1.main(["power"])
+    assert not (tmp_path / "pool1_power.json").exists()

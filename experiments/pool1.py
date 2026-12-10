@@ -27,7 +27,7 @@ import partitions  # noqa: E402
 import power as power_mod  # noqa: E402
 import qs4d3_size as q  # noqa: E402
 
-OUT = os.path.join(HERE, "results")
+OUT = os.path.join(HERE, "results_pool1")
 SEL = os.path.join(HERE, "selection", "C7-S7c.json")
 DATASET = "chspctrack"
 MIN_STRATUM = 8          # train units; merge map fixed on train counts only (Amendment 1)
@@ -53,7 +53,7 @@ def _write(stage, res):
     with open(os.path.join(OUT, f"pool1_{stage}.json"), "w", encoding="utf-8") as f:
         json.dump(res, f, indent=1, default=float)
     log(f"{stage}: verdict = {res.get('verdict')}")
-    log(f"written results/pool1_{stage}.json")
+    log(f"written results_pool1/pool1_{stage}.json")
 
 
 def _read_stage(stage):
@@ -374,7 +374,8 @@ def selftest():
 def train():
     st = _read_stage("selftest")
     if st.get("verdict") != "pass":
-        sys.exit("selftest did not pass; train stage not run")
+        _write("train", {"stage": "train", "verdict": "not run: selftest did not pass (registered stop, see pool1_selftest.json)"})
+        return
     sel = _selection()
     C = float(sel["C"])
     rng = np.random.default_rng(9101)
@@ -507,7 +508,8 @@ def run_arm_c():
 def power():
     tr = _read_stage("train")
     if not str(tr.get("verdict", "")).startswith("step 1 passed"):
-        sys.exit("train stage did not pass; power stage not run")
+        log("train stage did not pass; power stage not run (registered stop, see pool1_train.json)")
+        return
     prm = tr["params"]
     R_lo, a, b, c, F, C = prm["R_lo"], prm["a"], prm["b"], prm["c"], prm["F"], prm["C"]
     rng = np.random.default_rng(9102)
