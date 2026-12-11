@@ -1,4 +1,5 @@
 """POOL1 script: import, argparse and function presence only (no data)."""
+
 import os
 import sys
 
@@ -10,17 +11,47 @@ import pool1  # noqa: E402
 
 
 def test_functions_exist():
-    for name in ("selftest", "train", "power", "build_merge_map", "apply_map", "rank_within", "reliability",
-                 "reliability_ci", "toy_reliability_check", "run_arm_c", "StratSim", "patched_sim"):
+    for name in (
+        "selftest",
+        "train",
+        "power",
+        "build_merge_map",
+        "apply_map",
+        "rank_within",
+        "reliability",
+        "reliability_ci",
+        "toy_reliability_check",
+        "run_arm_c",
+        "StratSim",
+        "patched_sim",
+    ):
         assert hasattr(pool1, name), name
 
 
 def test_source_functions_exist():
-    import c7s3_carrier, c7s6_hspc, c7s7_confirm
-    import partitions, power, qs4d3_size as q
-    for name in ("partial_spearman", "sim", "calibrate", "null_dist", "arms", "stage_train", "fisher_cut", "boot_ci"):
+    import c7s3_carrier
+    import c7s6_hspc
+    import c7s7_confirm
+    import partitions
+    import power
+    import qs4d3_size as q
+
+    for name in (
+        "partial_spearman",
+        "sim",
+        "calibrate",
+        "null_dist",
+        "arms",
+        "stage_train",
+        "fisher_cut",
+        "boot_ci",
+    ):
         assert hasattr(q, name), name
-    assert hasattr(c7s3_carrier, "fit_model") and hasattr(c7s6_hspc, "_fold") and hasattr(c7s6_hspc, "cv_gain")
+    assert (
+        hasattr(c7s3_carrier, "fit_model")
+        and hasattr(c7s6_hspc, "_fold")
+        and hasattr(c7s6_hspc, "cv_gain")
+    )
     assert hasattr(c7s7_confirm, "select_hspc") and hasattr(c7s7_confirm, "_hspc_features")
     assert hasattr(partitions, "train_only") and hasattr(power, "sim_power")
 
@@ -43,11 +74,13 @@ def test_merge_and_rank_synthetic():
 
 
 def test_stratum_labels_carry_experiment():
-    import numpy as np
     assert len(pool1.stratum_labels(["1|I", "3|unknown"])) == 2
     with pytest.raises(ValueError):
         pool1.stratum_labels(["I"])
-    import inspect, c7s7_confirm
+    import inspect
+
+    import c7s7_confirm
+
     assert '"|"' in inspect.getsource(c7s7_confirm._hspc_obs)
 
 
@@ -57,6 +90,7 @@ def test_pooled_critical_value_is_one_sided_5pct():
 
 def _stub(tmp_path, monkeypatch, **stages):
     import json as _j
+
     monkeypatch.setattr(pool1, "OUT", str(tmp_path))
     for k, v in stages.items():
         (tmp_path / f"pool1_{k}.json").write_text(_j.dumps({"verdict": v}), encoding="utf-8")
@@ -78,5 +112,6 @@ def test_chain_train_stop_exits_cleanly(tmp_path, monkeypatch):
 def test_reliability_recovers_truncated_toy():
     import numpy as np
     import pool1 as P
+
     out = P.toy_reliability_check([133, 33, 20, 53, 26], np.random.default_rng(11), reps=8)
     assert out["ok"], out

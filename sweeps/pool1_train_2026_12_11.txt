@@ -1,0 +1,1 @@
+[experiments/results_pool1/pool1_train.json] uv pip install -q h5py && python -I experiments/pool1.py selftest && python -I experiments/pool1.py train
