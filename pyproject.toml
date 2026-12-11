@@ -23,6 +23,8 @@ legacy = ["ray>=2.10", "pandas>=2.2", "tensorboard", "threadpoolctl", "matplotli
 fit = [
     "scipy>=1.17.1",
     "rdata>=1.1",
+    "h5py>=3.10",
+    "scikit-learn>=1.4",
 ]
 
 [tool.hatch.build.targets.wheel]
