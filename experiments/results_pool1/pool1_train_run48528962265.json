@@ -1,0 +1,4 @@
+{
+ "stage": "train",
+ "verdict": "not run: selftest did not pass (registered stop, see pool1_selftest.json)"
+}

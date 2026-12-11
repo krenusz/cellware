@@ -1,0 +1,82 @@
+{
+ "stage": "selftest",
+ "n_units": 265,
+ "strata_sizes_raw": {
+  "1|I": 133,
+  "7|I": 33,
+  "7|II": 20,
+  "7|III": 53,
+  "7|unknown": 26
+ },
+ "merge_map": {
+  "1|I": "1|I",
+  "7|I": "7|I",
+  "7|II": "7|II",
+  "7|III": "7|III",
+  "7|unknown": "7|unknown"
+ },
+ "merged_sizes": [
+  133,
+  33,
+  20,
+  53,
+  26
+ ],
+ "toy_reliability": {
+  "0.3": {
+   "m": 0.7232554184289962,
+   "true_R": 0.2938524370173086,
+   "est_R": 0.0,
+   "diff": -0.2938524370173086,
+   "ok": false
+  },
+  "0.6": {
+   "m": 3.3276379551994704,
+   "true_R": 0.6020876273921452,
+   "est_R": 0.3990718409250462,
+   "diff": -0.20301578646709895,
+   "ok": false
+  },
+  "0.8": {
+   "m": 10.649952496897706,
+   "true_R": 0.7999935249471379,
+   "est_R": 0.7810563418390573,
+   "diff": -0.01893718310808068,
+   "ok": true
+  },
+  "ok": false
+ },
+ "arms": {
+  "R": 0.6,
+  "target_rho": 0.3,
+  "b": 0.5,
+  "a": -0.8988549221699049,
+  "c": 0.38729833462074165,
+  "N2": {
+   "mean": 0.0937889963171859,
+   "sd": 0.06084655634674047,
+   "Q975": 0.21471851933254393
+  },
+  "N1": {
+   "mean": 0.018467700628347804,
+   "reject_rate": 0.05,
+   "penalty": 0.018467700628347804
+  },
+  "planted": {
+   "mean": 0.5526041602952123,
+   "reject_rate_vs_Q": 1.0,
+   "clears_3x_penalty": true
+  },
+  "condition_only": {
+   "mean": -0.004135134222734305,
+   "reject_rate": 0.0275
+  }
+ },
+ "checks": {
+  "toy_reliability": false,
+  "N1_rejection_le_0.08": true,
+  "planted_rejects": true,
+  "condition_only_le_0.08": true
+ },
+ "verdict": "fail: estimator unfit"
+}

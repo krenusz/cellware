@@ -1,0 +1,37 @@
+{
+ "stage": "train",
+ "dataset": "expansion-culture clone set (human progenitor, c-tracked), train partition",
+ "n_units": 265,
+ "F": "Ery",
+ "F_index": 2,
+ "C": 0.1,
+ "merge_map": {
+  "1|I": "1|I",
+  "7|unknown": "7|unknown",
+  "7|II": "7|II",
+  "7|III": "7|III",
+  "7|I": "7|I"
+ },
+ "n_B": 121,
+ "strata_sizes": {
+  "1|I": 133,
+  "7|I": 33,
+  "7|II": 20,
+  "7|III": 53,
+  "7|unknown": 26
+ },
+ "spread": {
+  "modal_share": 0.5547169811320755,
+  "distinct": 27
+ },
+ "reliability": {
+  "R": 0.4975919901743765,
+  "R_lo": 0.36588598915413395,
+  "ci95": [
+   0.36588598915413395,
+   0.5644516197166567
+  ],
+  "min_required": 0.6
+ },
+ "verdict": "stop: R_lo < 0.6 (size reliability too low; no r_p computed)"
+}
