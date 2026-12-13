@@ -1,0 +1,46 @@
+{
+ "dataset": "expansion-culture lineage set, C12, train partition only, 101 clones detected in vivo",
+ "test": "partial Spearman (rank outcome, rank PC1 state), residualised on QC covariates; 10000-draw residual permutation; bootstrap of clones 2000",
+ "power": "planted-effect Gaussian-copula, 500 reps, 1000 perms, one-sided alpha 0.05; rho<=0 planted as 0 (equals FPR)",
+ "results": {
+  "primary_rank_outcome_17cov": {
+   "r": 0.06706267253522755,
+   "p_one_sided": 0.25477452254774524,
+   "p_two_sided": 0.5042495750424958,
+   "ci95": [
+    -0.14682853132942714,
+    0.28896912046073664
+   ],
+   "n_boot": 2000,
+   "n_cov_used": 17
+  },
+  "sens_log1p_count_17cov": {
+   "r": 0.06706267253522755,
+   "p_one_sided": 0.25607439256074394,
+   "p_two_sided": 0.5033496650334967,
+   "ci95": [
+    -0.15814688889978998,
+    0.298583110940877
+   ],
+   "n_boot": 2000,
+   "n_cov_used": 17
+  },
+  "sens_rank_only_logsize_cov": {
+   "r": 0.1681026820951383,
+   "p_one_sided": 0.0418958104189581,
+   "p_two_sided": 0.08739126087391261,
+   "ci95": [
+    -0.03272221912631192,
+    0.3578830769032886
+   ],
+   "n_boot": 2000,
+   "n_cov_used": 1
+  },
+  "look_power": {
+   "point_rho0.067_n86": 0.162,
+   "point_rho0.067_n129": 0.206,
+   "lower_ci_rho-0.147_n86": 0.082,
+   "lower_ci_rho-0.147_n129": 0.078
+  }
+ }
+}

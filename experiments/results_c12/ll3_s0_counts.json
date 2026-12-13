@@ -1,0 +1,38 @@
+{
+ "dataset": "expansion-culture lineage set, C12, train partition only",
+ "clone_rule": "highest-UMI assignment, D20 ex vivo clones with >= MIN_CELLS cells (as C12-S1)",
+ "min_cells": 3,
+ "total_train_clones": 712,
+ "n_detected_in_vivo": 101,
+ "in_vivo_cells_per_clone_among_detected": {
+  "n_clones": 101,
+  "min": 1,
+  "q25": 2.0,
+  "median": 4.0,
+  "q75": 17.0,
+  "max": 3924,
+  "n_1": 25,
+  "n_2": 10,
+  "n_3_4": 18,
+  "n_5_9": 14,
+  "n_ge10": 34
+ },
+ "d20_cells_per_clone_among_detected": {
+  "n_clones": 101,
+  "min": 3,
+  "q25": 7.0,
+  "median": 14.0,
+  "q75": 28.0,
+  "max": 203,
+  "n_1": 0,
+  "n_2": 0,
+  "n_3_4": 8,
+  "n_5_9": 30,
+  "n_ge10": 63
+ },
+ "spearman_d20_vs_in_vivo_size_among_detected": {
+  "r": 0.061370894487439535,
+  "p": 0.5420818629616643,
+  "descriptive_only": true
+ }
+}

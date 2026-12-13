@@ -1,0 +1,86 @@
+{
+ "dataset": "expansion-culture lineage set, C12, train partition only",
+ "design": "planted-effect Gaussian-copula; 101 train clones detected in vivo; covariates = C12-S1 QC set (size, UMI, features, mito, library, barcode UMI, multi-clone, tag); state = PC1 of clone-mean D20 state residualised on covariates; outcome marginal = real in vivo counts; real state-outcome association not computed",
+ "test": "partial Spearman, 1000-draw residual permutation, one-sided alpha 0.05",
+ "reps": 500,
+ "n_units_source": 101,
+ "results": {
+  "n43_rho0.0": {
+   "fpr": 0.118,
+   "mean_realised_r": 0.011269580104847465
+  },
+  "n43_rho0.1": {
+   "power": 0.202,
+   "mean_realised_r": 0.08521774146922798
+  },
+  "n43_rho0.2": {
+   "power": 0.378,
+   "mean_realised_r": 0.1897474948863007
+  },
+  "n43_rho0.3": {
+   "power": 0.526,
+   "mean_realised_r": 0.26497132963252784
+  },
+  "n43_rho0.4": {
+   "power": 0.778,
+   "mean_realised_r": 0.37104295225541845
+  },
+  "n43_rho0.5": {
+   "power": 0.902,
+   "mean_realised_r": 0.4559598417365696
+  },
+  "n86_rho0.0": {
+   "fpr": 0.064,
+   "mean_realised_r": -0.003995235309632863
+  },
+  "n86_rho0.1": {
+   "power": 0.25,
+   "mean_realised_r": 0.09484668604987166
+  },
+  "n86_rho0.2": {
+   "power": 0.474,
+   "mean_realised_r": 0.17115892264400073
+  },
+  "n86_rho0.3": {
+   "power": 0.816,
+   "mean_realised_r": 0.2722133957506101
+  },
+  "n86_rho0.4": {
+   "power": 0.958,
+   "mean_realised_r": 0.36453675036713284
+  },
+  "n86_rho0.5": {
+   "power": 0.998,
+   "mean_realised_r": 0.4607904012110305
+  },
+  "n129_rho0.0": {
+   "fpr": 0.062,
+   "mean_realised_r": -0.001549070735004134
+  },
+  "n129_rho0.1": {
+   "power": 0.298,
+   "mean_realised_r": 0.09280427732570999
+  },
+  "n129_rho0.2": {
+   "power": 0.672,
+   "mean_realised_r": 0.18588554236694976
+  },
+  "n129_rho0.3": {
+   "power": 0.94,
+   "mean_realised_r": 0.28188249390713666
+  },
+  "n129_rho0.4": {
+   "power": 0.998,
+   "mean_realised_r": 0.37776169605418236
+  },
+  "n129_rho0.5": {
+   "power": 1.0,
+   "mean_realised_r": 0.47108733460977953
+  }
+ },
+ "min_rho_power_ge_0.8": {
+  "43": 0.5,
+  "86": 0.3,
+  "129": 0.3
+ }
+}
