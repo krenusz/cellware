@@ -1,0 +1,44 @@
+{
+ "description": "HG-3 stage 1 endpoint-construction screen, synthetic",
+ "n_sets_found": 5000,
+ "complete": true,
+ "values": {
+  "mean_null_T": 0.0010002375466682115,
+  "null_rejection_rate": 0.0538,
+  "planted_mean_T": 0.0851470074783688,
+  "planted_rejection_rate": 0.3368
+ },
+ "criteria": {
+  "abs_mean_null_T_le_0_02": true,
+  "fpr_le_0_06": true,
+  "planted_mean_T_ge_0_20": false,
+  "planted_rejection_ge_0_80": false
+ },
+ "criteria_thresholds": {
+  "abs_mean_null_T_max": 0.02,
+  "fpr_max": 0.06,
+  "planted_mean_T_min": 0.2,
+  "planted_rejection_min": 0.8
+ },
+ "verdict": "STOP",
+ "choices": {
+  "n_sets": 5000,
+  "n_eval_clones": 200,
+  "training_pool": "3 x 200 clones, separate from evaluation, one third per predictor",
+  "obs_per_clone": 4,
+  "n_features": 30,
+  "ar1_rho": 0.5,
+  "n_categories": 7,
+  "logit_scale": 0.5,
+  "n_perms": 199,
+  "p_value": "(1 + #ge) / 200, upper tail, reject at p <= 0.05",
+  "plant_prob": "0.5 x D percentile",
+  "seed": "default_rng([20261214, i])",
+  "predictors": "A multinomial ridge C=1 (lbfgs, max_iter 1000); B random forest 500 trees min_samples_leaf 5; C 15-NN (sklearn, uniform weights)",
+  "training_rows": "each clone observation is one training row (200 clones x 4 obs = 800 rows per predictor)",
+  "D_percentile": "midrank(D) / n among the 200 evaluation clones",
+  "c_top": "argmax of C's class-probability vector (first index on ties)",
+  "degenerate_T": "T = 0 if either centered rank vector has zero variance"
+ },
+ "se_mean_null_T": 0.0010159271518983297
+}

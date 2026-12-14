@@ -16487,3 +16487,10 @@ Bence downloaded the full Dryad pk0p2ngp5 record (32 files, 431 MB, SHA256SUMS i
 ## C19 S6B optimiser re-check (2026-12-14)
 
 Astra-chosen synthetic diagnostic (Bence: "Yes, run it", "Yes, all three"; c14b2e4, run https://github.com/krenusz/cellware/actions/runs/49263544312). Same 16-job design, combined fit given the nested optimum as an extra start plus fallback. Result experiments/results_c19/s6b_fix.json: STOP. Pre-fallback violations persist in every cell (11-73 of 200); after fallback G0/G1 bias, SD, coverage and failures pass, but G2/G3 coverage 0.78-0.85 (< 0.90) and b_G2 bias +0.022. Original model-specific C19 verdict kept. Open caveat: the extra start sets the second rate at its lower bound, not exactly zero, so it is not an exact nested start; violations may partly come from that.
+
+## HG-3 stage 1 endpoint-construction screen, closed failed_gate (2026-12-14)
+
+Pre-registered in PREREG_HG3.md (a35925f; Bence: "Yes, all of it"). Synthetic only, no data read, A/B/C untouched (C unspent). Run https://github.com/krenusz/cellware/actions/runs/49271559992, 5,000/5,000 sets (results_hg3/s1.json).
+- Null: mean T 0.0010 (SE 0.0010), FPR 0.054. PASS.
+- Planted: mean T 0.085 (< 0.20), rejection 0.34 (< 0.80). FAIL.
+Verdict STOP: disagreement between two predictors does not track a third predictor's per-clone error strongly enough to detect at 200 clones x 4 outcomes, even when planted. HG-3 closes failed_gate at stage 1; stages 2-3 not run.
