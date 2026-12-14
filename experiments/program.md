@@ -291,6 +291,7 @@ before every look and refuses on any failure.
   - **Novelty reversals propagate** (decision 17, Bence 2026-11-27: "1"; reading: next step 1, adopt decisions
     16 and 17; RETRO_2026-11-27 lesson 2). A novelty audit that changes a verdict edits every write-up and registry
     note that carries the old verdict, in the same commit. Limit: practice only, not hook-enforced.
+- **H26 MDE first.** (Astra 2026-12-13, adopted on Bence: "rely fully on astra 6.3 decision".) Before a candidate is selected, compute the 80%-power minimum detectable effect for its exact headline contrast after eligibility losses, measurement reliability and clustering, at the planned look. It must be no larger than the conservatively shrunk (0.5x) used-data effect; otherwise stop at S0. Reason: 11 of the last 20 candidates failed gates because nominal n overstated usable information (POOL1, LL-3).
 - **Power: one rule at three gates** (H14, H17 and H19.2 read together; numbers kept because code and log
   cite them).
 

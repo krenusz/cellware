@@ -1,0 +1,26 @@
+{
+ "files_used": ["data/dryad_pk0p2ngp5/Figure_2-source_data_1-Cell-lineage_Data-Control.xlsx", "data/dryad_pk0p2ngp5/README.pdf"],
+ "dataset": "time-lapse single-cell lineage tracking, one untreated control condition (file 1 of 8 conditions listed in README; other 7 not used)",
+ "sheets": {"Sheet1": {"rows_excl_header": 265347, "cols": 8}},
+ "columns": {"X position": "int64", "Y position": "int64", "Time": "int64 (frame index, first image = 1)", "Event type": "int64 code", "Parent cell-Fused cell No": "int64", "Cell No": "int64", "Lineage No": "int64", "Fused lineage No": "int64"},
+ "nulls": 0,
+ "table_shape": "long: one row per tracked cell per frame; no gaps in time within a cell (checked)",
+ "identification": {
+  "founders": "Lineage No (1..335); each lineage starts with one founder row Event=1 at Time 1; 335 founders, 335 lineage numbers (README: 335 lineage maps)",
+  "families": "family = Lineage No (one founder each)",
+  "cell_identity": "Cell No is NOT unique across lineages: 16 distinct values, path-coded (0 = founder, +/-1e8 = first daughters, then +/-9e7,1.1e8, then 8-9e7/1.09-1.11e8 level; sign/magnitude encode branch). Unique cell = (Lineage No, Cell No); 1902 such cells. Parent link: 'Parent cell No' filled on first row of daughters (all parents found).",
+  "runs_wells_fields_experiments": "NONE identified in the file or README: no column for well, field, plate, replicate or experiment. X/Y share one coordinate frame (x 123-1672, y 400-1722), unknown whether one or several fields. Replicate structure not recoverable from these two files."
+ },
+ "event_codes_README": {"1":"First entry","2":"No event","31":"bipolar division, first entry","32":"end of cells produced by a bipolar division","41":"tripolar first entry","42":"end of cells produced by a tripolar division","51":"tetrapolar first entry","52":"end of cells produced by a tetrapolar division","6":"Mitosis","7":"Cell death","8":"Out of frame","91":"Fused cell end","92":"Fused cell (be fused)","11":"Impartial cell division"},
+ "event_code_row_counts_in_file": {"1":335,"2":261859,"6":792,"7":3,"11":2,"31":1564,"32":782,"41":3,"42":1,"91":3,"92":3,"8":0,"51":0,"52":0},
+ "event_notes": "Division: parent's last row has code 32/42 and each daughter's first row 31/41, parent id in Parent column. Mitosis (6) is a separate row-level code preceding division by a few frames. Fusion: 91/92 pair rows with Fused lineage No set (6 rows, 3 events). Code 8 (out of frame) absent from this file.",
+ "death_definition": "README only gives code '7: Cell death' and video legend 'Figure 1-video 4-Movie-cell death.mov: Definition of cell death. Cells that underwent a cell death.' (also lineage-map legend 'pink square, cell death'). No operational criterion in text. Death is a separately coded event (7), not inferred: every track that ends before the last frame ends in an explicit code (death 7, fused-end 91, or division 32/42); zero tracks end silently early. Cells ending with code 2 all end at Time 401 (observation end). Not verified by video.",
+ "time": {"resolution": "integer frame index; physical frame interval NOT stated in README or file", "span": "frames 1-401 (401 distinct), founders all at frame 1", "lineage_last_frame": "333 of 335 lineages observed to frame 401; 2 end earlier (terminal event code)"},
+ "independent_units": {"founders_families": 335, "cells_total_lineage_cell": 1902, "experiments_replicates": "not identifiable", "lineages_with_no_division": 18, "lineages_with_ge1_division": 317},
+ "cells_per_family_ever_tracked": {"median": 7, "q1": 3, "q3": 7, "min": 1, "max": 15},
+ "terminal_cells_per_family": {"median": 4, "q1": 2, "q3": 4, "min": 1, "max": 8},
+ "generation_depth_per_cell": {"max": 3, "cells_at_depth": {"0":335,"1":634,"2":809,"3":124}},
+ "generation_depth_per_family_max": {"median": 2, "max": 3, "families_by_max_depth": {"0":18,"1":91,"2":199,"3":27}},
+ "per_cell_state_beyond_events": "Only X and Y position per frame. No intensity, size, shape, cell-cycle or other state columns.",
+ "caveats": ["Fixed ~400-frame window with births restricted to founders at frame 1: depth capped at 3, families right-censored at frame 401.", "Lineage No order may reflect annotator selection (335 lineages selected/annotated manually); selection rule not stated.", "Only 3 death rows in 335 families in this condition."]
+}

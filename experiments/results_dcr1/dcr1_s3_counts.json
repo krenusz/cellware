@@ -1,0 +1,60 @@
+{
+ "train_families": 1614,
+ "structural_counts": {
+  "A": 807,
+  "B": 807,
+  "C": 808,
+  "train": 1614
+ },
+ "landmark_rule": "landmarks every 50 slices from slice 100, alive (L < first death slice), >=1 division at slices 2..L, horizon 100",
+ "eligible_families_incl_censored_landmarks": 1614,
+ "eligible_families_with_determined_outcome": 1614,
+ "eligible_fraction": 1.0,
+ "landmark_rows_total": 30629,
+ "landmark_rows_censored": 1638,
+ "censoring_fraction": 0.05347872930882497,
+ "landmark_events": 1547,
+ "landmark_nonevents": 27444,
+ "family_with_event_landmark": 795,
+ "family_with_nonevent_landmark": 1536,
+ "family_with_both": 717,
+ "runs_contributing": 4,
+ "per_run": {
+  "0": {
+   "fams": 358,
+   "events": 586,
+   "nonevents": 7706
+  },
+  "1": {
+   "fams": 509,
+   "events": 397,
+   "nonevents": 8230
+  },
+  "2": {
+   "fams": 372,
+   "events": 284,
+   "nonevents": 5835
+  },
+  "3": {
+   "fams": 375,
+   "events": 280,
+   "nonevents": 5673
+  }
+ },
+ "projected_eligible_A": 807.0,
+ "projected_eligible_AplusB": 1614.0,
+ "checks": {
+  "last_slice_not_code1_fams": 0,
+  "death_slice_with_newborn_flag": 795,
+  "median_area_ratio_at_division": 0.5154733066681689,
+  "median_area_ratio_other": 1.0277777777777777,
+  "code_semantics": "first nonzero code is 2 (death; later rows code 3) or 1 (last slice, alive); never both"
+ },
+ "gates": {
+  "proj_AplusB_ge_500": true,
+  "events_ge_30": true,
+  "nonevents_ge_30": true,
+  "runs_ge_3": true
+ },
+ "PASS": true
+}

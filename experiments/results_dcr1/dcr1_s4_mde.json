@@ -1,0 +1,163 @@
+{
+ "reps": 5000,
+ "train_estimate": {
+  "coef_tsld_log1p": 1.0305934688602612,
+  "coef_ci95_famboot": [
+   0.8309841820379359,
+   1.2317707574076286
+  ],
+  "cluster_z": 10.235767563856257,
+  "cv_auc_M0": 0.5812989873788219,
+  "cv_auc_M1": 0.6551670718856036,
+  "dAUC_cv": 0.07386808450678173,
+  "dAUC_ci95_famboot_oof": [
+   0.05411859457230666,
+   0.09293193829818669
+  ],
+  "n_rows": 28991
+ },
+ "calibration_scale": 1.4612340514979183,
+ "sims": {
+  "A": {
+   "0": {
+    "gamma": 0.0,
+    "mean_recovered_coef": 0.041492269547824714,
+    "reject_rate_onesided_05": 0.1018,
+    "mean_dAUC_insample_first300": 0.001543854401209764,
+    "valid_reps": 5000,
+    "sec": 20.96136713027954
+   },
+   "0.125": {
+    "gamma": 0.18824228374374663,
+    "mean_recovered_coef": 0.17049956790176138,
+    "reject_rate_onesided_05": 0.4274,
+    "mean_dAUC_insample_first300": 0.003005210157538928,
+    "valid_reps": 5000,
+    "sec": 21.09039616584778
+   },
+   "0.25": {
+    "gamma": 0.37648456748749326,
+    "mean_recovered_coef": 0.2952882790463376,
+    "reject_rate_onesided_05": 0.7818,
+    "mean_dAUC_insample_first300": 0.004650579222957946,
+    "valid_reps": 5000,
+    "sec": 20.590704679489136
+   },
+   "0.375": {
+    "gamma": 0.5647268512312399,
+    "mean_recovered_coef": 0.41617580036016716,
+    "reject_rate_onesided_05": 0.9596,
+    "mean_dAUC_insample_first300": 0.00804000033418737,
+    "valid_reps": 5000,
+    "sec": 20.238971948623657
+   },
+   "0.5": {
+    "gamma": 0.7529691349749865,
+    "mean_recovered_coef": 0.5361971816302954,
+    "reject_rate_onesided_05": 0.997,
+    "mean_dAUC_insample_first300": 0.01014845046698737,
+    "valid_reps": 5000,
+    "sec": 20.25336217880249
+   },
+   "0.75": {
+    "gamma": 1.1294537024624798,
+    "mean_recovered_coef": 0.7486882800245479,
+    "reject_rate_onesided_05": 1.0,
+    "mean_dAUC_insample_first300": 0.013355002168772672,
+    "valid_reps": 5000,
+    "sec": 19.700089931488037
+   },
+   "1.0": {
+    "gamma": 1.505938269949973,
+    "mean_recovered_coef": 0.8949218145976147,
+    "reject_rate_onesided_05": 1.0,
+    "mean_dAUC_insample_first300": 0.016205391312047582,
+    "valid_reps": 5000,
+    "sec": 19.33115863800049
+   }
+  },
+  "A+B": {
+   "0": {
+    "gamma": 0.0,
+    "mean_recovered_coef": 0.04170893697472518,
+    "reject_rate_onesided_05": 0.1246,
+    "mean_dAUC_insample_first300": 0.0007053289833255353,
+    "valid_reps": 5000,
+    "sec": 52.806889057159424
+   },
+   "0.125": {
+    "gamma": 0.18824228374374663,
+    "mean_recovered_coef": 0.16866866085343632,
+    "reject_rate_onesided_05": 0.67,
+    "mean_dAUC_insample_first300": 0.0023979880545260826,
+    "valid_reps": 5000,
+    "sec": 52.06289005279541
+   },
+   "0.25": {
+    "gamma": 0.37648456748749326,
+    "mean_recovered_coef": 0.2935773791930449,
+    "reject_rate_onesided_05": 0.969,
+    "mean_dAUC_insample_first300": 0.004717167088752262,
+    "valid_reps": 5000,
+    "sec": 51.23478174209595
+   },
+   "0.375": {
+    "gamma": 0.5647268512312399,
+    "mean_recovered_coef": 0.41779958087118924,
+    "reject_rate_onesided_05": 0.9996,
+    "mean_dAUC_insample_first300": 0.007457922644260082,
+    "valid_reps": 5000,
+    "sec": 51.234453439712524
+   },
+   "0.5": {
+    "gamma": 0.7529691349749865,
+    "mean_recovered_coef": 0.5362284724468107,
+    "reject_rate_onesided_05": 1.0,
+    "mean_dAUC_insample_first300": 0.010271598326530377,
+    "valid_reps": 5000,
+    "sec": 51.03436279296875
+   },
+   "0.75": {
+    "gamma": 1.1294537024624798,
+    "mean_recovered_coef": 0.7475763490730791,
+    "reject_rate_onesided_05": 1.0,
+    "mean_dAUC_insample_first300": 0.013880631431225107,
+    "valid_reps": 5000,
+    "sec": 50.392964601516724
+   },
+   "1.0": {
+    "gamma": 1.505938269949973,
+    "mean_recovered_coef": 0.8922208303765327,
+    "reject_rate_onesided_05": 1.0,
+    "mean_dAUC_insample_first300": 0.01575704864781944,
+    "valid_reps": 5000,
+    "sec": 47.441681146621704
+   }
+  }
+ },
+ "summary": {
+  "A": {
+   "FPR": 0.1018,
+   "FPR_le_0.06": false,
+   "MDE80_coef": 0.30766259225169024,
+   "MDE_over_abs_train": 0.2985295381232485,
+   "MDE_le_half_train": true,
+   "power_at_half_train": 0.997,
+   "power_ge_0.8_at_half": true
+  },
+  "A+B": {
+   "FPR": 0.1246,
+   "FPR_le_0.06": false,
+   "MDE80_coef": 0.2229767992619618,
+   "MDE_over_abs_train": 0.21635766769272566,
+   "MDE_le_half_train": true,
+   "power_at_half_train": 1.0,
+   "power_ge_0.8_at_half": true
+  }
+ },
+ "gate_pass": {
+  "A": false,
+  "A+B": false
+ },
+ "design": "landmark logistic, run dummies+elapsed+divcount+log size (M0) + log1p TSLD (M1); family-clustered z, one-sided 1.645; generator: per-50-slice hazard from M0 (train) + planted gamma*centered log1p TSLD, resampling families within run"
+}
