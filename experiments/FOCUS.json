@@ -31,6 +31,7 @@
   "Watch list (re-checked 2026-11-19 evening, Bence: \"4 also go\"; EXPERIMENT_LOG C17-S1N): GSE342607 public, all 16 sub-series are the DevMap embryos = sealed petracer_embryo (its train embryos' trees are the route to a 2nd pluripotent-class system); GSE324482 private until 2030-03-01; E-MTAB-17351 not accessible (403, still private); hESC endoderm sister-well data (preprint doi 10.64898/2026.09.02.748863) and DeepTrack (preprint doi 10.64898/2026.08.29.748052): no GEO hit (identifiers added 2026-11-28, Bence: \"Yes, do both\"; data statements read 2026-11-28: both unpublished v1 preprints, no accession named, data public only at publication; endoderm set at GEO, DeepTrack raw reads at the China GSA archive, mouse, abstract names clonal fate but no division timing); human neuromesoderm organoid CRISPR lineage tracing (preprint 10.64898/2026.07.29.741448): data statement not read (bioRxiv rate limit), re-check. Last checked 2026-11-27 (RETRO_2026-11-27 section 7): nothing confirmed public (GSE324482 not found by esearch; E-MTAB-17351 status unknown, TLS failure not bypassed; PRJCA064621 not released). Next check about 2026-12-02. Date fixed 2026-11-28 (Bence: \"Fix watch-list date\")"
  ],
  "allowed_scripts": [
+  "hg3_s1_endpoint.py",
   "c19b_sim_s6b_fix.py",
   "c20_power.py",
   "c18_ident.py",

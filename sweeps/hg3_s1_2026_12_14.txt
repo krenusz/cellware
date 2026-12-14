@@ -1,0 +1,21 @@
+# HG-3 stage 1 endpoint-construction screen (synthetic only); 20 shards x 250 data sets = 5000; ~1.15 s/data set locally
+[experiments/results_hg3/s1/hg3_s1_00.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/hg3_s1_endpoint.py shard 0 250 experiments/results_hg3/s1/hg3_s1_00.json
+[experiments/results_hg3/s1/hg3_s1_01.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/hg3_s1_endpoint.py shard 250 500 experiments/results_hg3/s1/hg3_s1_01.json
+[experiments/results_hg3/s1/hg3_s1_02.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/hg3_s1_endpoint.py shard 500 750 experiments/results_hg3/s1/hg3_s1_02.json
+[experiments/results_hg3/s1/hg3_s1_03.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/hg3_s1_endpoint.py shard 750 1000 experiments/results_hg3/s1/hg3_s1_03.json
+[experiments/results_hg3/s1/hg3_s1_04.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/hg3_s1_endpoint.py shard 1000 1250 experiments/results_hg3/s1/hg3_s1_04.json
+[experiments/results_hg3/s1/hg3_s1_05.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/hg3_s1_endpoint.py shard 1250 1500 experiments/results_hg3/s1/hg3_s1_05.json
+[experiments/results_hg3/s1/hg3_s1_06.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/hg3_s1_endpoint.py shard 1500 1750 experiments/results_hg3/s1/hg3_s1_06.json
+[experiments/results_hg3/s1/hg3_s1_07.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/hg3_s1_endpoint.py shard 1750 2000 experiments/results_hg3/s1/hg3_s1_07.json
+[experiments/results_hg3/s1/hg3_s1_08.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/hg3_s1_endpoint.py shard 2000 2250 experiments/results_hg3/s1/hg3_s1_08.json
+[experiments/results_hg3/s1/hg3_s1_09.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/hg3_s1_endpoint.py shard 2250 2500 experiments/results_hg3/s1/hg3_s1_09.json
+[experiments/results_hg3/s1/hg3_s1_10.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/hg3_s1_endpoint.py shard 2500 2750 experiments/results_hg3/s1/hg3_s1_10.json
+[experiments/results_hg3/s1/hg3_s1_11.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/hg3_s1_endpoint.py shard 2750 3000 experiments/results_hg3/s1/hg3_s1_11.json
+[experiments/results_hg3/s1/hg3_s1_12.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/hg3_s1_endpoint.py shard 3000 3250 experiments/results_hg3/s1/hg3_s1_12.json
+[experiments/results_hg3/s1/hg3_s1_13.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/hg3_s1_endpoint.py shard 3250 3500 experiments/results_hg3/s1/hg3_s1_13.json
+[experiments/results_hg3/s1/hg3_s1_14.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/hg3_s1_endpoint.py shard 3500 3750 experiments/results_hg3/s1/hg3_s1_14.json
+[experiments/results_hg3/s1/hg3_s1_15.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/hg3_s1_endpoint.py shard 3750 4000 experiments/results_hg3/s1/hg3_s1_15.json
+[experiments/results_hg3/s1/hg3_s1_16.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/hg3_s1_endpoint.py shard 4000 4250 experiments/results_hg3/s1/hg3_s1_16.json
+[experiments/results_hg3/s1/hg3_s1_17.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/hg3_s1_endpoint.py shard 4250 4500 experiments/results_hg3/s1/hg3_s1_17.json
+[experiments/results_hg3/s1/hg3_s1_18.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/hg3_s1_endpoint.py shard 4500 4750 experiments/results_hg3/s1/hg3_s1_18.json
+[experiments/results_hg3/s1/hg3_s1_19.json] OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -I experiments/hg3_s1_endpoint.py shard 4750 5000 experiments/results_hg3/s1/hg3_s1_19.json
