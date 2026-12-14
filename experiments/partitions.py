@@ -264,6 +264,18 @@ PARTITIONED = {
                           "R0 structure counts (run 46454352659): barcode number per cell, clone sizes, sample.id "
                           "counts. No later-sampling value read.",
     },
+    "d4539_field": {
+        "salt": "d4539",
+        "unit": "tracked field of the Dryad 4539d expansion-culture time-lapse set: one Results table (field_id = "
+                "path relative to ExperimentalData, run folder plus table file name); strata = run folder, size = "
+                "rows at the table's first frame (start cells). 14 runs, 1107 fields, four strain x condition groups",
+        "fixed_file": "partition_maps/partition_d4539_field.tsv",
+        "files": ["data/dryad_4539d/raw (Dryad doi:10.5061/dryad.4539d ExperimentalData.zip, CC0)"],
+        "sealed_on": "2026-12-14",
+        "prior_exposure": "Dryad metadata, methods text, README; structure counts (results_4539d/structure.json): "
+                          "file inventory, runs, fields, row counts, division and founder counts, column presence and "
+                          "missingness. No fluorescence value or lineage outcome read.",
+    },
     "mouse_gast_tree": {
         "salt": "cellware-mouse-gast-tree-v1",
         "unit": "track tree of the S-BIAD1682 manual tracks (DS-EMB-S): connected component of the spot graph, "

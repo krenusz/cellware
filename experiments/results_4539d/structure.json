@@ -1,0 +1,947 @@
+{
+ "totals": {
+  "files": 1107,
+  "rows": 1213455,
+  "founder_rows_first_slice": 1585,
+  "runs": 14,
+  "branch_nodes": 43280,
+  "traceback_lineages": 44488,
+  "lineage_list_rows": 0,
+  "distinct_anc_in_list": 0,
+  "max_div_traceback": 12,
+  "positions_sum": 423
+ },
+ "per_condition": {
+  "S2_c1": {
+   "runs": 4,
+   "founder_rows": 302,
+   "files": 219,
+   "rows": 167522,
+   "anc_in_list": 652
+  },
+  "S2_c0": {
+   "runs": 4,
+   "founder_rows": 311,
+   "files": 216,
+   "rows": 170075,
+   "anc_in_list": 745
+  },
+  "S1_c1": {
+   "runs": 3,
+   "founder_rows": 499,
+   "files": 364,
+   "rows": 537346,
+   "anc_in_list": 2190
+  },
+  "S1_c0": {
+   "runs": 3,
+   "founder_rows": 473,
+   "files": 308,
+   "rows": 338512,
+   "anc_in_list": 2157
+  }
+ },
+ "by_run": {
+  "S2_c1": {
+   "n_runs": 4,
+   "runs": [
+    {
+     "run": "160830_2",
+     "n_files": 105,
+     "dat": [
+      "Autocorrelation.dat",
+      "GrowthCurve.dat",
+      "LineageDataList.dat",
+      "SelStr_BwDep.dat"
+     ],
+     "n_positions": 21,
+     "rows_total": 63862,
+     "cells_per_file_min": 195,
+     "cells_per_file_max": 1555,
+     "max_slice": 91,
+     "distinct_file_max_slices": [
+      61,
+      63,
+      65,
+      66,
+      67
+     ],
+     "founder_rows_at_first_slice": 147,
+     "founders_per_file_min": 1,
+     "founders_per_file_max": 3,
+     "branch_nodes_two_plus_children": 2507,
+     "rows_prev0_after_first_slice": 47,
+     "rows_prev_not_in_file": 0,
+     "nonfinal_cells_without_child": 53,
+     "lastindex_flag_count": 2631,
+     "max_div_along_traceback": 7,
+     "n_traceback_lineages": 2631,
+     "mean_col_missing": 0,
+     "background_col_missing": 0,
+     "lineage_lists": {
+      "LineageDataList.dat": {
+       "n_lineages": 1486,
+       "n_distinct_anc": 298,
+       "n_distinct_dec": 1486,
+       "max_div": 4,
+       "min_div": 0,
+       "max_anc_val": 63298,
+       "max_dec_val": 63834,
+       "cols": [
+        "#Lineage",
+        "Anc",
+        "Dec",
+        "DivCount",
+        "MeanFL",
+        "MeanElR",
+        "MeanPrR"
+       ]
+      }
+     }
+    },
+    {
+     "run": "160831_2",
+     "n_files": 39,
+     "dat": [
+      "Autocorrelation.dat",
+      "GrowthCurve.dat",
+      "LineageDataList.dat",
+      "SelStr_BwDep.dat"
+     ],
+     "n_positions": 16,
+     "rows_total": 36032,
+     "cells_per_file_min": 289,
+     "cells_per_file_max": 2016,
+     "max_slice": 100,
+     "distinct_file_max_slices": [
+      62,
+      65,
+      68,
+      69,
+      72
+     ],
+     "founder_rows_at_first_slice": 55,
+     "founders_per_file_min": 1,
+     "founders_per_file_max": 3,
+     "branch_nodes_two_plus_children": 1445,
+     "rows_prev0_after_first_slice": 22,
+     "rows_prev_not_in_file": 0,
+     "nonfinal_cells_without_child": 48,
+     "lastindex_flag_count": 1479,
+     "max_div_along_traceback": 7,
+     "n_traceback_lineages": 1479,
+     "mean_col_missing": 0,
+     "background_col_missing": 0,
+     "lineage_lists": {
+      "LineageDataList.dat": {
+       "n_lineages": 645,
+       "n_distinct_anc": 137,
+       "n_distinct_dec": 645,
+       "max_div": 3,
+       "min_div": 0,
+       "max_anc_val": 35941,
+       "max_dec_val": 36023,
+       "cols": [
+        "#Lineage",
+        "Anc",
+        "Dec",
+        "DivCount",
+        "MeanFL",
+        "MeanElR",
+        "MeanPrR"
+       ]
+      }
+     }
+    },
+    {
+     "run": "160901_2",
+     "n_files": 35,
+     "dat": [
+      "Autocorrelation.dat",
+      "GrowthCurve.dat",
+      "LineageDataList.dat",
+      "SelStr_BwDep.dat"
+     ],
+     "n_positions": 20,
+     "rows_total": 30008,
+     "cells_per_file_min": 231,
+     "cells_per_file_max": 1591,
+     "max_slice": 100,
+     "distinct_file_max_slices": [
+      61,
+      63,
+      81,
+      83,
+      84
+     ],
+     "founder_rows_at_first_slice": 42,
+     "founders_per_file_min": 1,
+     "founders_per_file_max": 2,
+     "branch_nodes_two_plus_children": 1211,
+     "rows_prev0_after_first_slice": 13,
+     "rows_prev_not_in_file": 0,
+     "nonfinal_cells_without_child": 40,
+     "lastindex_flag_count": 1228,
+     "max_div_along_traceback": 8,
+     "n_traceback_lineages": 1228,
+     "mean_col_missing": 0,
+     "background_col_missing": 0,
+     "lineage_lists": {
+      "LineageDataList.dat": {
+       "n_lineages": 477,
+       "n_distinct_anc": 92,
+       "n_distinct_dec": 477,
+       "max_div": 4,
+       "min_div": 0,
+       "max_anc_val": 28969,
+       "max_dec_val": 29831,
+       "cols": [
+        "#Lineage",
+        "Anc",
+        "Dec",
+        "DivCount",
+        "MeanFL",
+        "MeanElR",
+        "MeanPrR"
+       ]
+      }
+     }
+    },
+    {
+     "run": "160908_2",
+     "n_files": 40,
+     "dat": [
+      "Autocorrelation.dat",
+      "GrowthCurve.dat",
+      "LineageDataList.dat",
+      "SelStr_BwDep.dat"
+     ],
+     "n_positions": 23,
+     "rows_total": 37620,
+     "cells_per_file_min": 270,
+     "cells_per_file_max": 1818,
+     "max_slice": 136,
+     "distinct_file_max_slices": [
+      61,
+      71,
+      75,
+      77,
+      78
+     ],
+     "founder_rows_at_first_slice": 58,
+     "founders_per_file_min": 1,
+     "founders_per_file_max": 3,
+     "branch_nodes_two_plus_children": 1530,
+     "rows_prev0_after_first_slice": 15,
+     "rows_prev_not_in_file": 0,
+     "nonfinal_cells_without_child": 18,
+     "lastindex_flag_count": 1585,
+     "max_div_along_traceback": 7,
+     "n_traceback_lineages": 1585,
+     "mean_col_missing": 0,
+     "background_col_missing": 0,
+     "lineage_lists": {
+      "LineageDataList.dat": {
+       "n_lineages": 652,
+       "n_distinct_anc": 125,
+       "n_distinct_dec": 652,
+       "max_div": 4,
+       "min_div": 1,
+       "max_anc_val": 37257,
+       "max_dec_val": 37586,
+       "cols": [
+        "#Lineage",
+        "Anc",
+        "Dec",
+        "DivCount",
+        "MeanFL",
+        "MeanElR",
+        "MeanPrR"
+       ]
+      }
+     }
+    }
+   ]
+  },
+  "S2_c0": {
+   "n_runs": 4,
+   "runs": [
+    {
+     "run": "160902_2",
+     "n_files": 50,
+     "dat": [
+      "Autocorrelation.dat",
+      "GrowthCurve.dat",
+      "LineageDataList.dat",
+      "SelStr_BwDep.dat"
+     ],
+     "n_positions": 20,
+     "rows_total": 47339,
+     "cells_per_file_min": 315,
+     "cells_per_file_max": 2065,
+     "max_slice": 100,
+     "distinct_file_max_slices": [
+      61,
+      62,
+      63,
+      64,
+      65
+     ],
+     "founder_rows_at_first_slice": 70,
+     "founders_per_file_min": 1,
+     "founders_per_file_max": 3,
+     "branch_nodes_two_plus_children": 2124,
+     "rows_prev0_after_first_slice": 41,
+     "rows_prev_not_in_file": 0,
+     "nonfinal_cells_without_child": 91,
+     "lastindex_flag_count": 2151,
+     "max_div_along_traceback": 9,
+     "n_traceback_lineages": 2151,
+     "mean_col_missing": 0,
+     "background_col_missing": 0,
+     "lineage_lists": {
+      "LineageDataList.dat": {
+       "n_lineages": 952,
+       "n_distinct_anc": 172,
+       "n_distinct_dec": 952,
+       "max_div": 6,
+       "min_div": 0,
+       "max_anc_val": 46982,
+       "max_dec_val": 47172,
+       "cols": [
+        "#Lineage",
+        "Anc",
+        "Dec",
+        "DivCount",
+        "MeanFL",
+        "MeanElR",
+        "MeanPrR"
+       ]
+      }
+     }
+    },
+    {
+     "run": "160903_2",
+     "n_files": 53,
+     "dat": [
+      "Autocorrelation.dat",
+      "GrowthCurve.dat",
+      "LineageDataList.dat",
+      "SelStr_BwDep.dat"
+     ],
+     "n_positions": 20,
+     "rows_total": 41543,
+     "cells_per_file_min": 473,
+     "cells_per_file_max": 1463,
+     "max_slice": 91,
+     "distinct_file_max_slices": [
+      61,
+      63,
+      66,
+      68,
+      69
+     ],
+     "founder_rows_at_first_slice": 77,
+     "founders_per_file_min": 1,
+     "founders_per_file_max": 3,
+     "branch_nodes_two_plus_children": 1846,
+     "rows_prev0_after_first_slice": 24,
+     "rows_prev_not_in_file": 0,
+     "nonfinal_cells_without_child": 65,
+     "lastindex_flag_count": 1885,
+     "max_div_along_traceback": 8,
+     "n_traceback_lineages": 1885,
+     "mean_col_missing": 0,
+     "background_col_missing": 0,
+     "lineage_lists": {
+      "LineageDataList.dat": {
+       "n_lineages": 1082,
+       "n_distinct_anc": 192,
+       "n_distinct_dec": 1082,
+       "max_div": 4,
+       "min_div": 1,
+       "max_anc_val": 41350,
+       "max_dec_val": 41522,
+       "cols": [
+        "#Lineage",
+        "Anc",
+        "Dec",
+        "DivCount",
+        "MeanFL",
+        "MeanElR",
+        "MeanPrR"
+       ]
+      }
+     }
+    },
+    {
+     "run": "160906_2",
+     "n_files": 39,
+     "dat": [
+      "Autocorrelation.dat",
+      "GrowthCurve.dat",
+      "LineageDataList.dat",
+      "SelStr_BwDep.dat"
+     ],
+     "n_positions": 18,
+     "rows_total": 29937,
+     "cells_per_file_min": 219,
+     "cells_per_file_max": 1490,
+     "max_slice": 100,
+     "distinct_file_max_slices": [
+      61,
+      67,
+      68,
+      71,
+      75
+     ],
+     "founder_rows_at_first_slice": 54,
+     "founders_per_file_min": 1,
+     "founders_per_file_max": 4,
+     "branch_nodes_two_plus_children": 1229,
+     "rows_prev0_after_first_slice": 0,
+     "rows_prev_not_in_file": 0,
+     "nonfinal_cells_without_child": 0,
+     "lastindex_flag_count": 1283,
+     "max_div_along_traceback": 7,
+     "n_traceback_lineages": 1283,
+     "mean_col_missing": 0,
+     "background_col_missing": 0,
+     "lineage_lists": {
+      "LineageDataList.dat": {
+       "n_lineages": 644,
+       "n_distinct_anc": 121,
+       "n_distinct_dec": 644,
+       "max_div": 4,
+       "min_div": 0,
+       "max_anc_val": 29717,
+       "max_dec_val": 29923,
+       "cols": [
+        "#Lineage",
+        "Anc",
+        "Dec",
+        "DivCount",
+        "MeanFL",
+        "MeanElR",
+        "MeanPrR"
+       ]
+      }
+     }
+    },
+    {
+     "run": "160907_2",
+     "n_files": 74,
+     "dat": [
+      "Autocorrelation.dat",
+      "GrowthCurve.dat",
+      "LineageDataList.dat",
+      "SelStr_BwDep.dat"
+     ],
+     "n_positions": 18,
+     "rows_total": 51256,
+     "cells_per_file_min": 304,
+     "cells_per_file_max": 1617,
+     "max_slice": 81,
+     "distinct_file_max_slices": [
+      61,
+      62,
+      63,
+      64,
+      65
+     ],
+     "founder_rows_at_first_slice": 110,
+     "founders_per_file_min": 1,
+     "founders_per_file_max": 6,
+     "branch_nodes_two_plus_children": 2364,
+     "rows_prev0_after_first_slice": 0,
+     "rows_prev_not_in_file": 0,
+     "nonfinal_cells_without_child": 0,
+     "lastindex_flag_count": 2474,
+     "max_div_along_traceback": 7,
+     "n_traceback_lineages": 2474,
+     "mean_col_missing": 0,
+     "background_col_missing": 0,
+     "lineage_lists": {
+      "LineageDataList.dat": {
+       "n_lineages": 1694,
+       "n_distinct_anc": 260,
+       "n_distinct_dec": 1694,
+       "max_div": 4,
+       "min_div": 0,
+       "max_anc_val": 51046,
+       "max_dec_val": 51248,
+       "cols": [
+        "#Lineage",
+        "Anc",
+        "Dec",
+        "DivCount",
+        "MeanFL",
+        "MeanElR",
+        "MeanPrR"
+       ]
+      }
+     }
+    }
+   ]
+  },
+  "S1_c1": {
+   "n_runs": 3,
+   "runs": [
+    {
+     "run": "150629_2",
+     "n_files": 134,
+     "dat": [
+      "Autocorrelation_late.dat",
+      "GrowthCurve.dat",
+      "LineageDataList_early.dat",
+      "LineageDataList_late.dat",
+      "SelStr_BwDep_early.dat",
+      "SelStr_BwDep_late.dat"
+     ],
+     "n_positions": 56,
+     "rows_total": 172982,
+     "cells_per_file_min": 121,
+     "cells_per_file_max": 3514,
+     "max_slice": 121,
+     "distinct_file_max_slices": [
+      81,
+      91,
+      101,
+      111,
+      112
+     ],
+     "founder_rows_at_first_slice": 190,
+     "founders_per_file_min": 1,
+     "founders_per_file_max": 3,
+     "branch_nodes_two_plus_children": 5012,
+     "rows_prev0_after_first_slice": 219,
+     "rows_prev_not_in_file": 0,
+     "nonfinal_cells_without_child": 274,
+     "lastindex_flag_count": 5158,
+     "max_div_along_traceback": 9,
+     "n_traceback_lineages": 5158,
+     "mean_col_missing": 0,
+     "background_col_missing": 0,
+     "lineage_lists": {
+      "LineageDataList_early.dat": {
+       "n_lineages": 804,
+       "n_distinct_anc": 190,
+       "n_distinct_dec": 804,
+       "max_div": 3,
+       "min_div": 0,
+       "max_anc_val": 171683,
+       "max_dec_val": 172717,
+       "cols": [
+        "#Lineage",
+        "Anc",
+        "Dec",
+        "DivCount",
+        "MeanFL",
+        "MeanElR",
+        "MeanPrR"
+       ]
+      },
+      "LineageDataList_late.dat": {
+       "n_lineages": 2828,
+       "n_distinct_anc": 804,
+       "n_distinct_dec": 2828,
+       "max_div": 3,
+       "min_div": 0,
+       "max_anc_val": 172717,
+       "max_dec_val": 172948,
+       "cols": [
+        "#Lineage",
+        "Anc",
+        "Dec",
+        "DivCount",
+        "MeanFL",
+        "MeanElR",
+        "MeanPrR"
+       ]
+      }
+     }
+    },
+    {
+     "run": "150630_2",
+     "n_files": 133,
+     "dat": [
+      "Autocorrelation_late.dat",
+      "GrowthCurve.dat",
+      "LineageDataList_early.dat",
+      "LineageDataList_late.dat",
+      "SelStr_BwDep_early.dat",
+      "SelStr_BwDep_late.dat"
+     ],
+     "n_positions": 93,
+     "rows_total": 217679,
+     "cells_per_file_min": 129,
+     "cells_per_file_max": 5943,
+     "max_slice": 121,
+     "distinct_file_max_slices": [
+      83,
+      84,
+      85,
+      86,
+      87
+     ],
+     "founder_rows_at_first_slice": 172,
+     "founders_per_file_min": 1,
+     "founders_per_file_max": 3,
+     "branch_nodes_two_plus_children": 6909,
+     "rows_prev0_after_first_slice": 350,
+     "rows_prev_not_in_file": 0,
+     "nonfinal_cells_without_child": 376,
+     "lastindex_flag_count": 7007,
+     "max_div_along_traceback": 12,
+     "n_traceback_lineages": 7007,
+     "mean_col_missing": 0,
+     "background_col_missing": 0,
+     "lineage_lists": {
+      "LineageDataList_early.dat": {
+       "n_lineages": 793,
+       "n_distinct_anc": 172,
+       "n_distinct_dec": 793,
+       "max_div": 4,
+       "min_div": 0,
+       "max_anc_val": 217676,
+       "max_dec_val": 217358,
+       "cols": [
+        "#Lineage",
+        "Anc",
+        "Dec",
+        "DivCount",
+        "MeanFL",
+        "MeanElR",
+        "MeanPrR"
+       ]
+      },
+      "LineageDataList_late.dat": {
+       "n_lineages": 2995,
+       "n_distinct_anc": 793,
+       "n_distinct_dec": 2995,
+       "max_div": 4,
+       "min_div": 0,
+       "max_anc_val": 217358,
+       "max_dec_val": 217618,
+       "cols": [
+        "#Lineage",
+        "Anc",
+        "Dec",
+        "DivCount",
+        "MeanFL",
+        "MeanElR",
+        "MeanPrR"
+       ]
+      }
+     }
+    },
+    {
+     "run": "150726_2",
+     "n_files": 97,
+     "dat": [
+      "Autocorrelation_late.dat",
+      "GrowthCurve.dat",
+      "LineageDataList_early.dat",
+      "LineageDataList_late.dat",
+      "SelStr_BwDep_early.dat",
+      "SelStr_BwDep_late.dat"
+     ],
+     "n_positions": 29,
+     "rows_total": 146685,
+     "cells_per_file_min": 447,
+     "cells_per_file_max": 3348,
+     "max_slice": 121,
+     "distinct_file_max_slices": [
+      81,
+      85,
+      88,
+      91,
+      97
+     ],
+     "founder_rows_at_first_slice": 137,
+     "founders_per_file_min": 1,
+     "founders_per_file_max": 3,
+     "branch_nodes_two_plus_children": 4802,
+     "rows_prev0_after_first_slice": 130,
+     "rows_prev_not_in_file": 0,
+     "nonfinal_cells_without_child": 179,
+     "lastindex_flag_count": 4896,
+     "max_div_along_traceback": 9,
+     "n_traceback_lineages": 4896,
+     "mean_col_missing": 0,
+     "background_col_missing": 0,
+     "lineage_lists": {
+      "LineageDataList_early.dat": {
+       "n_lineages": 593,
+       "n_distinct_anc": 137,
+       "n_distinct_dec": 593,
+       "max_div": 3,
+       "min_div": 1,
+       "max_anc_val": 146306,
+       "max_dec_val": 146643,
+       "cols": [
+        "#Lineage",
+        "Anc",
+        "Dec",
+        "DivCount",
+        "MeanFL",
+        "MeanElR",
+        "MeanPrR"
+       ]
+      },
+      "LineageDataList_late.dat": {
+       "n_lineages": 2239,
+       "n_distinct_anc": 593,
+       "n_distinct_dec": 2239,
+       "max_div": 3,
+       "min_div": 0,
+       "max_anc_val": 146643,
+       "max_dec_val": 146561,
+       "cols": [
+        "#Lineage",
+        "Anc",
+        "Dec",
+        "DivCount",
+        "MeanFL",
+        "MeanElR",
+        "MeanPrR"
+       ]
+      }
+     }
+    }
+   ]
+  },
+  "S1_c0": {
+   "n_runs": 3,
+   "runs": [
+    {
+     "run": "150629_1",
+     "n_files": 159,
+     "dat": [
+      "Autocorrelation_late.dat",
+      "GrowthCurve.dat",
+      "LineageDataList_early.dat",
+      "LineageDataList_late.dat",
+      "SelStr_BwDep_early.dat",
+      "SelStr_BwDep_late.dat"
+     ],
+     "n_positions": 38,
+     "rows_total": 174454,
+     "cells_per_file_min": 153,
+     "cells_per_file_max": 2771,
+     "max_slice": 91,
+     "distinct_file_max_slices": [
+      81,
+      83,
+      85,
+      86,
+      87
+     ],
+     "founder_rows_at_first_slice": 236,
+     "founders_per_file_min": 1,
+     "founders_per_file_max": 4,
+     "branch_nodes_two_plus_children": 6399,
+     "rows_prev0_after_first_slice": 70,
+     "rows_prev_not_in_file": 0,
+     "nonfinal_cells_without_child": 100,
+     "lastindex_flag_count": 6611,
+     "max_div_along_traceback": 8,
+     "n_traceback_lineages": 6611,
+     "mean_col_missing": 0,
+     "background_col_missing": 0,
+     "lineage_lists": {
+      "LineageDataList_early.dat": {
+       "n_lineages": 1042,
+       "n_distinct_anc": 235,
+       "n_distinct_dec": 1042,
+       "max_div": 4,
+       "min_div": 0,
+       "max_anc_val": 173372,
+       "max_dec_val": 174002,
+       "cols": [
+        "#Lineage",
+        "Anc",
+        "Dec",
+        "DivCount",
+        "MeanFL",
+        "MeanElR",
+        "MeanPrR"
+       ]
+      },
+      "LineageDataList_late.dat": {
+       "n_lineages": 4752,
+       "n_distinct_anc": 1042,
+       "n_distinct_dec": 4752,
+       "max_div": 4,
+       "min_div": 0,
+       "max_anc_val": 174002,
+       "max_dec_val": 174451,
+       "cols": [
+        "#Lineage",
+        "Anc",
+        "Dec",
+        "DivCount",
+        "MeanFL",
+        "MeanElR",
+        "MeanPrR"
+       ]
+      }
+     }
+    },
+    {
+     "run": "150630_1",
+     "n_files": 83,
+     "dat": [
+      "Autocorrelation_late.dat",
+      "GrowthCurve.dat",
+      "LineageDataList_early.dat",
+      "LineageDataList_late.dat",
+      "SelStr_BwDep_early.dat",
+      "SelStr_BwDep_late.dat"
+     ],
+     "n_positions": 30,
+     "rows_total": 85429,
+     "cells_per_file_min": 198,
+     "cells_per_file_max": 2874,
+     "max_slice": 81,
+     "distinct_file_max_slices": [
+      81
+     ],
+     "founder_rows_at_first_slice": 148,
+     "founders_per_file_min": 1,
+     "founders_per_file_max": 5,
+     "branch_nodes_two_plus_children": 3167,
+     "rows_prev0_after_first_slice": 250,
+     "rows_prev_not_in_file": 0,
+     "nonfinal_cells_without_child": 274,
+     "lastindex_flag_count": 3298,
+     "max_div_along_traceback": 7,
+     "n_traceback_lineages": 3298,
+     "mean_col_missing": 0,
+     "background_col_missing": 0,
+     "lineage_lists": {
+      "LineageDataList_early.dat": {
+       "n_lineages": 721,
+       "n_distinct_anc": 148,
+       "n_distinct_dec": 721,
+       "max_div": 4,
+       "min_div": 0,
+       "max_anc_val": 84704,
+       "max_dec_val": 85358,
+       "cols": [
+        "#Lineage",
+        "Anc",
+        "Dec",
+        "DivCount",
+        "MeanFL",
+        "MeanElR",
+        "MeanPrR"
+       ]
+      },
+      "LineageDataList_late.dat": {
+       "n_lineages": 3298,
+       "n_distinct_anc": 721,
+       "n_distinct_dec": 3298,
+       "max_div": 4,
+       "min_div": 0,
+       "max_anc_val": 85358,
+       "max_dec_val": 84567,
+       "cols": [
+        "#Lineage",
+        "Anc",
+        "Dec",
+        "DivCount",
+        "MeanFL",
+        "MeanElR",
+        "MeanPrR"
+       ]
+      }
+     }
+    },
+    {
+     "run": "150704_1",
+     "n_files": 66,
+     "dat": [
+      "Autocorrelation_late.dat",
+      "GrowthCurve.dat",
+      "LineageDataList_early.dat",
+      "LineageDataList_late.dat",
+      "SelStr_BwDep_early.dat",
+      "SelStr_BwDep_late.dat"
+     ],
+     "n_positions": 21,
+     "rows_total": 78629,
+     "cells_per_file_min": 296,
+     "cells_per_file_max": 2719,
+     "max_slice": 121,
+     "distinct_file_max_slices": [
+      81,
+      82,
+      88,
+      91,
+      96
+     ],
+     "founder_rows_at_first_slice": 89,
+     "founders_per_file_min": 1,
+     "founders_per_file_max": 2,
+     "branch_nodes_two_plus_children": 2735,
+     "rows_prev0_after_first_slice": 179,
+     "rows_prev_not_in_file": 0,
+     "nonfinal_cells_without_child": 204,
+     "lastindex_flag_count": 2802,
+     "max_div_along_traceback": 10,
+     "n_traceback_lineages": 2802,
+     "mean_col_missing": 0,
+     "background_col_missing": 0,
+     "lineage_lists": {
+      "LineageDataList_early.dat": {
+       "n_lineages": 394,
+       "n_distinct_anc": 89,
+       "n_distinct_dec": 394,
+       "max_div": 3,
+       "min_div": 0,
+       "max_anc_val": 77868,
+       "max_dec_val": 78527,
+       "cols": [
+        "#Lineage",
+        "Anc",
+        "Dec",
+        "DivCount",
+        "MeanFL",
+        "MeanElR",
+        "MeanPrR"
+       ]
+      },
+      "LineageDataList_late.dat": {
+       "n_lineages": 1622,
+       "n_distinct_anc": 394,
+       "n_distinct_dec": 1622,
+       "max_div": 4,
+       "min_div": 0,
+       "max_anc_val": 78527,
+       "max_dec_val": 77337,
+       "cols": [
+        "#Lineage",
+        "Anc",
+        "Dec",
+        "DivCount",
+        "MeanFL",
+        "MeanElR",
+        "MeanPrR"
+       ]
+      }
+     }
+    }
+   ]
+  }
+ },
+ "notes": {
+  "dataset": "time-lapse microcolony tracking, 2 strains x 2 conditions (c0/c1); labels S1/S2, c0/c1 anonymised",
+  "inventory": "raw zip: 136 .dat, 2214 .xls (tab-delimited text, per-field tracking tables), plus macOS junk (.DS_Store, ._*, __MACOSX); 14 run directories (S1: 3 per condition; S2: 4 per condition), each with Results/ (ResultsNNNN.xls, one per tracked field/microcolony) and summary .dat files",
+  "lineage_encoding": "Results tables: one row per cell per frame; PreviousCell = row index of same-file previous-frame cell; LastIndex=1 marks cells at the last frame of the field; Slice = frame (5 min). Divisions explicit only implicitly: a row referenced as PreviousCell by >=2 rows is a division (43,280 such nodes total). Founders = rows at the first frame of each file (no explicit founder flag).",
+  "per_cell_fluorescence": "Mean and Background columns in the same Results rows as PreviousCell: keyed by the same row, 0 missing in all 14 runs. Per-lineage summaries in LineageDataList*.dat (Anc, Dec, DivCount, MeanFL, MeanElR, MeanPrR); Anc/Dec values are not simple within-file row indices; they range up to approx. total rows of the run (global index across concatenated files), but a simple file-order concatenation did NOT reproduce the Dec = LastIndex=1 rows (match low), so the .dat-to-Results ID mapping is UNVERIFIED. The same quantities can likely be recomputed from the Results tables.",
+  "death_exit": "No explicit death/exit code. Cells at last frame flagged LastIndex=1; non-final cells with no child and rows with PreviousCell=0 after the first frame (entries) are counted per run (nonfinal_cells_without_child, rows_prev0_after_first_slice).",
+  "caveats": "Founders per file 1-3, so founders in one file likely share a microcolony/field; independence across founders within a field and across fields at the same position not established. Max generations along trace-back 12 overall.",
+  "checks_run": "structure counts only; no outcome statistics."
+ }
+}

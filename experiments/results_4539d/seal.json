@@ -1,0 +1,43 @@
+{
+ "salt": "d4539",
+ "map_sha256": "85d54ba52c98ca3207a9135405d70ad998476054243ac4bbf319e290f691bb0e",
+ "input_sha256": "25c30bd5694968652d141444b8b33d5170a7ae2d51a4d70bb4ff9f921e1515c8",
+ "fields_per_partition": {
+  "train": 442,
+  "A": 221,
+  "B": 222,
+  "C": 222
+ },
+ "fields_per_partition_by_condition": {
+  "train": {
+   "S1_c0": 123,
+   "S1_c1": 145,
+   "S2_c0": 87,
+   "S2_c1": 87
+  },
+  "A": {
+   "S1_c0": 61,
+   "S1_c1": 73,
+   "S2_c0": 43,
+   "S2_c1": 44
+  },
+  "B": {
+   "S1_c0": 62,
+   "S1_c1": 73,
+   "S2_c0": 43,
+   "S2_c1": 44
+  },
+  "C": {
+   "S1_c0": 62,
+   "S1_c1": 73,
+   "S2_c0": 43,
+   "S2_c1": 44
+  }
+ },
+ "start_cells_per_partition": {
+  "train": 639,
+  "A": 314,
+  "B": 315,
+  "C": 317
+ }
+}

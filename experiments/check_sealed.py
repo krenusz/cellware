@@ -29,7 +29,7 @@ PATTERN = re.compile(r"""["']heldout["']|include_heldout\s*=\s*True|heldout_stat
 SELF = {"check_sealed.py", "sealed.py", "partitions.py"}
 # H24 sealing scripts: they write the partition map itself (structure only), so they never call train_only.
 SEALERS = {"c17s0c_seal.py", "c17s1c_crest.py", "c17s1pl_tree.py", "candi_seal.py", "ds_emb_seal.py", "qs6c1_seal.py",
-           "dryad_seal.py"}
+           "dryad_seal.py", "d4539_seal.py"}
 
 
 def check(py_dir=HERE, data_dir=None):

@@ -104,6 +104,10 @@ DATASETS = {
                  "timecourse_EXP1B.Rds not downloaded before the seal is committed. SEALED 2026-11-30 (Bence: "
                  "\"Yes, seal\") by clone: partitions.py qs6c1_clone, map partition_maps/partition_qs6c1_clone.tsv; "
                  "any later object is read only through train_only / the oracle for A/B/C.",
+    "dryad_4539d": "Dryad doi:10.5061/dryad.4539d ExperimentalData.zip (CC0), extracted to data/dryad_4539d/raw. "
+                   "SEALED 2026-12-14 (Bence: \"Seal, then Astra\") by tracked field: partitions.py d4539_field, "
+                   "map partition_maps/partition_d4539_field.tsv, strata = run, size = start cells; any statistic "
+                   "is read only through train_only / the oracle for A/B/C.",
     "ext_wide_g2_w6": "Dryad 10.5061/dryad.f1vhhmh26 (CC0) W6: the record's dataset zip (celltracks.xlsx plus README, "
                       "106 MB), downloaded by Bence 2026-11-28 (Bence: \"I'll download W6\"; DS-WIDE-G2 amendment 1), "
                       "sha256 in data/ext_wide_g2_w6/raw/SHA256SUMS. Structure only until partitioned: member list, "
