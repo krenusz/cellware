@@ -16483,3 +16483,7 @@ derivation of the C18 bound.
 ## PK0P2-1 new set, closed at S0 (2026-12-14)
 
 Bence downloaded the full Dryad pk0p2ngp5 record (32 files, 431 MB, SHA256SUMS in data/dryad_pk0p2ngp5, control + 7 treated conditions). Sonnet lane read the control table structure only (experiments/results_pk0p2/structure.json): 335 founder lineages, 1902 cells, 401 frames (interval not stated), max depth 3, median 7 cells per family, death explicitly coded but 3 events, X/Y as the only per-cell state, no run or well ids. Astra (high): CLOSE failed_gate at S0 - no independent per-cell fate labels (H16/C17), division-derived endpoints reuse tree construction, H22 unshown across conditions, no headline contrast for H26. Treated files not opened, nothing sealed. Reopen only with independent per-cell fate labels and >=75 eligible units.
+
+## C19 S6B optimiser re-check (2026-12-14)
+
+Astra-chosen synthetic diagnostic (Bence: "Yes, run it", "Yes, all three"; c14b2e4, run https://github.com/krenusz/cellware/actions/runs/49263544312). Same 16-job design, combined fit given the nested optimum as an extra start plus fallback. Result experiments/results_c19/s6b_fix.json: STOP. Pre-fallback violations persist in every cell (11-73 of 200); after fallback G0/G1 bias, SD, coverage and failures pass, but G2/G3 coverage 0.78-0.85 (< 0.90) and b_G2 bias +0.022. Original model-specific C19 verdict kept. Open caveat: the extra start sets the second rate at its lower bound, not exactly zero, so it is not an exact nested start; violations may partly come from that.
