@@ -16507,3 +16507,6 @@ New-data search (lit/datasearch_2026-12-14.md, Bence: "New-data search", "Check 
 - Orchestrator miss: the search brief used 25%/50% look fractions; the split is train 40%, A/B/C 20% each.
 - Lessons digest: FAILURE_LESSONS.md (Astra, 2356e5b); every Astra brief now points to it.
 - **Serves:** Bence OK ("Build it", 2026-12-15) - Astra decision: advisory pre-acquisition checker, experiments/preacquisition_check.py with tests, validated on 6 regression cases (4539d, both atlases, A+B+C pool, arm replication, synthetic pass); 6/6, zero false passes. Infrastructure, no chapter opened. Advisory only until Bence makes it mandatory.
+
+## CP-1 clustered-power amendment drafted and closed (2026-12-16)
+Astra next-steps pick (2026-12-16): a dataset-independent clustered-power amendment. Drafted in AMEND_CLUSTERED_POWER.md (Bence: "Draft it"). Astra review: under decision 18, r_min is the observed correlation; unit-mean reliability <= 1 can only attenuate it, so CP-1 never qualifies a look below the 501-unit requirement. Repeats help only if r_min is redefined as latent, which is a rule change. Bence: "Drop CP-1". Closed, no data, no dispatch; lesson appended to FAILURE_LESSONS.md. Next: watch list ~2026-12-28.

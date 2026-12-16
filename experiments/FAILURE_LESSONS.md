@@ -55,3 +55,5 @@ Reviewed all 145 coverage rows, 38 retros and H1–H26. The table classifies 127
 **Sources:** `COVERAGE.tsv:2–146`, `program.md:85–317,357–424`, `RETRO_*.md`, `EXPERIMENT_LOG.md:14185,16297–16299,16491–16502`, `lit/datasearch_2026-12-15.md:9–10`. No data or partitions read.
 
 LESSONS-VERSION: 2026-12-15.
+## Lesson added 2026-12-16 (CP-1 closed)
+Before drafting a power-rule amendment, check that it can raise power under the existing effect definition. Repeated measurements improve the reliability of a unit mean, but when the minimum effect is defined on the observed scale (decision 18), that can only attenuate power. The fix would be to redefine the effect, which is a rule change that invites over-promising. Check the direction of the effect first, in one line, before writing any simulation spec.
