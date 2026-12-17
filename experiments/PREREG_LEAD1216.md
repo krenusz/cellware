@@ -99,7 +99,7 @@ If S1a-S1d all pass, a later approval may unseal A only, with B and C staying se
 ## Not part of this test
 Whether the higher-order gain differs by perturbation. That is a separate hypothesis, which would need its own novelty, H22 and power gates.
 
-## Amendment 1 (PROPOSED 2026-12-16, awaiting Bence and Astra; not in force)
+## Amendment 1 (APPROVED 2026-12-17, revision 1; Bence: "Approve it"; Astra round 13: ACCEPT; in force for S1b)
 
 Changes only the S1b convergence pilot rule. Everything else in v5 stands, including the 200-sweep burn-in and the one-draw rule for the 2,000 null sets.
 
@@ -149,6 +149,11 @@ Changes only the S1b convergence pilot rule. Everything else in v5 stands, inclu
     - 30 fresh gates with set seeds 21261216 + 1000·(g+1) + i, disjoint from the first validation; the configuration records `set_seed0` and `rule` "D_M_Q", so first-validation gate files fail the configuration check. Output `results_lead1216/gateval2/`.
     - **Report:** fails per arm, the one-sided 95% Clopper-Pearson upper bound on the stationary false-fail rate (for example 0 of 30 gives 9.5%, 3 of 30 gives 23.9%), per arm how often each of D, M, Q sets T, median u per component, median Q against the pseudo 95th percentile, lag-1 autocorrelations.
     - **If acceptance fails:** back to Astra; no third validation is run without a new frozen revision. No S1b simulation runs in the meantime.
+    - **Result (run 50037783727, commit 105631d, 2026-12-17):** PASSED (gate_validation_A2.json; 30 gates, IDs and configuration OK). Fails of 30: stationary 2 (≤ 3), production at sweep 1 30 (≥ 27), planted bias 30 (≥ 24); descriptive +0.1 SD 30, one label 30. Check 1 failed in 0 stationary gates. Astra round 13: ACCEPT.
+      - **Uncertainty:** stationary false-fail estimate 2/30 = 6.7%, one-sided 95% Clopper-Pearson upper bound 19.5%. Both stationary fails came from check 2, one set by D and one by M, neither by Q.
+      - **Sensitivity limits:** Q set T in all 30 gates of every injected-bias arm. The injections are systematic label-total shifts that break the fixed per-batch totals; they show sensitivity to that kind of departure, not to every realistic convergence failure.
+      - **Calibration scope:** median stationary Q 108 over 110 label totals and median pseudo 95th percentile 136, close to a χ² with 110 degrees of freedom. This is descriptive only: label totals are correlated, so the rule keeps empirical ranks and no χ² reference is used. Calibration holds for this synthetic generator only (above).
+      - Lag-1 autocorrelation across pseudo draws (median): D −0.04, M −0.005, Q −0.01. Median sparse share 15%.
 - **Compute (synthetic A size, K 11, 10 batches):**
   - Gibbs: 0.69 s per 200 sweeps.
   - Summaries: 3.5 ms per sweep.
