@@ -1,0 +1,54 @@
+{
+ "step": "LEAD-1216-S0",
+ "file": "GSE284197_merged.h5ad",
+ "size_bytes": 3461186608,
+ "read": "HTTP range, ~14 MB fetched, nothing saved to data/",
+ "n_obs": 153384,
+ "label_column": "supervised_name",
+ "alt_same_levels_columns": {
+  "predictions": 11,
+  "class": 7
+ },
+ "n_levels": 11,
+ "label_null_cells": 0,
+ "provenance_verdict": "clone-independent reference-mapped label (moderate confidence; no uns metadata, obs names only suggest it)",
+ "evidence": {
+  "obs_columns": [
+   "supervised_name",
+   "predictions",
+   "class",
+   "unique_clone",
+   "clone_barcode"
+  ],
+  "uns_keys": [],
+  "paper_methods_PMC12999477": "transcriptomes were reference mapped to the initial Perturb-seq data for cell-type annotation; Cell-type annotation in the initial human screen ... was performed based on marker expression as well as scANVI predictions; The initial human screen dataset was then used as a reference dataset to map other 2D populations collected from lineage-resolved targeted screen",
+  "figure_legend": "UMAP coloured by supervised cell type (distinct from clonal clusters identified using scLiTr, a clone-level column in clones.h5ad)"
+ },
+ "caveat": "column-to-methods link is inferred from names plus legend wording, not stated as supervised_name = scANVI output",
+ "join": {
+  "key": "unique_clone to clones.h5ad index",
+  "cells_with_clone": 153384,
+  "cells_in_clones_index": 47525,
+  "cell_join_rate": 0.3098,
+  "clones_index": 10328,
+  "clones_matched": 8937,
+  "clone_join_rate": 0.8653
+ },
+ "eligible_clones_ge3_labelled_cells": {
+  "train": 3575,
+  "A": 1789,
+  "B": 1787,
+  "C": 1786
+ },
+ "clones_per_partition": {
+  "train": 4130,
+  "A": 2066,
+  "B": 2066,
+  "C": 2066
+ },
+ "kill_rule": {
+  "A_eligible_lt_501": false,
+  "no_clone_independent_label": false,
+  "verdict": "NOT KILLED"
+ }
+}

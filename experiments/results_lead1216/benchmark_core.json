@@ -1,0 +1,69 @@
+{
+ "note": "synthetic only, no data; PREREG_LEAD1216 compute benchmark",
+ "gibbs_200_sweeps_s": 0.69,
+ "pipeline_s": 4.04,
+ "null_example": {
+  "G": -0.0027780065501662042,
+  "t": -1.8663457861589958,
+  "p": 0.9689217014478434,
+  "reject": false,
+  "n": 1789
+ },
+ "maxN": 13,
+ "cells": 9412,
+ "F": 98,
+ "params": 528,
+ "mini_fpr_40": 0.075,
+ "planted_K4": {
+  "G": 0.06923126897867675,
+  "t": 6.6812102110656095,
+  "p": 1.809743486613615e-11,
+  "reject": true,
+  "n": 1200
+ },
+ "tolerance_check": {
+  "note": "constrained (sum-to-zero) fit, cold folds; dG/SE and dt vs gtol 1e-9 reference on one synthetic A-size null-free set (2026-12-16 round 7); times measured before the one-exp objective rewrite (math unchanged), pipeline now 4.04 s",
+  "gtol1e-7_ftol1e-13": {
+   "s": 8.27,
+   "dG_over_SE": 3e-05,
+   "dt": 0.0
+  },
+  "gtol1e-5_ftol1e-11": {
+   "s": 6.52,
+   "dG_over_SE": 0.0,
+   "dt": 0.0001
+  },
+  "gtol1e-5_ftol1e-10": {
+   "s": 5.74,
+   "dG_over_SE": 0.00103,
+   "dt": 0.0008
+  },
+  "gtol1e-4_ftol1e-9_adopted": {
+   "s": 4.67,
+   "dG_over_SE": 0.00221,
+   "dt": 0.003
+  },
+  "gtol1e-5_ftol2.2e-9": {
+   "s": 4.49,
+   "dG_over_SE": 0.00579,
+   "dt": 0.0057
+  }
+ },
+ "synthetic_null_fpr_300": {
+  "n_sets": 300,
+  "rejections_at_0.05": 8,
+  "fpr": 0.0267,
+  "mc_se": 0.0093,
+  "zero_var_sets": 1,
+  "note": "n=600 clones per set, K=4, lam 1; all 300 replicates counted; one degenerate set (all cells one label, g identically 0) counted as non-rejection",
+  "n_counted": 300
+ },
+ "fixes": "Astra round 6: constrained sum-to-zero fit (Frobenius-orthonormal basis), plain log N, cold start per outer fold, RuntimeError on optimiser failure, split_rhat zero-variance rule, g_test zero-variance non-rejection",
+ "per_set_s": 4.73,
+ "gate_5s": "PASS",
+ "pilot_amendment1": {
+  "chain_stats_ms_per_sweep": 3.48,
+  "pilot_total_min": 48.5,
+  "note": "synthetic A size, 10 batches, K 11; Gibbs 0.69 s per 200 sweeps; summaries on sweeps 200-2,200"
+ }
+}
