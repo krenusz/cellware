@@ -524,46 +524,64 @@ class PilotSet:
         return dp, dq, dense, ep, eq, float(self.m * np.sum(1 - occ[sp]))
 
 
-def gate_draw_stats(sets):
+def label_total_mask(D, nb):
+    """(S,) mask of the label-count totals n_k in chain_stats output (first K of each batch block)."""
+    blk = D.K + 2 * len(D.pairs) + len(D.triples)
+    m = np.zeros(blk * nb, bool)
+    for b in range(nb):
+        m[b * blk: b * blk + D.K] = True
+    return m
+
+
+def gate_draw_stats(sets, label_mask):
     """Production and pseudo-production draw statistics pooled over sets.
     D = max over dense statistics of |sqrt(n_s) * mean_s| (n_s = chains x sets where the statistic is dense);
-    M = |departures from the late mode over sparse statistics - expected departures| (two-sided).
-    Returns (D_prod, D_pseudo (n_pseudo,), M_prod, M_pseudo (n_pseudo,))."""
+    M = |departures from the late mode over sparse statistics - expected departures| (two-sided);
+    Q = sum over label-total statistics (label_mask) with n_s > 0 of (sqrt(n_s) * mean_s)^2 (Astra round 11).
+    Returns (D_prod, D_pseudo (n_pseudo,), M_prod, M_pseudo, Q_prod, Q_pseudo)."""
     st = [p.standardised() for p in sets]
     m = sets[0].m
     ns = m * sum(x[2] for x in st).astype(float)
     with np.errstate(invalid="ignore", divide="ignore"):
         scale = np.where(ns > 0, m / np.sqrt(ns), 0.0)   # sum over sets of chain means x m / sqrt(n_s) = sqrt(n_s) * mean
-    Dp = float(np.max(np.abs(scale * sum(x[0] for x in st))))
-    Dq = np.max(np.abs(scale * sum(x[1] for x in st)), axis=1)
+    zp = scale * sum(x[0] for x in st)
+    zq = scale * sum(x[1] for x in st)
+    Dp = float(np.max(np.abs(zp)))
+    Dq = np.max(np.abs(zq), axis=1)
     exp_ = sum(x[5] for x in st)
     Mp = float(abs(sum(x[3] for x in st) - exp_))
     Mq = np.abs(sum(x[4] for x in st) - exp_).astype(float)
-    return Dp, Dq, Mp, Mq
+    L = np.asarray(label_mask, bool) & (ns > 0)
+    Qp = float(np.sum(zp[L] ** 2))
+    Qq = np.sum(zq[:, L] ** 2, axis=1)
+    return Dp, Dq, Mp, Mq, Qp, Qq
 
 
 def _acf1(v):
     return float(np.corrcoef(v[:-1], v[1:])[0, 1]) if np.ptp(v) > 0 else 0.0
 
 
-def pilot_gate(sets, rhat_max=1.01, q=0.95):
-    """Amendment 1 decision over all pilot sets (list of PilotSet).
+def pilot_gate(sets, label_mask, rhat_max=1.01, q=0.95):
+    """Amendment 1 decision over all pilot sets (list of PilotSet); label_mask marks the label-count totals.
     Check 1: every R-hat <= rhat_max.
-    Check 2 (empirical min-p over D and M, one rule for every draw): over the production draw and the pseudo draws,
-    u_D(t) = share of draws with D >= D_t, u_M(t) = share with M >= M_t (ties count as >=, the same for every draw);
-    T(t) = min(u_D, u_M). Pass if T(prod) >= the lower empirical (1 - q) quantile of T over the pseudo draws.
-    Pseudo draws are autocorrelated, so the level is approximate; lag-1 autocorrelations of D and M are reported."""
+    Check 2 (empirical min-p over D, M and Q, one rule for every draw): over the production draw and the pseudo draws,
+    u_X(t) = share of draws with X >= X_t for X in D, M, Q (ties count as >=, the same for every draw);
+    T(t) = min(u_D, u_M, u_Q). Pass if T(prod) >= the lower empirical (1 - q) quantile of T over the pseudo draws.
+    Pseudo draws are autocorrelated, so the level is approximate; lag-1 autocorrelations are reported."""
     r = np.concatenate([p.rhat() for p in sets])
-    Dp, Dq, Mp, Mq = gate_draw_stats(sets)
-    D = np.r_[Dp, Dq]; M = np.r_[Mp, Mq]
-    uD = (D[None, :] >= D[:, None]).mean(1)
-    uM = (M[None, :] >= M[:, None]).mean(1)
-    T = np.minimum(uD, uM)
+    Dp, Dq, Mp, Mq, Qp, Qq = gate_draw_stats(sets, label_mask)
+    u = {}
+    for k, v in (("D", np.r_[Dp, Dq]), ("M", np.r_[Mp, Mq]), ("Q", np.r_[Qp, Qq])):
+        u[k] = (v[None, :] >= v[:, None]).mean(1)
+    T = np.minimum(np.minimum(u["D"], u["M"]), u["Q"])
     cut = float(np.quantile(T[1:], 1 - q, method="lower"))
     ok1 = bool(np.all(r <= rhat_max))
     ok2 = bool(T[0] >= cut)
+    hq = lambda v: float(np.quantile(v, q, method="higher"))
     return {"pass": ok1 and ok2, "check1_pass": ok1, "rhat_max": float(np.max(r)), "check2_pass": ok2,
-            "D_prod": Dp, "D_pseudo_q95": float(np.quantile(Dq, q, method="higher")), "M_prod": Mp,
-            "M_pseudo_q95": float(np.quantile(Mq, q, method="higher")), "T_prod": float(T[0]), "T_cut": cut,
-            "D_pseudo_lag1_acf": _acf1(Dq), "M_pseudo_lag1_acf": _acf1(Mq),
+            "D_prod": Dp, "D_pseudo_q95": hq(Dq), "M_prod": Mp, "M_pseudo_q95": hq(Mq), "Q_prod": Qp, "Q_pseudo_q95": hq(Qq),
+            "u_D_prod": float(u["D"][0]), "u_M_prod": float(u["M"][0]), "u_Q_prod": float(u["Q"][0]),
+            "T_prod": float(T[0]), "T_cut": cut,
+            "D_pseudo_lag1_acf": _acf1(Dq), "M_pseudo_lag1_acf": _acf1(Mq), "Q_pseudo_lag1_acf": _acf1(Qq),
+            "n_label_stats": int(np.sum(np.asarray(label_mask, bool))),
             "frac_sparse": float(np.mean([~p.standardised()[2] for p in sets])), "n_stats": int(len(r) // len(sets))}

@@ -120,14 +120,15 @@ Changes only the S1b convergence pilot rule. Everything else in v5 stands, inclu
     - **Dense and sparse statistics (Astra round 9):** per set, a statistic is SPARSE if its late window (4 chains × 500 draws) sits at its modal value in ≥ 95% of draws, otherwise DENSE. The class is fixed from the late window alone, before any production or pseudo draw is scored. Values are kept in float64 and rounded to 9 decimals, so equal totals summed in a different order count as equal.
     - **D_t (dense):** for each dense statistic, take the draw's standardised deviation from that set's late mean and SD, pooled over the 4 chains. Average it over the n_s set × chain cells where the statistic is dense. D_t = max_s |√n_s · mean_s|, keeping the joint dependence across statistics.
     - **M_t (sparse, two-sided):** the number of (set, sparse statistic, chain) cells whose value at draw t differs from the late mode, minus the expected number, 4 × Σ(1 − modal occupancy). M_t is the absolute value, so too few departures (chains stuck at the mode) count as well as too many. Production and pseudo draws are counted the same way.
-    - **Score:** for each of the 81 draws, u_D(t) is the share of the 81 with D ≥ D_t, u_M(t) is the share with M ≥ M_t (ties count as ≥ for every draw), and T(t) = min(u_D, u_M).
+    - **Q_t (label totals, Astra round 11, revision 1):** Q_t = Σ_{s∈L} z_st², where z_st = √n_s · mean_s is the D-scale standardised deviation of statistic s at draw t, and L is every batch-label total n_k (all K labels, every batch) with n_s > 0 dense cells. No selection by label or direction. Why: a shift spread over many label totals is diluted in the max D over about 4,300 statistics (A-size validation, planted bias failed 2 of 30) but adds up in Q.
+    - **Score:** for each of the 81 draws, u_D(t) is the share of the 81 with D ≥ D_t, u_M(t) the share with M ≥ M_t, u_Q(t) the share with Q ≥ Q_t (ties count as ≥ for every draw), and T(t) = min(u_D, u_M, u_Q).
     - **Pass:** T(production) ≥ the lower empirical 5% quantile of T over the 80 pseudo draws (numpy `method="lower"`). This is an empirical diagnostic: pseudo draws are autocorrelated, so no exact 5% level is claimed.
-    - **Report:** the lag-1 autocorrelation of D and of M across the pseudo draws, and the share of sparse statistics.
+    - **Report:** the lag-1 autocorrelation of D, M and Q across the pseudo draws, u_D, u_M and u_Q at the production draw (which component sets T), and the share of sparse statistics.
   - **Stop:** if either check fails.
   - **Zero variance in check 1:** a statistic with zero within-chain variance gets R̂ = 1 if all chains hold the same value, and R̂ = ∞ (fail) if they are stuck on different values.
   - **Code:**
     - `lead1216_core.PilotSet` streams the moments, so full traces are never stored.
-    - `lead1216_core.pilot_gate` makes the decision (test_pilot_streamed_rhat_equals_split_rhat, test_pilot_gate_stationary_vs_biased, test_gate_draw_stats_match_direct, test_pilot_too_few_departures_fails, test_pilot_float_noise_counts_as_constant).
+    - `lead1216_core.pilot_gate` makes the decision (test_pilot_streamed_rhat_equals_split_rhat, test_pilot_gate_stationary_vs_biased, test_gate_draw_stats_match_direct, test_pilot_diffuse_label_shift_caught_by_q, test_pilot_too_few_departures_fails, test_pilot_float_noise_counts_as_constant).
   - **Synthetic validation**, so far descriptive only:
     - Before the symmetric mismatch rule (results_lead1216/gate_validation.json; K 4, 300 clones, 3 batches, 132 statistics, 50 sets per gate):
       - Stationary chains: passed 28 of 30 gates. These overlap (drawn from a pool of 150 sets), so they are about 3 disjoint gates.
@@ -142,6 +143,12 @@ Changes only the S1b convergence pilot rule. Everything else in v5 stands, inclu
     - **Scope of the claim:** calibration holds for this synthetic generator (pairwise model, baseline batch offsets, sizes 3 + Poisson(2.3) capped at 23); it is not claimed for other structures.
     - **Acceptance (all required):** 30 gates complete; stationary fails ≤ 3 of 30; production-at-sweep-1 fails ≥ 27 of 30; planted bias fails ≥ 24 of 30. Descriptive only: 0 of 30 stationary fails still leaves a one-sided 95% upper bound of about 9.5%.
     - **If acceptance fails:** the amendment is not put to Bence as is; the rule goes back to Astra with the numbers. No S1b simulation runs in the meantime.
+    - **Result (run 50026575941, 2026-12-16, D/M rule):** FAILED. Stationary 1 of 30 fails, production at sweep 1 28 of 30, planted bias 2 of 30 (needed ≥ 24); descriptive +0.1 SD 1 of 30, one label 2 of 30. Check 1 passed everywhere (max R̂ 1.0033). Astra round 11: dimension dilution (planted D rose in 29 of 30 gates but stayed below the pseudo 95th percentile in 21 of 30), so Q was added (above). Those 30 gates are spent for calibration and are not reused.
+  - **A-size re-validation (revision 1, frozen before dispatch):**
+    - Same script, generator, model seed (20261216), five arms and acceptance (stationary ≤ 3 fails, production at sweep 1 ≥ 27, planted bias ≥ 24, all of 30), with check 2 = min-p over D, M and Q.
+    - 30 fresh gates with set seeds 21261216 + 1000·(g+1) + i, disjoint from the first validation; the configuration records `set_seed0` and `rule` "D_M_Q", so first-validation gate files fail the configuration check. Output `results_lead1216/gateval2/`.
+    - **Report:** fails per arm, the one-sided 95% Clopper-Pearson upper bound on the stationary false-fail rate (for example 0 of 30 gives 9.5%, 3 of 30 gives 23.9%), per arm how often each of D, M, Q sets T, median u per component, median Q against the pseudo 95th percentile, lag-1 autocorrelations.
+    - **If acceptance fails:** back to Astra; no third validation is run without a new frozen revision. No S1b simulation runs in the meantime.
 - **Compute (synthetic A size, K 11, 10 batches):**
   - Gibbs: 0.69 s per 200 sweeps.
   - Summaries: 3.5 ms per sweep.

@@ -272,6 +272,9 @@ def test_pilot_streamed_rhat_equals_split_rhat():
     assert np.allclose(ps.rhat(), lc.split_rhat(tr[:, 200:600]))
 
 
+LM30 = np.arange(30) < 10                               # label-total mask for the 30-statistic toy sets
+
+
 def test_pilot_gate_stationary_vs_biased():
     rng = np.random.default_rng(14)
     kw = dict(sweeps=600, burn=200, prod=200, ref0=401, pseudo=range(201, 381, 2))
@@ -280,26 +283,26 @@ def test_pilot_gate_stationary_vs_biased():
         sets = []
         for _ in range(10):
             ps = lc.PilotSet(4, 30, **kw); _feed(ps, rng.normal(size=(4, 600, 30))); sets.append(ps)
-        fails += not lc.pilot_gate(sets)["pass"]
+        fails += not lc.pilot_gate(sets, LM30)["pass"]
     assert fails <= 4                                    # nominal false-fail ~5%
     sets = []
     for _ in range(10):
         tr = rng.normal(size=(4, 600, 30)); tr[:, 199, 3] += 1.5      # production draw not at stationarity
         ps = lc.PilotSet(4, 30, **kw); _feed(ps, tr); sets.append(ps)
-    g = lc.pilot_gate(sets)
+    g = lc.pilot_gate(sets, LM30)
     assert g["check1_pass"] and not g["check2_pass"]
     sets = []
     for _ in range(10):
         tr = rng.normal(size=(4, 600, 30)); tr[:, :, 5] = 0.0; tr[0, 199, 5] = 1.0   # constant late, differs at prod
         ps = lc.PilotSet(4, 30, **kw); _feed(ps, tr); sets.append(ps)
-    g = lc.pilot_gate(sets)
+    g = lc.pilot_gate(sets, LM30)
     assert g["M_prod"] == 10 and not g["check2_pass"]
     sets = []                                            # same rare departure at production AND pseudo draws: symmetric, passes
     for _ in range(10):
         tr = rng.normal(size=(4, 600, 30)); tr[:, :, 5] = 0.0
         tr[0, 199, 5] = 1.0; tr[0, 200:380, 5] = (np.arange(180) % 2 == 0) * 1.0
         ps = lc.PilotSet(4, 30, **kw); _feed(ps, tr); sets.append(ps)
-    g = lc.pilot_gate(sets)
+    g = lc.pilot_gate(sets, LM30)
     assert g["M_prod"] == 10 and g["M_pseudo_q95"] == 10       # every draw has the same departures: M ties, D decides
     assert g["check2_pass"] and g["T_prod"] > g["T_cut"]
 
@@ -315,7 +318,8 @@ def test_gate_draw_stats_match_direct():
         if k % 2:
             tr[1, 199, k] = 4.0; tr[2, 250, k] = 4.0
         ps = lc.PilotSet(4, 8, **kw); _feed(ps, tr); sets.append(ps); trs.append(tr)
-    Dp, Dq, Mp, Mq = lc.gate_draw_stats(sets)
+    lm = np.zeros(8, bool); lm[[0, 1, 7]] = True                 # label totals incl. the mixed sparse/dense statistic 7
+    Dp, Dq, Mp, Mq, Qp, Qq = lc.gate_draw_stats(sets, lm)
     pseudo = list(range(201, 381, 7))
     def direct(t):
         num = np.zeros(8); cnt = np.zeros(8); dep = 0; exp_ = 0.0
@@ -328,12 +332,31 @@ def test_gate_draw_stats_match_direct():
                     num[s_] += ((tr[:, t - 1, s_] - late[:, s_].mean()) / late[:, s_].std(ddof=1)).sum(); cnt[s_] += 4
                 else:
                     dep += int(np.sum(tr[:, t - 1, s_] != mode)); exp_ += 4 * (1 - occ)
-        return np.max(np.abs(num[cnt > 0] / np.sqrt(cnt[cnt > 0]))), abs(dep - exp_)
-    d, mm = direct(200)
-    assert np.isclose(Dp, d) and np.isclose(Mp, mm)
+        z = np.where(cnt > 0, num / np.sqrt(np.maximum(cnt, 1)), 0.0)
+        return np.max(np.abs(z[cnt > 0])), abs(dep - exp_), float(np.sum(z[lm & (cnt > 0)] ** 2))
+    d, mm, qq = direct(200)
+    assert np.isclose(Dp, d) and np.isclose(Mp, mm) and np.isclose(Qp, qq)
     for i, t in enumerate(pseudo):
-        d, mm = direct(t)
-        assert np.isclose(Dq[i], d) and np.isclose(Mq[i], mm)
+        d, mm, qq = direct(t)
+        assert np.isclose(Dq[i], d) and np.isclose(Mq[i], mm) and np.isclose(Qq[i], qq)
+
+
+def test_pilot_diffuse_label_shift_caught_by_q():
+    """Astra round 11: a moderate shift on many label totals at the production draw is diluted in the max D over many
+    statistics but accumulates in the quadratic Q."""
+    rng = np.random.default_rng(18)
+    kw = dict(sweeps=600, burn=200, prod=200, ref0=401, pseudo=range(201, 381, 2))
+    lm = np.arange(400) < 40
+    sets = []
+    for _ in range(10):
+        tr = rng.normal(size=(4, 600, 400)); tr[:, 199, :40] += 0.15
+        ps = lc.PilotSet(4, 400, **kw); _feed(ps, tr); sets.append(ps)
+    g = lc.pilot_gate(sets, lm)
+    Dp, Dq, *_ = lc.gate_draw_stats(sets, lm)            # D alone (its own cutoff) passes: the shift is diluted in the max
+    Dall = np.r_[Dp, Dq]; uD = (Dall[None, :] >= Dall[:, None]).mean(1)
+    assert uD[0] >= np.quantile(uD[1:], 0.05, method="lower")
+    assert g["Q_prod"] > g["Q_pseudo_q95"] and g["u_Q_prod"] == 1 / 91
+    assert g["check1_pass"] and not g["check2_pass"]
 
 
 def test_pilot_too_few_departures_fails():
@@ -346,7 +369,7 @@ def test_pilot_too_few_departures_fails():
         tr[:, :, 0:10] = np.where(rng.random((4, 600, 10)) < 0.03, 1.0, 0.0)   # sparse, ~3% departures everywhere
         tr[:, 199, 0:10] = 0.0                                                  # ... except none at production
         ps = lc.PilotSet(4, 30, **kw); _feed(ps, tr); sets.append(ps)
-    g = lc.pilot_gate(sets)
+    g = lc.pilot_gate(sets, LM30)
     assert g["frac_sparse"] > 0.3 and not g["check2_pass"]
 
 

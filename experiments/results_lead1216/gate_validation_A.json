@@ -1,0 +1,33 @@
+{
+ "gates": 30,
+ "gate_ids_ok": true,
+ "config_ok": true,
+ "fails": {
+  "stationary": 1,
+  "prod_sweep1": 28,
+  "planted_bias": 2,
+  "bias_0p1": 1,
+  "bias_1label": 2
+ },
+ "gating_arms": [
+  "stationary",
+  "prod_sweep1",
+  "planted_bias"
+ ],
+ "descriptive_arms": [
+  "bias_0p1",
+  "bias_1label"
+ ],
+ "accept": {
+  "gates": 30,
+  "stationary_max_fail": 3,
+  "prod_sweep1_min_fail": 27,
+  "planted_bias_min_fail": 24
+ },
+ "pass": false,
+ "check1_fail_stationary": 0,
+ "median_D_acf1": -0.015843510915682618,
+ "median_M_acf1": -0.007837344210890098,
+ "median_frac_sparse": 0.14978554778554778,
+ "median_rare_share": 0.01037232485628683
+}

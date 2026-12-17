@@ -1,0 +1,33 @@
+# LEAD-1216 Amendment 1 revision 1 (D/M/Q, Astra round 11): A-size re-validation, 30 fresh gates (set seeds 21261216 + 1000*(g+1) + i)
+# One gate per line; BLAS threads pinned to 1 (the workflow sets --threads 4, the gate script uses a process pool).
+# Summarise after collection: python -I experiments/lead1216_gateval.py --summarise experiments/results_lead1216/gateval2 experiments/results_lead1216/gate_validation_A2.json
+[experiments/results_lead1216/gateval2/g00.json] OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 python -I experiments/lead1216_gateval.py 0 experiments/results_lead1216/gateval2/g00.json
+[experiments/results_lead1216/gateval2/g01.json] OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 python -I experiments/lead1216_gateval.py 1 experiments/results_lead1216/gateval2/g01.json
+[experiments/results_lead1216/gateval2/g02.json] OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 python -I experiments/lead1216_gateval.py 2 experiments/results_lead1216/gateval2/g02.json
+[experiments/results_lead1216/gateval2/g03.json] OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 python -I experiments/lead1216_gateval.py 3 experiments/results_lead1216/gateval2/g03.json
+[experiments/results_lead1216/gateval2/g04.json] OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 python -I experiments/lead1216_gateval.py 4 experiments/results_lead1216/gateval2/g04.json
+[experiments/results_lead1216/gateval2/g05.json] OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 python -I experiments/lead1216_gateval.py 5 experiments/results_lead1216/gateval2/g05.json
+[experiments/results_lead1216/gateval2/g06.json] OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 python -I experiments/lead1216_gateval.py 6 experiments/results_lead1216/gateval2/g06.json
+[experiments/results_lead1216/gateval2/g07.json] OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 python -I experiments/lead1216_gateval.py 7 experiments/results_lead1216/gateval2/g07.json
+[experiments/results_lead1216/gateval2/g08.json] OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 python -I experiments/lead1216_gateval.py 8 experiments/results_lead1216/gateval2/g08.json
+[experiments/results_lead1216/gateval2/g09.json] OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 python -I experiments/lead1216_gateval.py 9 experiments/results_lead1216/gateval2/g09.json
+[experiments/results_lead1216/gateval2/g10.json] OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 python -I experiments/lead1216_gateval.py 10 experiments/results_lead1216/gateval2/g10.json
+[experiments/results_lead1216/gateval2/g11.json] OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 python -I experiments/lead1216_gateval.py 11 experiments/results_lead1216/gateval2/g11.json
+[experiments/results_lead1216/gateval2/g12.json] OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 python -I experiments/lead1216_gateval.py 12 experiments/results_lead1216/gateval2/g12.json
+[experiments/results_lead1216/gateval2/g13.json] OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 python -I experiments/lead1216_gateval.py 13 experiments/results_lead1216/gateval2/g13.json
+[experiments/results_lead1216/gateval2/g14.json] OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 python -I experiments/lead1216_gateval.py 14 experiments/results_lead1216/gateval2/g14.json
+[experiments/results_lead1216/gateval2/g15.json] OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 python -I experiments/lead1216_gateval.py 15 experiments/results_lead1216/gateval2/g15.json
+[experiments/results_lead1216/gateval2/g16.json] OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 python -I experiments/lead1216_gateval.py 16 experiments/results_lead1216/gateval2/g16.json
+[experiments/results_lead1216/gateval2/g17.json] OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 python -I experiments/lead1216_gateval.py 17 experiments/results_lead1216/gateval2/g17.json
+[experiments/results_lead1216/gateval2/g18.json] OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 python -I experiments/lead1216_gateval.py 18 experiments/results_lead1216/gateval2/g18.json
+[experiments/results_lead1216/gateval2/g19.json] OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 python -I experiments/lead1216_gateval.py 19 experiments/results_lead1216/gateval2/g19.json
+[experiments/results_lead1216/gateval2/g20.json] OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 python -I experiments/lead1216_gateval.py 20 experiments/results_lead1216/gateval2/g20.json
+[experiments/results_lead1216/gateval2/g21.json] OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 python -I experiments/lead1216_gateval.py 21 experiments/results_lead1216/gateval2/g21.json
+[experiments/results_lead1216/gateval2/g22.json] OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 python -I experiments/lead1216_gateval.py 22 experiments/results_lead1216/gateval2/g22.json
+[experiments/results_lead1216/gateval2/g23.json] OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 python -I experiments/lead1216_gateval.py 23 experiments/results_lead1216/gateval2/g23.json
+[experiments/results_lead1216/gateval2/g24.json] OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 python -I experiments/lead1216_gateval.py 24 experiments/results_lead1216/gateval2/g24.json
+[experiments/results_lead1216/gateval2/g25.json] OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 python -I experiments/lead1216_gateval.py 25 experiments/results_lead1216/gateval2/g25.json
+[experiments/results_lead1216/gateval2/g26.json] OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 python -I experiments/lead1216_gateval.py 26 experiments/results_lead1216/gateval2/g26.json
+[experiments/results_lead1216/gateval2/g27.json] OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 python -I experiments/lead1216_gateval.py 27 experiments/results_lead1216/gateval2/g27.json
+[experiments/results_lead1216/gateval2/g28.json] OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 python -I experiments/lead1216_gateval.py 28 experiments/results_lead1216/gateval2/g28.json
+[experiments/results_lead1216/gateval2/g29.json] OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 python -I experiments/lead1216_gateval.py 29 experiments/results_lead1216/gateval2/g29.json
