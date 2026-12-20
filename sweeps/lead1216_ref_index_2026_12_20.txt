@@ -1,0 +1,4 @@
+# LEAD-1216-M5N: the same index built twice, on two separate runners; the hashes must agree.
+# Afterwards, local: uv run python -I -X utf8 experiments/lead1216_ref_index.py compare
+[experiments/results_lead1216/ref_index_a.json] python -I experiments/lead1216_ref_index.py build experiments/results_lead1216/ref_index_a.json
+[experiments/results_lead1216/ref_index_b.json] python -I experiments/lead1216_ref_index.py build experiments/results_lead1216/ref_index_b.json
