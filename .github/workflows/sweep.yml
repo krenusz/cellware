@@ -191,8 +191,22 @@ jobs:
           source .venv/bin/activate  # lines may call plain python or uv run
           python experiments/sweep.py '${{ inputs.sweep }}' --lines ${{ matrix.line }} --threads 4 --logdir sweep_logs
           cat sweep_logs/*.log | tail -20
+      - name: LEAD-1216 index test (the artifact is public, so it holds the index P and its JSON only)
+        if: always() && contains(inputs.sweep, 'lead1216_ref_index_test')
+        run: |
+          to=upload/experiments/results_lead1216; mkdir -p "$to"
+          for f in ref_index_P.idx ref_index_test_2026-12-20.json; do
+            if [ -f "experiments/results_lead1216/$f" ]; then cp "experiments/results_lead1216/$f" "$to/"; fi
+          done
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && contains(inputs.sweep, 'lead1216_ref_index_test')
+        with:
+          name: line-${{ matrix.line }}
+          path: upload/
+          if-no-files-found: error
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: always() && !contains(inputs.sweep, 'lead1216_ref_index_test')
         with:
           name: line-${{ matrix.line }}
           path: |

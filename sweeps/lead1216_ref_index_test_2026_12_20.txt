@@ -1,0 +1,3 @@
+# LEAD-1216-M5N amendment 5: production index P, second build Q, synthetic reads. One job. The artifact holds P and its JSON only.
+# Afterwards, local: uv run python -I -X utf8 experiments/lead1216_ref_index_test.py check .sweep_runs/<run id>/experiments/results_lead1216/ref_index_P.idx
+[experiments/results_lead1216/ref_index_test_2026-12-20.json] python -I experiments/lead1216_ref_index_test.py run experiments/results_lead1216/ref_index_test_2026-12-20.json

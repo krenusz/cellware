@@ -16824,3 +16824,146 @@ Supervisor round 46: ACCEPT on script SHA256 4a7c1baac1fd05e5f32fd5f746f2c81b8c9
 1. Annotation-absent ruling, for the one design target only, in the supervisor's round 43 wording: its former identifier, current and recorded alternative symbols, product description and corresponding annotated locus are all absent from the frozen release; it contributes zero exclusions; neighbouring features are not substituted; any other unresolved target stops M5X.
 2. Download of the third published guide list (2,023 bytes, blob 1888e7964d9e881e572131f45649fa58e712c6c7) from the authors' public repository at 618fa1d2f2bcca7af7465b68d7b8a387692dca16. Reading rule as fixed in amendment 3.
 3. Commit and push of lead1216_ref_index.py, sweeps/lead1216_ref_index_2026_12_20.txt and EXPERIMENT_LOG.md, and dispatch of the two builds (about 0.97 GB of downloads per runner).
+### LEAD-1216-M5X amendment 1 (2026-12-20, before the rerun; approved: Bence "Approve all three")
+State: committed ef01b0d and pushed; the two M5N builds were dispatched as Actions run 50640824812 (https://github.com/krenusz/cellware/actions/runs/50640824812).
+Third guide list downloaded to data/lead1216_ref_meta/perturb_repo_design/feature_ref-targeted.csv: 2,023 bytes, blob hash as published (1888e796...c6c7), SHA256 005a28721718bfb942a78bad3ccc5d31648bf12f0ae33e83470601d255395cb3. Header, row count and row kinds were read to write this amendment; targets were not matched or compared: 14 rows, all "CRISPR Guide Capture", 4 non-targeting. Under the rule fixed in amendment 3 of M5N all rows are guide features and join the union.
+Changes to lead1216_ref_exclude.py:
+1. Third file added, target column target_gene_name, same name rule. Every row of every file must state a guide kind ("CRISPR Guide Capture" or "CRISPR Direct Capture"); any other or missing kind stops the step.
+2. The approved annotation-absent target is identified by the SHA256 of its name. It must be in the union and have zero GeneIDs; then it contributes zero exclusions. If it is missing, resolved or ambiguous, the ruling does not apply and the step stops. Any other unresolved target stops the step.
+3. A stopped step saves its JSON, writes no exclusions.tsv and exits nonzero.
+4. New output name ref_exclusions_2026-12-20_v2.json; the first, stopped result stays as it is.
+Still owed after the run: reconcile the union with the design table of the paper.
+### LEAD-1216-M5X result after amendment 1 (2026-12-20): PASS, step not stopped
+- Run twice by the Sonnet lane, exit 0 both times, same hashes; hashes and counts re-checked by the orchestrator. Script 9c73abd6d6cae332a42d9d038fdf1c5130f6754ae6aeb716066638fd0e828982; JSON v2 d41e9b677c22cb2ff53aab6e78214c520beab77d4e703f2278f267c76b633e7d; exclusions.tsv 74c02462966f45fca1992ffad175691444ae95ea6a4e7cdebb6a16fe8c024fee. The first, stopped JSON is unchanged (7bbda23a...a728).
+- Third guide list: 14 guides, 5 targets, 4 non-targeting; all 5 targets are already in the other two lists, so the union stays 45.
+- 44 targets map to one GeneID each by exact gene name; the 45th is the approved annotation-absent target (zero GeneIDs, zero exclusions). No other target is unresolved.
+- 44 GeneIDs are excluded, all inside the frozen map. R_allowed = 34,093 - 44 = 34,049.
+- Still owed: reconcile the union with the paper's design (lookup running), D after the two M5N builds, supervisor review.
+### LEAD-1216-M5X reconciliation with the paper, by count only (2026-12-20)
+- Lookup lane (codex_briefs/20261220-150132), source 10.1038/s41586-025-09997-7, open full text. Primary library: 44 targets, 144 targeting and 20 non-targeting guides (164 in total), equal to the first list. Two-target follow-up: 8 + 3 guides = 11, equal to the second list. Human and macaque follow-up sub-library: 5 targets, equal to the third list (5 targets); the paper gives no guide count for it, and no page says which samples the third list was used for.
+- The name-level check is still open. The design is in Supplementary Table 2 of the open workbook 41586_2025_9997_MOESM1_ESM.xlsx (950,312 bytes by the publisher's header; not downloaded, needs Bence's OK).
+- Other construct parts named in the methods: lineage barcode, two fluorescent reporters, a repression effector, guide scaffold and capture sequence. None has a record of its own in RefSeq 103. Open point for the supervisor: an effector domain taken from a natural gene could send reads to that gene's macaque relative; the registered exclusion rule does not cover this.
+## LEAD-1216-M5T: guide targets against the paper's design table (pre-registered 2026-12-20)
+- Asked: do the 45 targets of M5X agree, name by name, with the guide design in the paper (Supplementary Table 2)? This is the reconciliation owed under M5X.
+- Input: data/lead1216_ref_meta/paper_design/41586_2025_9997_MOESM1_ESM.xlsx, downloaded by Bence, 950,312 bytes, SHA256 5eaa430e104b3ca889a2fb93b0c4a5385eb85fd7124f19bc3af89cb2b81e30a9; sheet TableS2.sgRNA only. No cell of another sheet is read. The three guide lists are read with the readers and hashes of lead1216_ref_exclude.py.
+- Script: experiments/lead1216_ref_design_check.py (lead1216_ref_design_check), written by the Sonnet lane. Output: experiments/results_lead1216/ref_design_check_2026-12-20.json.
+- **Known before this entry (structure only, no comparison with our lists):** title in row 1, header in row 2, 174 guide rows, 152 targeting and 22 labelled NT, 47 targeting targets, 174 distinct sequences, no library or species column. So at least 2 table targets are not among our 45. The lane also saw the distinct values of the Notes column, two of which hold gene names.
+- **Pre-flight:** unit = guide target name; readout = set counts; used data first: the three guide lists; power: not a test; exposure: design metadata only, no expression value, no cell table, no derived result of the authors, cortical_clone A/B/C sealed and unspent.
+- **Serves:** C12 CLOSED (LEAD-1216, PREREG_LEAD1216.md exclusion list, fixed from design metadata before any query expression is read).
+- **Comparison:** exact string after trimming outer spaces, for target names and for guide sequences; no case folding, alias or suffix rule. Non-targeting rows are those with the label NT. Counts: in both, only in the table, only in ours; against the union and against each file. Also: is the approved annotation-absent target in the table (yes or no)?
+- **Handling, fixed before the comparison:** this step changes no list. If any target is only on one side, it exits nonzero, M5X is not final and D is not frozen. A target found only in the table is not dropped as irrelevant: the proposal is to add it to the union under the same name rule, as an amendment to M5X, after supervisor review and Bence's approval. A target found only in ours stays excluded. Sequence differences are reported and change no list.
+- **Report:** counts and SHA256 of mismatched names only; no gene name in the output or in this log.
+- **Practice:** selftest on made-up names with a match, a name on each side only, an outer space, a case difference that must not match, and a changed header that must stop.
+- **Compute:** local, one small workbook and three small lists (a small join, no cell data).
+- Power sd: not applicable (no test).
+### LEAD-1216-M5T result (2026-12-20): 2 targets only in the paper's table, none only in ours; M5X is not final
+- Run twice by the Sonnet lane, exit 1 both times as registered for a mismatch, same JSON hash. Script d497fb1920c156f33d0a833a0a04252195219bd496e830295c784754f97fa0b9, selftest PASS; JSON 88b5b11375314bb6c9ce366ed5bd0699d98503439949f41b99a72c221b851dc6; hashes re-checked by the orchestrator. No list was changed.
+- Targets, both / table only / ours only: union 45 / 2 / 0; first list 44 / 3 / 0; second list 2 / 45 / 0; third list 5 / 42 / 0.
+- Guide sequences: union 170 / 4 / 0. Every sequence of our three lists is in the table.
+- The 2 table-only targets have 2 guides each. Each resolves by exact gene name to one GeneID inside the frozen map. The approved annotation-absent target is in the table.
+- Under the handling rule, both are proposed for the exclusion union as an amendment to M5X. If approved: 47 targets, 46 GeneIDs excluded, R_allowed = 34,093 - 46 = 34,047. Waiting for supervisor review and Bence's approval.
+### LEAD-1216-M5X/M5T supervisor round 47 (2026-12-20, Astra 6.3, static review)
+- M5X script 9c73abd6...8982: ACCEPT for the three pinned files. M5T script d497fb19...a0b9 and result: ACCEPT; exit 1 is the correct result.
+- Proposed M5X amendment 2 (the targets of Supplementary Table 2 become the fourth source of the union, same name rule): ACCEPT. Hard stops: 47 targets; 46 GeneIDs excluded, all in the frozen map; 1 annotation-absent; R_allowed 34,047; the union resolved jointly, so that shared identifiers are caught; all 44 previous exclusions remain and exactly two distinct GeneIDs are added. NOT in force until Bence approves.
+- Construct parts, decided before D is frozen: no change to the exclusion rule; disclosed as a limitation. The constructs carry a repression effector, part of which may come from a natural gene, so some transgene reads could be counted as that gene's macaque relative. Markers are ranked on the reference only, so this cannot pick markers, but it could affect totals over D. It is reopened only by the actual construct sequence, its position relative to the captured end, and shown assignment of such reads to an endogenous gene under the frozen counter.
+- R3 registration may be drafted now with D and its hash left open; it is finalised only after D is frozen. Query quantification stays unauthorised.
+- Order: Bence's approval of amendment 2; four-source rerun; both M5N builds and their comparison; freeze exclusions, R_allowed and D with hashes; final R3 registration.
+### LEAD-1216-M5N result (2026-12-20): STOPPED as registered, the two index files differ
+- Run 50640824812 (https://github.com/krenusz/cellware/actions/runs/50640824812), commit ef01b0d, both jobs finished (1,331 s and 1,698 s, peak memory 1.23 GB). ref_index_a.json 1f9a66700871fc0fff1387611eabe0169e5544e8bc23c4cce952ece5392ddd45; ref_index_b.json 9d2bcf9e745cd0c60aeeb0738c65d64688b2ed529744881546a5d8090f87eded; ref_index_compare_2026-12-20.json 2c720c236a7ffab70a39d0bcefa85a578cee825346cfc2e4946cf845b5250ad3 (exit 1).
+- Index SHA256 4f747d7b3aa04b0e7444d5c887db9f7f68527cddcb91b9f43d3fd98b2771335a (134,423,330 bytes) and 3145c239271d830e9458ae785feab10212986b0f7c85b6aa412a481d9d467b75 (134,421,674 bytes). Registered rule: "If the index hash differs, stop and report; nothing is quantified."
+- Every other compared field is equal: downloads, programs, transcript file dfbcf4eb...c871, transcript table 6c5630b9...ed60, both gene lists. The program logs are equal too: 88,315 targets, 89,935,509 k-mers, 371,250 unitigs, 2,172,831 masked k-mers.
+- Each build by itself passed: edge test 586 of 586 windows; 4,757,226 of 4,757,226 probes return their transcript; 87,387 of 87,387 expected transcripts found; 0 of 684 clipped ends returned. Genes emitted 34,640; frozen-map genes emitted 34,093 of 34,093; countable 34,014 (frozen map 33,497; descriptive only).
+- Limit: this does not show that the two files count real reads in the same way. The saved results do not hold the two class tables, and the index files were not kept.
+- D stays unfrozen. Next: find the cause in the pinned program's source, then propose an amendment to the supervisor. No new build without Bence's approval.
+### LEAD-1216-M5N cause of the index difference (2026-12-20, source lookup, no build)
+- The program's bundled graph library (kallisto v0.52.0, ext/bifrost/src/BlockedBloomFilter.cpp lines 8-25) takes its seeds from the system's random source on each build, with one thread too. No option, environment variable or build flag that fixes the seed was found, and no published promise of identical index files.
+- So two builds cannot be expected to give the same file. This is the likely cause; it was not demonstrated by experiment. Whether two such files assign every read alike is also not shown.
+- The approved prereg asks for the index SHA256 to be recorded; the same-hash rule was M5N's own. A replacement rule goes to the supervisor (round 48), then to Bence. The stop stays in force until then.
+### LEAD-1216-M5N supervisor round 48 (2026-12-20, Astra 6.3, codex_briefs/20261220-153703): CHANGE, accepted with the edits below
+- Replacing the same-hash rule needs Bence's explicit approval to reopen M5N. The original stop stays in the log. The cause of the difference stays recorded as unproven. Prior exposure is disclosed: the read pilot of 2026-12-19 streamed the first 100k read pairs of the runs it checked, for barcode matching and a species test; no gene counts were made.
+- M5X amendment 2 and the freeze of the exclusion list do not depend on M5N and can go first, after Bence's approval.
+
+### LEAD-1216-M5N amendment 5: DRAFT, NOT IN FORCE (2026-12-20, waits for Bence)
+- **Change:** byte identity of two index builds is replaced by one frozen production index plus a test on synthetic reads. Every other build and comparison gate stays: downloads, programs, transcript file, table, emitted and countable lists equal; all build self-tests pass.
+- **Production index:** two new builds, P and Q, by the same script. P is the production index, named before either exists. Q never replaces it and P is never rebuilt. P's SHA256 is frozen. Each counting job checks it first; a missing or different P stops counting.
+- **Synthetic reads only:** unique read names, seed 0, lengths 90 and 151 nt. Per length: three exact windows per eligible transcript within its last 1,000 nt; the same windows with 1 and 2 substitutions; exon junctions; clipping boundaries; 10,000 reads from introns and 10,000 from between genes.
+- **Gates, fixed now, no later tolerance:** (1) P counted twice gives identical counts; (2) counts agree with the planted truth; (3) P and Q assign every exact transcript read to the same feature, or to none. Any difference stops the step.
+- **Descriptive only:** reads with substitutions, genomic reads and clipping reads. Differences in transcript sets, feature assignments and counts are reported separately, unmapped reads included.
+- **Storage:** Actions artifact, a checked local copy in a gitignored folder, and one more checked copy on another physical disk before the artifact expires. No public release.
+- **Open before any build, for supervisor round 49 with the code:** the exact definition of planted truth. The program intersects the classes of some of a read's k-mers, so it may return more transcripts than truly contain the read and then not count it. Proposal: no read may be assigned to a gene that does not contain it; the share of unassigned exact reads is reported; molecule counts must be exact for the assigned reads.
+- **Unchanged:** D = P's emitted genes minus the frozen exclusions. M4 stays after R3; only code is shared with it. No query read is counted here.
+- **Order:** M5X amendment 2; approved amendment 5; code and review; approval to commit and dispatch; build and test P; archive P; freeze D; R3; M4.
+### LEAD-1216-M5X amendment 2 and LEAD-1216-M5N amendment 5 approved (2026-12-20, Bence: "Approve both")
+- The approval covers: (1) adding the two target genes of the paper's Supplementary Table 2 to the exclusion list and rerunning it on this PC; (2) replacing the rule of two identical index files with the single fixed index and the synthetic-read test of the draft above. Amendment 5 is now in force.
+- It does not cover a commit, a push, a build or a download. The definition of planted truth goes to the supervisor with the code, before any build.
+- **M5X amendment 2, in force.** Serves: LEAD-1216 (FOCUS step C12 CLOSED; Bence OK above). Compute: local, small join of name lists, no count data.
+  - Fourth source of the union: target names of sheet TableS2.sgRNA (workbook SHA256 5eaa430e104b3ca889a2fb93b0c4a5385eb85fd7124f19bc3af89cb2b81e30a9); only that sheet is read; non-targeting rows are skipped. Same name rule: exact match, else underscore to hyphen; no guessed suffix.
+  - The four lists are joined first and resolved together.
+  - Hard stops: 47 distinct targets; 46 distinct GeneIDs, all in the frozen map; 1 annotation-absent target, the approved one; R_allowed 34,047; all 44 earlier exclusions kept; exactly two new distinct GeneIDs. A shared, ambiguous or further unresolved target stops the step.
+  - New output names; the earlier outputs stay unchanged. Two runs must give the same hashes.
+  - Script: experiments/lead1216_ref_exclude4.py (new; the two earlier scripts stay unchanged, because their hashes are recorded). Outputs: exclusions_v3.tsv in the design folder and results_lead1216/ref_exclusions_2026-12-20_v3.json.
+### LEAD-1216-M5X amendment 2 result (2026-12-20): PASS, exclusion list FROZEN
+- Run twice by the Sonnet lane, exit 0 both times, same hashes. Script lead1216_ref_exclude4.py 835361427fd54c4ee5efda59e55414226890ad298f83c52a61aed3162feb80b5, selftest PASS. Hashes re-checked by the orchestrator.
+- 47 targets, 46 GeneIDs excluded, all inside the frozen map, 1 annotation-absent (the approved one), no shared and no ambiguous GeneID. All 44 earlier exclusions kept, 2 added. R_allowed = 34,047. Every registered number is met.
+- Targets per source: 44, 2, 5 (the three guide lists) and 47 (Supplementary Table 2).
+- **Frozen:** data/lead1216_ref_meta/gse284197_design/exclusions_v3.tsv, SHA256 5e40661f830c9d21a5648fad64cfb3505ced4fb1e0837595cd45ffb85996a83d. Summary: ref_exclusions_2026-12-20_v3.json 9ad44b1a25e35f0d1f4746b957fe971289968da2a3512030276ff3ff1eba948e. The earlier outputs are unchanged.
+- D stays open until the production index P exists and passes.
+### LEAD-1216-M5N amendment 5: script named, code in writing (2026-12-20)
+- Script: experiments/lead1216_ref_index_test.py (lead1216_ref_index_test, new). It imports lead1216_ref_index.py unchanged (4a7c1baac1fd05e5f32fd5f746f2c81b8c9520bc9435ca144ca8ffb4356bf617). Outputs: results_lead1216/ref_index_test_2026-12-20.json and the index file ref_index_P.idx (gitignored, not committed).
+- **Serves:** C12 CLOSED (LEAD-1216, PREREG_LEAD1216.md change M4; Bence OK "Approve both", 2026-12-20).
+- **Pre-flight:** unit = synthetic read; readout = assigned feature and molecule count; used data first: annotation and genome only; power: not a test; exposure: no query read, no reference count, cortical_clone A/B/C sealed and unspent.
+- **Practice:** local selftest on a made-up genome with a plain Python stand-in for the counter, including cases that each gate must stop; on the runner the same small case goes through the real programs before P is built.
+- **Compute:** GitHub Actions, one job; the local part is the selftest and a check of the returned files. No dispatch before supervisor round 49 and Bence's approval.
+- Power sd: not applicable (no test).
+### LEAD-1216-M5N supervisor round 49 (2026-12-20, Astra 6.3, codex_briefs/20261220-163048): CHANGE, accepted; rules added before any build
+- **Planted truth, accepted as proposed, zero tolerance:** no exact read may be assigned to a gene that does not contain it; the share of unassigned exact reads is reported; molecule counts must be exact for the assigned reads.
+- **Counting command, frozen here for this test, R4 and M4:** `bustools count --genecounts --umi-gene`. Reads of one cell that share a UMI count once if one gene explains them all. For empty intersections, greedily group compatible classes and count only groups resolving to one feature. A small case with shared UMIs is run with the real programs and must give the registered counts (six cells, expected values in the script).
+- **Failure rule:** P and its JSON are written to disk as soon as P is verified. Only a documented infrastructure failure before a gate verdict may be retried. An existing P is kept and never rebuilt: if a run is lost after its P was uploaded, the step waits for a registered way to go on with that P. A failed gate is never repeated.
+- **Public access:** the repository is public, so anyone signed in to the host can download a run's artifact while it exists. This sweep uploads P and its JSON only. Both derive from public files; no query read and no sealed partition is involved. There is no release.
+- **Backup of P:** Actions artifact, a checked copy on this PC, and a checked copy on an external physical disk before the artifact expires.
+- **Local check:** reads the JSON that lies beside the downloaded P, asks again for every gate by name, the comparison of the builds, the small cases, the same SHA256 and the frozen exclusion list. Only then it writes D (sorted GeneIDs) and its SHA256.
+- **Also added:** a transcript with an inverted repeat in the small case; stops for negative or repeated read classes, repeated matrix labels and counts outside the matrix; up to 20 examples of reads that break a gate, kept for diagnosis.
+- **State:** code revised; selftest passed on this PC with a stand-in for the Linux programs, so the real commands are untested. Not committed, not dispatched. Supervisor round 50 is next.
+### LEAD-1216-M5N supervisor round 50 (2026-12-20, Astra 6.3, codex_briefs/20261220-163751): CHANGE, applied
+- **Fault found:** the small case with shared UMIs compared counts only, so losing every read shared by two genes would have passed. Now every returned record must carry exactly the transcripts that hold the read, with the right number of copies, before the counts are compared. The local check requires 6 cells, 12 reads, 0 differing records, 0 differing counts.
+- **Exclusions:** all 46 must be among P's emitted genes, else stop (named in the local check as well; the frozen map gate already implied it).
+- **Accepted as they are:** the rest of the round 49 changes and the six expected counts, whatever the order of the classes.
+- **R3 draft:** wording corrected; no scoring choice is left open. It stays a draft until D exists.
+- **Allowed now:** writing experiments/lead1216_ref_r3.py and testing it on made-up data only (stage R3 of PREREG_LEAD1216.md, LEAD-1216-M5R). It does not open the reference matrix. D is frozen before R3 is registered or run.
+- **Files:** lead1216_ref_index_test.py dab85aaa108b883ed20e2603c55775cf950729cd031def496048710c4c23a4ec; sweep list f574f6c3ba9874373f2067a1f40c82c864649d77e8612a4d99a719e0f9edbc5a; sweep.yml 19fed25f0cc1f7320701290d2067146fc58cc4d41a41dcf1e49f8dffb6cb0391. Selftest passed on this PC with a stand-in for the Linux programs. Not committed, not dispatched.
+### LEAD-1216-M5N supervisor round 51 (2026-12-20, Astra 6.3, codex_briefs/20261220-164020): ACCEPT
+- The index test script, its sweep list and the workflow change are accepted with the hashes of the round 50 block; no edit asked. Static review: the Linux commands run for the first time on Actions.
+- Next, each on Bence's word: commit and push of the five files, dispatch of the one job, download of P (about 134 MB).
+
+### LEAD-1216-M5R: R3 script written on made-up data (2026-12-20); not registered, not run
+- **Script:** experiments/lead1216_ref_r3.py b375e8deebecf842db96402b7d43843d097f602e9e4cc3dabf44838bf6dd20a0. `run` refuses while the hash of D is open, and refuses again once a result or a reference object exists.
+- **Self-test passed (made-up data):** planted types, tied scores and similarities, zero totals at both stages, a gene outside D, a failing overlap, overlap of exactly 0.70, a zero-norm centroid, a failing score, labels unchanged alone, in another order and with shuffled types and animals, two build runs that differ.
+- **Fault found and fixed on the way:** the gene map reader took columns by position, while the map starts with a row number. The made-up map had no such column, so the first self-test missed it; the made-up map now has the real header and the reader checks every row number.
+- **Real gene lists read with it (no counts matrix, no cell table):** 34,619 rows, 34,093 mapped, 46 excluded, 34,047 allowed, 37 mitochondrial genes. These equal the registered numbers.
+- **Not checked yet:** the cell-table loader on the real table; how the cell table and the animal link reach the Actions runner.
+### LEAD-1216-M5R supervisor round 52 (2026-12-20, Astra 6.3, codex_briefs/20261220-164431): CHANGE, applied; not registered, not run
+- **Accepted:** ranking, normalisation, zero handling, ties, build order, the labelling function for later use at R4, and a frozen sample-to-animal file in place of the supplement.
+- **Changed as asked:** the pass mark is compared as an exact fraction; malformed rows stop the run; result files are written whole or not at all; STOP and FAIL end with an error; the scoring is reserved by a GitHub tag that can be made only once, right before the test cells.
+- **New self-tests (made-up data):** malformed rows, 32-bit counts, incomplete or double sample links, the same animals on both sides, a type with too few cells on one side, accuracy of exactly 7/10 where the float mean falls below it, a second reservation refused, no test cell opened when the reservation fails.
+- **Frozen:** experiments/results_lead1216/ref_sample_animals.tsv, 82 samples, 12 animals, 8a6e1f040b2988e599a3edf775f91bd17addd502fc2d32136b1978f96550d1f4.
+- **Checked on the real cell table (no counts matrix):** build 405,026 cells and test 209,946 cells, together 614,972; the animals on each side equal the registered split; smallest type 557 build cells and 1,543 test cells.
+- **Script now:** experiments/lead1216_ref_r3.py 4d50dd6def042d37794ac1eeba942684c5ed8e50a1019f855d7224c0d882f93e. It replaces the hash of the block above. `run` still refuses, as D is open.
+- **Open until registration:** the hash of D and the workflow part (downloads, right to make the tag, upload of the object).
+### LEAD-1216-M5R supervisor round 53 (2026-12-20, Astra 6.3, codex_briefs/20261220-164744): CHANGE, applied; not registered, not run
+- **Accepted:** the exact pass mark, the one-time scoring tag, the whole-file result writes and the failure exits.
+- **Changed as asked:** numbers above the int64 range stop the run and sums use floating point; every animal of the split must have kept cells on its side; the draft says that build scans parse test entries but discard them before transformation or aggregation; the draft lists the files of the registration commit.
+- **New self-tests (made-up data):** too large GeneIDs and counts, counts whose sum exceeds int64, an animal left with dropped cells only, and a crash during scoring after which a fresh runner with an empty disk is refused before it opens a test cell.
+- **Checked again on the real cell table (no counts matrix):** build 405,026 and test 209,946 cells, unchanged.
+- **Script now:** experiments/lead1216_ref_r3.py 030db6c592e3295a72805d58fa6d353dbcbaffc1787370f50e41a37f19991a77. It replaces the hash of the block above. `run` still refuses, as D is open.
+### LEAD-1216-M5R supervisor round 54 (2026-12-20, Astra 6.3, codex_briefs/20261220-164957): ACCEPT; not registered, not run
+- **Accepted on all items, no further edits:** experiments/lead1216_ref_r3.py 030db6c592e3295a72805d58fa6d353dbcbaffc1787370f50e41a37f19991a77. Static review only: Astra did not rerun the lint, the self-test or the split counts.
+- **Left before registration:** D with its SHA256 (needs the M5N index test to pass) and the workflow part. The real run needs Bence's separate OK.
+### LEAD-1216-M5N supervisor round 55 (2026-12-20, Astra 6.3, codex_briefs/20261220-170339): NO-GO as submitted; both points corrected
+- Bence asked for the supervisor's decision on the index test ("ask astra for 1"). All five hashes matched and no further technical blocker was found.
+- **H18:** M5N had four amendments, and amendment 5 was pre-registered and approved without the retro that H18 asks for. The retro is now written: experiments/RETRO_2026-12-20.md. It is late: after the approval of amendment 5, before any commit, build or result under it. **Amendment 5 cites it from here on.**
+- **Its answers:** a pass qualifies the index under a replaced rule and is no evidence for the lead's hypothesis; the step continues; amendment 5 is the last change of M5N's acceptance gates.
+- **Log text:** two sentences about private storage were removed from the round 49 block (bullet "Backup of P"). No rule changed.
+- **Commit scope now seven files:** the five of round 51, experiments/RETRO_2026-12-20.md and experiments/COVERAGE.tsv.
+- COVERAGE.tsv: the M5 step names now map to the LEAD-1216 row; only that row changes.
+### LEAD-1216-M5N supervisor round 56 (2026-12-20, Astra 6.3, codex_briefs/20261220-171255): corrections to the documents only, applied
+- The retro satisfies H18 and "the last change of M5N's acceptance gates" is accepted. Three wordings of the retro were made exact, and COVERAGE.tsv joined the commit. The four code files are unchanged.

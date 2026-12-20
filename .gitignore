@@ -15,3 +15,6 @@ data/
 
 # OA full texts fetched by experiments/lit_fetch.py (free to read, not all redistributable)
 papers/lit/
+
+# kallisto index files (about 134 MB); hashes are in the matching JSON
+experiments/results_lead1216/*.idx
