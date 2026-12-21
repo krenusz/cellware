@@ -49,6 +49,9 @@ on:
         type: boolean
         default: false
 
+permissions:
+  contents: read
+
 jobs:
   plan:
     runs-on: ubuntu-latest
@@ -63,7 +66,7 @@ jobs:
 
   run:
     needs: plan
-    if: needs.plan.outputs.lines != '[]'
+    if: needs.plan.outputs.lines != '[]' && inputs.sweep != 'sweeps/lead1216_ref_r3_2026_12_20.txt'
     runs-on: ubuntu-latest
     timeout-minutes: 360
     strategy:
@@ -214,8 +217,76 @@ jobs:
             sweep_logs/
           retention-days: 14
 
+  # LEAD-1216-M5R only: the one job that may write to the repository (the tag that marks the single scoring).
+  # Only GitHub's own actions run here, and only the two steps that make a tag are given the token.
+  # The command is fixed; the sweep file only selects this job.
+  lead1216_r3:
+    needs: plan
+    if: needs.plan.outputs.lines != '[]' && inputs.sweep == 'sweeps/lead1216_ref_r3_2026_12_20.txt'
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    permissions:
+      contents: write
+    concurrency:
+      group: lead1216-r3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install (the versions used on the PC)
+        run: |
+          python -m pip install --quiet --only-binary=:all: numpy==2.5.4 pandas==3.1.0
+      - name: Self-tests, before any download
+        run: |
+          python -I -X utf8 experiments/lead1216_ref_genemap.py selftest
+          python -I -X utf8 experiments/lead1216_ref_r3.py selftest
+      - name: Can this job make a tag, and only once?
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python -I -X utf8 experiments/lead1216_ref_r3.py probe
+      - name: Public reference files (GEO, RefSeq 103), hash checked
+        run: |
+          df -h . | tail -1
+          geo=https://ftp.ncbi.nlm.nih.gov/geo/series/GSE226nnn/GSE226451/suppl
+          refseq=https://ftp.ncbi.nlm.nih.gov/genomes/all/annotation_releases/9544/103/GCF_003339765.1_Mmul_10
+          mkdir -p data/lead1216_ref_meta/gse226451 data/lead1216_ref_meta/refseq103
+          for f in $(awk '{print $2}' sweeps/lead1216_ref_r3_data.sha256); do
+            case $f in */gse226451/*) base=$geo ;; *) base=$refseq ;; esac
+            curl -sfL --retry 5 --retry-all-errors -o "$f" "$base/$(basename "$f")"
+          done
+          sha256sum -c sweeps/lead1216_ref_r3_data.sha256
+      - name: Gene map, made again from the public files
+        run: |
+          python -I -X utf8 experiments/lead1216_ref_genemap.py run
+          echo "0b8eb3ee2919f190baea8cdc5a19e965bfe3468d5d1b8a3ddee613db664e3144  data/lead1216_ref_meta/refseq103/name_to_geneid.tsv" | sha256sum -c
+      - name: R3 (two builds, one score)
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          OMP_NUM_THREADS: "4"
+          MKL_NUM_THREADS: "4"
+        run: python -I -X utf8 experiments/lead1216_ref_r3.py run
+      - name: Result in the log as well, in case the upload fails
+        if: always()
+        run: cat experiments/results_lead1216/ref_r3.json || true
+      - name: Files for the artifact (public, so the result and the object only)
+        if: always()
+        run: |
+          mkdir -p upload/experiments/results_lead1216
+          for f in experiments/results_lead1216/ref_r3.json data/lead1216_ref_meta/ref_object_r3.npz; do
+            if [ -f "$f" ]; then cp "$f" upload/experiments/results_lead1216/; fi
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: line-r3
+          path: upload/
+          retention-days: 30
+
   collect:
-    needs: run
+    needs: [run, lead1216_r3]
     if: always()
     runs-on: ubuntu-latest
     steps:

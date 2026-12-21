@@ -1,0 +1,1403 @@
+{
+ "step": "LEAD-1216-M5S: reference animal-split feasibility (cell metadata only)",
+ "choices": {
+  "animals": "all 12",
+  "excluded_regions": [
+   "Ganglionic eminence",
+   "GE",
+   "MGE",
+   "LGE",
+   "CGE"
+  ],
+  "min_cells_per_side": 20,
+  "side_count": "cells pooled over the animals of a side",
+  "seeds": 100,
+  "build_animals": 6,
+  "rng": "numpy.random.default_rng(seed).permutation over sorted zero-padded identifiers"
+ },
+ "numpy_version": "2.5.4",
+ "animal_link": "Table S1 region cell counts equal metadata sample cell counts (not an ID match)",
+ "1_inputs_and_filter": {
+  "input_sha256": {
+   "GSE226451_Mac_dev_column_cell_meta.tsv.gz": {
+    "sha256": "918901dfa46e88e67db6cebb785e95e6e8764b5b6e0989ead394ef2e1965b838",
+    "checked_against": "experiments/results_lead1216/a4_macref_meta.json (no SHA256SUMS in folder)"
+   },
+   "NIHMS1947060-supplement-Supplementary_Tables.zip": {
+    "sha256": "4dfc59afb2622342bbd7d6d2fadc4e0a6c9990d728eb43dd1422df3502bc0ce7",
+    "checked_against": "gse226451_supp/SHA256SUMS"
+   }
+  },
+  "samples": {
+   "all": 82,
+   "kept": 65,
+   "dropped": 17
+  },
+  "cells": {
+   "all": 761529,
+   "kept": 614972,
+   "dropped": 146557
+  },
+  "kept_regions": [
+   "A1C",
+   "Anterior",
+   "DFC",
+   "Dorsolateral",
+   "Frontal",
+   "IPC",
+   "ITC",
+   "Insula",
+   "M1C",
+   "MFC",
+   "Motor-somatosensory",
+   "OFC",
+   "Occipital",
+   "PCC",
+   "Posterior",
+   "S1C",
+   "STC",
+   "Temporal",
+   "V1C",
+   "VFC"
+  ],
+  "dropped_regions_found": [
+   "CGE",
+   "Ganglionic eminence",
+   "LGE",
+   "MGE"
+  ],
+  "kept_samples_per_animal": {
+   "RMB01": 2,
+   "RMB02": 3,
+   "RMB03": 2,
+   "RMB04": 4,
+   "RMB05": 3,
+   "RMB06": 4,
+   "RMB07": 3,
+   "RMB08": 3,
+   "RMB09": 2,
+   "RMB10": 13,
+   "RMB11": 13,
+   "RMB12": 13
+  },
+  "animals_with_zero_kept_samples": []
+ },
+ "2_nesting_all_cells": {
+  "every_subtype_has_exactly_one_subclass": true,
+  "n_subtypes": 112,
+  "n_subclasses": 15,
+  "map": {
+   "#1": "Patterning centers",
+   "#2": "Patterning centers",
+   "#3": "Patterning centers",
+   "#4": "Patterning centers",
+   "#5": "Patterning centers",
+   "#6": "dorsal NSC",
+   "#7": "dorsal NSC",
+   "#8": "dorsal NSC",
+   "#9": "dorsal NSC",
+   "#10": "dorsal NSC",
+   "#11": "dorsal NSC",
+   "#12": "dorsal NSC",
+   "#13": "dorsal NSC",
+   "#14": "dorsal NSC",
+   "#15": "dorsal NSC",
+   "#16": "enIPC",
+   "#17": "enIPC",
+   "#18": "enIPC",
+   "#19": "enIPC",
+   "#20": "Excitatory neurons",
+   "#21": "Excitatory neurons",
+   "#22": "Excitatory neurons",
+   "#23": "Excitatory neurons",
+   "#24": "Excitatory neurons",
+   "#25": "Excitatory neurons",
+   "#26": "Excitatory neurons",
+   "#27": "Excitatory neurons",
+   "#28": "Excitatory neurons",
+   "#29": "Excitatory neurons",
+   "#30": "Excitatory neurons",
+   "#31": "CR",
+   "#32": "CR",
+   "#33": "CR",
+   "#34": "CR",
+   "#35": "CR",
+   "#36": "GE NSC",
+   "#37": "GE NSC",
+   "#38": "GE NSC",
+   "#39": "GE NSC",
+   "#40": "GE NSC",
+   "#41": "GE NSC",
+   "#42": "GE NSC",
+   "#43": "GE NSC",
+   "#44": "GE NSC",
+   "#45": "inIPC",
+   "#46": "inIPC",
+   "#47": "inIPC",
+   "#48": "inIPC",
+   "#49": "inIPC",
+   "#50": "inIPC",
+   "#51": "inIPC",
+   "#52": "inIPC",
+   "#53": "Inhibitory neurons",
+   "#54": "Inhibitory neurons",
+   "#55": "Inhibitory neurons",
+   "#56": "Inhibitory neurons",
+   "#57": "Inhibitory neurons",
+   "#58": "Inhibitory neurons",
+   "#59": "Inhibitory neurons",
+   "#60": "Inhibitory neurons",
+   "#61": "Inhibitory neurons",
+   "#62": "Inhibitory neurons",
+   "#63": "Inhibitory neurons",
+   "#64": "Inhibitory neurons",
+   "#65": "Inhibitory neurons",
+   "#66": "Inhibitory neurons",
+   "#67": "Inhibitory neurons",
+   "#68": "Inhibitory neurons",
+   "#69": "Inhibitory neurons",
+   "#70": "Inhibitory neurons",
+   "#71": "Inhibitory neurons",
+   "#72": "Inhibitory neurons",
+   "#73": "Inhibitory neurons",
+   "#74": "Inhibitory neurons",
+   "#75": "Inhibitory neurons",
+   "#76": "Inhibitory neurons",
+   "#77": "Inhibitory neurons",
+   "#78": "Inhibitory neurons",
+   "#79": "gIPC",
+   "#80": "gIPC",
+   "#81": "gIPC",
+   "#82": "gIPC",
+   "#83": "Astro",
+   "#84": "Astro",
+   "#85": "Astro",
+   "#86": "OPC-Oligo",
+   "#87": "OPC-Oligo",
+   "#88": "OPC-Oligo",
+   "#89": "OPC-Oligo",
+   "#90": "Mes",
+   "#91": "Mes",
+   "#92": "Immune",
+   "#93": "Immune",
+   "#94": "RB & Vas",
+   "#95": "RB & Vas",
+   "#96": "RB & Vas",
+   "#97": "RB & Vas",
+   "#98": "RB & Vas",
+   "#99": "RB & Vas",
+   "#100": "RB & Vas",
+   "#101": "Early subtypes",
+   "#102": "Early subtypes",
+   "#103": "Early subtypes",
+   "#104": "Early subtypes",
+   "#105": "Early subtypes",
+   "#106": "Early subtypes",
+   "#107": "Early subtypes",
+   "#108": "Early subtypes",
+   "#109": "Early subtypes",
+   "#110": "Early subtypes",
+   "#111": "Early subtypes",
+   "#112": "Early subtypes"
+  },
+  "map_sha256": "3fd00e7739693719fd01797d05df923450afa570a8de3beaa28c3cca1d840ed0",
+  "map_sha256_form": "json.dumps(map, sort_keys=True, separators=(',', ':')), utf-8"
+ },
+ "2_nesting_kept_cells": {
+  "every_subtype_has_exactly_one_subclass": true,
+  "n_subtypes": 98,
+  "n_subclasses": 14,
+  "map": {
+   "#1": "Patterning centers",
+   "#2": "Patterning centers",
+   "#3": "Patterning centers",
+   "#4": "Patterning centers",
+   "#5": "Patterning centers",
+   "#6": "dorsal NSC",
+   "#7": "dorsal NSC",
+   "#8": "dorsal NSC",
+   "#9": "dorsal NSC",
+   "#10": "dorsal NSC",
+   "#11": "dorsal NSC",
+   "#12": "dorsal NSC",
+   "#13": "dorsal NSC",
+   "#14": "dorsal NSC",
+   "#15": "dorsal NSC",
+   "#16": "enIPC",
+   "#17": "enIPC",
+   "#18": "enIPC",
+   "#19": "enIPC",
+   "#20": "Excitatory neurons",
+   "#21": "Excitatory neurons",
+   "#22": "Excitatory neurons",
+   "#23": "Excitatory neurons",
+   "#24": "Excitatory neurons",
+   "#25": "Excitatory neurons",
+   "#26": "Excitatory neurons",
+   "#27": "Excitatory neurons",
+   "#28": "Excitatory neurons",
+   "#29": "Excitatory neurons",
+   "#30": "Excitatory neurons",
+   "#31": "CR",
+   "#32": "CR",
+   "#33": "CR",
+   "#34": "CR",
+   "#45": "inIPC",
+   "#46": "inIPC",
+   "#50": "inIPC",
+   "#51": "inIPC",
+   "#52": "inIPC",
+   "#53": "Inhibitory neurons",
+   "#54": "Inhibitory neurons",
+   "#55": "Inhibitory neurons",
+   "#56": "Inhibitory neurons",
+   "#57": "Inhibitory neurons",
+   "#58": "Inhibitory neurons",
+   "#59": "Inhibitory neurons",
+   "#60": "Inhibitory neurons",
+   "#61": "Inhibitory neurons",
+   "#62": "Inhibitory neurons",
+   "#63": "Inhibitory neurons",
+   "#64": "Inhibitory neurons",
+   "#65": "Inhibitory neurons",
+   "#66": "Inhibitory neurons",
+   "#67": "Inhibitory neurons",
+   "#68": "Inhibitory neurons",
+   "#69": "Inhibitory neurons",
+   "#70": "Inhibitory neurons",
+   "#71": "Inhibitory neurons",
+   "#73": "Inhibitory neurons",
+   "#74": "Inhibitory neurons",
+   "#75": "Inhibitory neurons",
+   "#76": "Inhibitory neurons",
+   "#77": "Inhibitory neurons",
+   "#78": "Inhibitory neurons",
+   "#79": "gIPC",
+   "#80": "gIPC",
+   "#81": "gIPC",
+   "#82": "gIPC",
+   "#83": "Astro",
+   "#84": "Astro",
+   "#85": "Astro",
+   "#86": "OPC-Oligo",
+   "#87": "OPC-Oligo",
+   "#88": "OPC-Oligo",
+   "#89": "OPC-Oligo",
+   "#90": "Mes",
+   "#91": "Mes",
+   "#92": "Immune",
+   "#93": "Immune",
+   "#94": "RB & Vas",
+   "#95": "RB & Vas",
+   "#96": "RB & Vas",
+   "#97": "RB & Vas",
+   "#98": "RB & Vas",
+   "#99": "RB & Vas",
+   "#100": "RB & Vas",
+   "#101": "Early subtypes",
+   "#102": "Early subtypes",
+   "#103": "Early subtypes",
+   "#104": "Early subtypes",
+   "#105": "Early subtypes",
+   "#106": "Early subtypes",
+   "#107": "Early subtypes",
+   "#108": "Early subtypes",
+   "#109": "Early subtypes",
+   "#110": "Early subtypes",
+   "#111": "Early subtypes",
+   "#112": "Early subtypes"
+  },
+  "map_sha256": "a544ac6c960ba5482e4ac77828502690a443c2496ebb7859b863cb92d73d5b75",
+  "map_sha256_form": "json.dumps(map, sort_keys=True, separators=(',', ':')), utf-8"
+ },
+ "3_per_level": {
+  "cell_subtype": {
+   "types_present": 98,
+   "types_with_ge20_cells_in_n_animals": {
+    "0": 1,
+    "1": 10,
+    "2": 10,
+    "3+": 77
+   }
+  },
+  "cell_subclass": {
+   "types_present": 14,
+   "types_with_ge20_cells_in_n_animals": {
+    "0": 0,
+    "1": 0,
+    "2": 0,
+    "3+": 14
+   }
+  }
+ },
+ "4_splits": {
+  "cell_subtype": {
+   "n_qualifying_of_100": 0,
+   "first_qualifying_seed": null
+  },
+  "cell_subclass": {
+   "n_qualifying_of_100": 98,
+   "first_qualifying_seed": 0,
+   "build": [
+    {
+     "animal": "RMB10",
+     "age": "E93"
+    },
+    {
+     "animal": "RMB03",
+     "age": "E43"
+    },
+    {
+     "animal": "RMB08",
+     "age": "E77"
+    },
+    {
+     "animal": "RMB05",
+     "age": "E62"
+    },
+    {
+     "animal": "RMB06",
+     "age": "E64"
+    },
+    {
+     "animal": "RMB12",
+     "age": "E110"
+    }
+   ],
+   "test": [
+    {
+     "animal": "RMB01",
+     "age": "E37"
+    },
+    {
+     "animal": "RMB04",
+     "age": "E54"
+    },
+    {
+     "animal": "RMB07",
+     "age": "E77"
+    },
+    {
+     "animal": "RMB11",
+     "age": "E110"
+    },
+    {
+     "animal": "RMB09",
+     "age": "E78"
+    },
+    {
+     "animal": "RMB02",
+     "age": "E42"
+    }
+   ]
+  }
+ },
+ "5_blockers": {
+  "cell_subtype": {
+   "#1": {
+    "seeds_failed_of_100": 10,
+    "cells_per_animal": {
+     "RMB01": 1394,
+     "RMB02": 326,
+     "RMB03": 367,
+     "RMB04": 12,
+     "RMB05": 0,
+     "RMB06": 0,
+     "RMB07": 0,
+     "RMB08": 0,
+     "RMB09": 0,
+     "RMB10": 0,
+     "RMB11": 0,
+     "RMB12": 0
+    }
+   },
+   "#101": {
+    "seeds_failed_of_100": 10,
+    "cells_per_animal": {
+     "RMB01": 476,
+     "RMB02": 131,
+     "RMB03": 230,
+     "RMB04": 7,
+     "RMB05": 0,
+     "RMB06": 0,
+     "RMB07": 0,
+     "RMB08": 0,
+     "RMB09": 0,
+     "RMB10": 0,
+     "RMB11": 0,
+     "RMB12": 0
+    }
+   },
+   "#102": {
+    "seeds_failed_of_100": 10,
+    "cells_per_animal": {
+     "RMB01": 870,
+     "RMB02": 113,
+     "RMB03": 318,
+     "RMB04": 14,
+     "RMB05": 0,
+     "RMB06": 0,
+     "RMB07": 0,
+     "RMB08": 0,
+     "RMB09": 0,
+     "RMB10": 0,
+     "RMB11": 0,
+     "RMB12": 0
+    }
+   },
+   "#103": {
+    "seeds_failed_of_100": 33,
+    "cells_per_animal": {
+     "RMB01": 472,
+     "RMB02": 11,
+     "RMB03": 106,
+     "RMB04": 3,
+     "RMB05": 0,
+     "RMB06": 0,
+     "RMB07": 0,
+     "RMB08": 0,
+     "RMB09": 0,
+     "RMB10": 0,
+     "RMB11": 0,
+     "RMB12": 0
+    }
+   },
+   "#104": {
+    "seeds_failed_of_100": 67,
+    "cells_per_animal": {
+     "RMB01": 421,
+     "RMB02": 10,
+     "RMB03": 12,
+     "RMB04": 2,
+     "RMB05": 0,
+     "RMB06": 0,
+     "RMB07": 0,
+     "RMB08": 0,
+     "RMB09": 0,
+     "RMB10": 0,
+     "RMB11": 0,
+     "RMB12": 0
+    }
+   },
+   "#105": {
+    "seeds_failed_of_100": 67,
+    "cells_per_animal": {
+     "RMB01": 113,
+     "RMB02": 19,
+     "RMB03": 18,
+     "RMB04": 0,
+     "RMB05": 0,
+     "RMB06": 0,
+     "RMB07": 0,
+     "RMB08": 0,
+     "RMB09": 0,
+     "RMB10": 0,
+     "RMB11": 0,
+     "RMB12": 0
+    }
+   },
+   "#106": {
+    "seeds_failed_of_100": 1,
+    "cells_per_animal": {
+     "RMB01": 220,
+     "RMB02": 64,
+     "RMB03": 64,
+     "RMB04": 29,
+     "RMB05": 0,
+     "RMB06": 0,
+     "RMB07": 0,
+     "RMB08": 0,
+     "RMB09": 0,
+     "RMB10": 0,
+     "RMB11": 0,
+     "RMB12": 0
+    }
+   },
+   "#107": {
+    "seeds_failed_of_100": 100,
+    "cells_per_animal": {
+     "RMB01": 23,
+     "RMB02": 0,
+     "RMB03": 0,
+     "RMB04": 0,
+     "RMB05": 0,
+     "RMB06": 0,
+     "RMB07": 0,
+     "RMB08": 0,
+     "RMB09": 0,
+     "RMB10": 0,
+     "RMB11": 0,
+     "RMB12": 0
+    }
+   },
+   "#108": {
+    "seeds_failed_of_100": 67,
+    "cells_per_animal": {
+     "RMB01": 283,
+     "RMB02": 14,
+     "RMB03": 17,
+     "RMB04": 1,
+     "RMB05": 0,
+     "RMB06": 0,
+     "RMB07": 0,
+     "RMB08": 0,
+     "RMB09": 0,
+     "RMB10": 0,
+     "RMB11": 0,
+     "RMB12": 0
+    }
+   },
+   "#109": {
+    "seeds_failed_of_100": 10,
+    "cells_per_animal": {
+     "RMB01": 582,
+     "RMB02": 326,
+     "RMB03": 203,
+     "RMB04": 2,
+     "RMB05": 0,
+     "RMB06": 0,
+     "RMB07": 0,
+     "RMB08": 0,
+     "RMB09": 0,
+     "RMB10": 0,
+     "RMB11": 0,
+     "RMB12": 0
+    }
+   },
+   "#110": {
+    "seeds_failed_of_100": 44,
+    "cells_per_animal": {
+     "RMB01": 144,
+     "RMB02": 21,
+     "RMB03": 3,
+     "RMB04": 1,
+     "RMB05": 0,
+     "RMB06": 0,
+     "RMB07": 0,
+     "RMB08": 0,
+     "RMB09": 0,
+     "RMB10": 0,
+     "RMB11": 0,
+     "RMB12": 0
+    }
+   },
+   "#111": {
+    "seeds_failed_of_100": 33,
+    "cells_per_animal": {
+     "RMB01": 127,
+     "RMB02": 12,
+     "RMB03": 208,
+     "RMB04": 5,
+     "RMB05": 0,
+     "RMB06": 0,
+     "RMB07": 0,
+     "RMB08": 0,
+     "RMB09": 0,
+     "RMB10": 0,
+     "RMB11": 0,
+     "RMB12": 0
+    }
+   },
+   "#112": {
+    "seeds_failed_of_100": 10,
+    "cells_per_animal": {
+     "RMB01": 254,
+     "RMB02": 63,
+     "RMB03": 95,
+     "RMB04": 11,
+     "RMB05": 0,
+     "RMB06": 0,
+     "RMB07": 0,
+     "RMB08": 0,
+     "RMB09": 0,
+     "RMB10": 0,
+     "RMB11": 0,
+     "RMB12": 0
+    }
+   },
+   "#12": {
+    "seeds_failed_of_100": 100,
+    "cells_per_animal": {
+     "RMB01": 0,
+     "RMB02": 0,
+     "RMB03": 0,
+     "RMB04": 0,
+     "RMB05": 0,
+     "RMB06": 0,
+     "RMB07": 0,
+     "RMB08": 0,
+     "RMB09": 0,
+     "RMB10": 565,
+     "RMB11": 4,
+     "RMB12": 12
+    }
+   },
+   "#15": {
+    "seeds_failed_of_100": 19,
+    "cells_per_animal": {
+     "RMB01": 0,
+     "RMB02": 0,
+     "RMB03": 0,
+     "RMB04": 0,
+     "RMB05": 0,
+     "RMB06": 0,
+     "RMB07": 5,
+     "RMB08": 8,
+     "RMB09": 2,
+     "RMB10": 79,
+     "RMB11": 30,
+     "RMB12": 258
+    }
+   },
+   "#2": {
+    "seeds_failed_of_100": 1,
+    "cells_per_animal": {
+     "RMB01": 1588,
+     "RMB02": 358,
+     "RMB03": 470,
+     "RMB04": 85,
+     "RMB05": 0,
+     "RMB06": 0,
+     "RMB07": 0,
+     "RMB08": 0,
+     "RMB09": 0,
+     "RMB10": 0,
+     "RMB11": 0,
+     "RMB12": 0
+    }
+   },
+   "#25": {
+    "seeds_failed_of_100": 44,
+    "cells_per_animal": {
+     "RMB01": 0,
+     "RMB02": 0,
+     "RMB03": 0,
+     "RMB04": 0,
+     "RMB05": 2,
+     "RMB06": 1,
+     "RMB07": 1,
+     "RMB08": 2,
+     "RMB09": 5,
+     "RMB10": 695,
+     "RMB11": 6,
+     "RMB12": 225
+    }
+   },
+   "#26": {
+    "seeds_failed_of_100": 100,
+    "cells_per_animal": {
+     "RMB01": 0,
+     "RMB02": 0,
+     "RMB03": 0,
+     "RMB04": 0,
+     "RMB05": 0,
+     "RMB06": 0,
+     "RMB07": 0,
+     "RMB08": 0,
+     "RMB09": 0,
+     "RMB10": 428,
+     "RMB11": 0,
+     "RMB12": 6
+    }
+   },
+   "#3": {
+    "seeds_failed_of_100": 10,
+    "cells_per_animal": {
+     "RMB01": 406,
+     "RMB02": 125,
+     "RMB03": 257,
+     "RMB04": 10,
+     "RMB05": 0,
+     "RMB06": 0,
+     "RMB07": 0,
+     "RMB08": 0,
+     "RMB09": 0,
+     "RMB10": 0,
+     "RMB11": 0,
+     "RMB12": 0
+    }
+   },
+   "#30": {
+    "seeds_failed_of_100": 100,
+    "cells_per_animal": {
+     "RMB01": 0,
+     "RMB02": 0,
+     "RMB03": 0,
+     "RMB04": 0,
+     "RMB05": 0,
+     "RMB06": 0,
+     "RMB07": 0,
+     "RMB08": 0,
+     "RMB09": 0,
+     "RMB10": 223,
+     "RMB11": 0,
+     "RMB12": 0
+    }
+   },
+   "#31": {
+    "seeds_failed_of_100": 10,
+    "cells_per_animal": {
+     "RMB01": 318,
+     "RMB02": 108,
+     "RMB03": 127,
+     "RMB04": 17,
+     "RMB05": 0,
+     "RMB06": 0,
+     "RMB07": 0,
+     "RMB08": 0,
+     "RMB09": 0,
+     "RMB10": 0,
+     "RMB11": 0,
+     "RMB12": 0
+    }
+   },
+   "#32": {
+    "seeds_failed_of_100": 1,
+    "cells_per_animal": {
+     "RMB01": 284,
+     "RMB02": 207,
+     "RMB03": 147,
+     "RMB04": 219,
+     "RMB05": 0,
+     "RMB06": 0,
+     "RMB07": 0,
+     "RMB08": 0,
+     "RMB09": 0,
+     "RMB10": 0,
+     "RMB11": 0,
+     "RMB12": 0
+    }
+   },
+   "#33": {
+    "seeds_failed_of_100": 1,
+    "cells_per_animal": {
+     "RMB01": 279,
+     "RMB02": 180,
+     "RMB03": 124,
+     "RMB04": 21,
+     "RMB05": 0,
+     "RMB06": 0,
+     "RMB07": 0,
+     "RMB08": 0,
+     "RMB09": 0,
+     "RMB10": 0,
+     "RMB11": 0,
+     "RMB12": 0
+    }
+   },
+   "#4": {
+    "seeds_failed_of_100": 10,
+    "cells_per_animal": {
+     "RMB01": 975,
+     "RMB02": 39,
+     "RMB03": 159,
+     "RMB04": 16,
+     "RMB05": 0,
+     "RMB06": 0,
+     "RMB07": 0,
+     "RMB08": 0,
+     "RMB09": 0,
+     "RMB10": 0,
+     "RMB11": 0,
+     "RMB12": 0
+    }
+   },
+   "#45": {
+    "seeds_failed_of_100": 10,
+    "cells_per_animal": {
+     "RMB01": 558,
+     "RMB02": 128,
+     "RMB03": 290,
+     "RMB04": 7,
+     "RMB05": 0,
+     "RMB06": 0,
+     "RMB07": 0,
+     "RMB08": 0,
+     "RMB09": 0,
+     "RMB10": 0,
+     "RMB11": 0,
+     "RMB12": 0
+    }
+   },
+   "#46": {
+    "seeds_failed_of_100": 20,
+    "cells_per_animal": {
+     "RMB01": 250,
+     "RMB02": 16,
+     "RMB03": 86,
+     "RMB04": 17,
+     "RMB05": 0,
+     "RMB06": 0,
+     "RMB07": 0,
+     "RMB08": 0,
+     "RMB09": 0,
+     "RMB10": 0,
+     "RMB11": 0,
+     "RMB12": 0
+    }
+   },
+   "#5": {
+    "seeds_failed_of_100": 44,
+    "cells_per_animal": {
+     "RMB01": 872,
+     "RMB02": 26,
+     "RMB03": 11,
+     "RMB04": 3,
+     "RMB05": 0,
+     "RMB06": 0,
+     "RMB07": 0,
+     "RMB08": 0,
+     "RMB09": 0,
+     "RMB10": 0,
+     "RMB11": 0,
+     "RMB12": 0
+    }
+   },
+   "#51": {
+    "seeds_failed_of_100": 100,
+    "cells_per_animal": {
+     "RMB01": 0,
+     "RMB02": 0,
+     "RMB03": 0,
+     "RMB04": 0,
+     "RMB05": 0,
+     "RMB06": 0,
+     "RMB07": 0,
+     "RMB08": 0,
+     "RMB09": 0,
+     "RMB10": 1,
+     "RMB11": 0,
+     "RMB12": 0
+    }
+   },
+   "#52": {
+    "seeds_failed_of_100": 100,
+    "cells_per_animal": {
+     "RMB01": 0,
+     "RMB02": 0,
+     "RMB03": 0,
+     "RMB04": 0,
+     "RMB05": 0,
+     "RMB06": 0,
+     "RMB07": 0,
+     "RMB08": 0,
+     "RMB09": 0,
+     "RMB10": 881,
+     "RMB11": 0,
+     "RMB12": 0
+    }
+   },
+   "#54": {
+    "seeds_failed_of_100": 33,
+    "cells_per_animal": {
+     "RMB01": 199,
+     "RMB02": 1,
+     "RMB03": 100,
+     "RMB04": 4,
+     "RMB05": 1,
+     "RMB06": 2,
+     "RMB07": 0,
+     "RMB08": 0,
+     "RMB09": 2,
+     "RMB10": 0,
+     "RMB11": 0,
+     "RMB12": 0
+    }
+   },
+   "#55": {
+    "seeds_failed_of_100": 1,
+    "cells_per_animal": {
+     "RMB01": 0,
+     "RMB02": 0,
+     "RMB03": 0,
+     "RMB04": 0,
+     "RMB05": 3,
+     "RMB06": 2,
+     "RMB07": 162,
+     "RMB08": 116,
+     "RMB09": 13,
+     "RMB10": 2671,
+     "RMB11": 354,
+     "RMB12": 542
+    }
+   },
+   "#56": {
+    "seeds_failed_of_100": 3,
+    "cells_per_animal": {
+     "RMB01": 1,
+     "RMB02": 0,
+     "RMB03": 1,
+     "RMB04": 3,
+     "RMB05": 1,
+     "RMB06": 4,
+     "RMB07": 11,
+     "RMB08": 22,
+     "RMB09": 0,
+     "RMB10": 619,
+     "RMB11": 20,
+     "RMB12": 17
+    }
+   },
+   "#6": {
+    "seeds_failed_of_100": 10,
+    "cells_per_animal": {
+     "RMB01": 410,
+     "RMB02": 351,
+     "RMB03": 185,
+     "RMB04": 0,
+     "RMB05": 0,
+     "RMB06": 0,
+     "RMB07": 0,
+     "RMB08": 0,
+     "RMB09": 0,
+     "RMB10": 0,
+     "RMB11": 0,
+     "RMB12": 0
+    }
+   },
+   "#61": {
+    "seeds_failed_of_100": 100,
+    "cells_per_animal": {
+     "RMB01": 0,
+     "RMB02": 0,
+     "RMB03": 0,
+     "RMB04": 0,
+     "RMB05": 0,
+     "RMB06": 0,
+     "RMB07": 0,
+     "RMB08": 5,
+     "RMB09": 2,
+     "RMB10": 347,
+     "RMB11": 2,
+     "RMB12": 2
+    }
+   },
+   "#62": {
+    "seeds_failed_of_100": 11,
+    "cells_per_animal": {
+     "RMB01": 126,
+     "RMB02": 5,
+     "RMB03": 198,
+     "RMB04": 25,
+     "RMB05": 0,
+     "RMB06": 0,
+     "RMB07": 0,
+     "RMB08": 0,
+     "RMB09": 0,
+     "RMB10": 0,
+     "RMB11": 0,
+     "RMB12": 0
+    }
+   },
+   "#64": {
+    "seeds_failed_of_100": 19,
+    "cells_per_animal": {
+     "RMB01": 0,
+     "RMB02": 0,
+     "RMB03": 0,
+     "RMB04": 0,
+     "RMB05": 0,
+     "RMB06": 0,
+     "RMB07": 3,
+     "RMB08": 3,
+     "RMB09": 3,
+     "RMB10": 860,
+     "RMB11": 75,
+     "RMB12": 56
+    }
+   },
+   "#65": {
+    "seeds_failed_of_100": 1,
+    "cells_per_animal": {
+     "RMB01": 0,
+     "RMB02": 0,
+     "RMB03": 0,
+     "RMB04": 1,
+     "RMB05": 1,
+     "RMB06": 1,
+     "RMB07": 16,
+     "RMB08": 25,
+     "RMB09": 11,
+     "RMB10": 2244,
+     "RMB11": 233,
+     "RMB12": 356
+    }
+   },
+   "#66": {
+    "seeds_failed_of_100": 1,
+    "cells_per_animal": {
+     "RMB01": 0,
+     "RMB02": 0,
+     "RMB03": 0,
+     "RMB04": 1,
+     "RMB05": 1,
+     "RMB06": 0,
+     "RMB07": 18,
+     "RMB08": 32,
+     "RMB09": 5,
+     "RMB10": 1410,
+     "RMB11": 28,
+     "RMB12": 86
+    }
+   },
+   "#7": {
+    "seeds_failed_of_100": 10,
+    "cells_per_animal": {
+     "RMB01": 1663,
+     "RMB02": 644,
+     "RMB03": 541,
+     "RMB04": 4,
+     "RMB05": 0,
+     "RMB06": 0,
+     "RMB07": 0,
+     "RMB08": 0,
+     "RMB09": 0,
+     "RMB10": 0,
+     "RMB11": 0,
+     "RMB12": 0
+    }
+   },
+   "#71": {
+    "seeds_failed_of_100": 19,
+    "cells_per_animal": {
+     "RMB01": 0,
+     "RMB02": 0,
+     "RMB03": 0,
+     "RMB04": 0,
+     "RMB05": 0,
+     "RMB06": 0,
+     "RMB07": 0,
+     "RMB08": 0,
+     "RMB09": 0,
+     "RMB10": 6774,
+     "RMB11": 2834,
+     "RMB12": 2654
+    }
+   },
+   "#73": {
+    "seeds_failed_of_100": 10,
+    "cells_per_animal": {
+     "RMB01": 172,
+     "RMB02": 114,
+     "RMB03": 142,
+     "RMB04": 9,
+     "RMB05": 0,
+     "RMB06": 0,
+     "RMB07": 0,
+     "RMB08": 0,
+     "RMB09": 0,
+     "RMB10": 0,
+     "RMB11": 0,
+     "RMB12": 0
+    }
+   },
+   "#74": {
+    "seeds_failed_of_100": 10,
+    "cells_per_animal": {
+     "RMB01": 388,
+     "RMB02": 116,
+     "RMB03": 74,
+     "RMB04": 19,
+     "RMB05": 0,
+     "RMB06": 0,
+     "RMB07": 0,
+     "RMB08": 0,
+     "RMB09": 0,
+     "RMB10": 0,
+     "RMB11": 0,
+     "RMB12": 0
+    }
+   },
+   "#75": {
+    "seeds_failed_of_100": 46,
+    "cells_per_animal": {
+     "RMB01": 1,
+     "RMB02": 11,
+     "RMB03": 0,
+     "RMB04": 1,
+     "RMB05": 2,
+     "RMB06": 42,
+     "RMB07": 0,
+     "RMB08": 0,
+     "RMB09": 0,
+     "RMB10": 19,
+     "RMB11": 0,
+     "RMB12": 0
+    }
+   },
+   "#76": {
+    "seeds_failed_of_100": 46,
+    "cells_per_animal": {
+     "RMB01": 0,
+     "RMB02": 11,
+     "RMB03": 1,
+     "RMB04": 1,
+     "RMB05": 2,
+     "RMB06": 22,
+     "RMB07": 0,
+     "RMB08": 0,
+     "RMB09": 0,
+     "RMB10": 108,
+     "RMB11": 0,
+     "RMB12": 0
+    }
+   },
+   "#77": {
+    "seeds_failed_of_100": 46,
+    "cells_per_animal": {
+     "RMB01": 0,
+     "RMB02": 0,
+     "RMB03": 0,
+     "RMB04": 1,
+     "RMB05": 1,
+     "RMB06": 32,
+     "RMB07": 0,
+     "RMB08": 0,
+     "RMB09": 0,
+     "RMB10": 752,
+     "RMB11": 0,
+     "RMB12": 0
+    }
+   },
+   "#79": {
+    "seeds_failed_of_100": 19,
+    "cells_per_animal": {
+     "RMB01": 0,
+     "RMB02": 0,
+     "RMB03": 0,
+     "RMB04": 0,
+     "RMB05": 0,
+     "RMB06": 0,
+     "RMB07": 0,
+     "RMB08": 0,
+     "RMB09": 0,
+     "RMB10": 932,
+     "RMB11": 2198,
+     "RMB12": 1166
+    }
+   },
+   "#8": {
+    "seeds_failed_of_100": 1,
+    "cells_per_animal": {
+     "RMB01": 9203,
+     "RMB02": 5735,
+     "RMB03": 3539,
+     "RMB04": 368,
+     "RMB05": 0,
+     "RMB06": 0,
+     "RMB07": 0,
+     "RMB08": 0,
+     "RMB09": 0,
+     "RMB10": 0,
+     "RMB11": 0,
+     "RMB12": 0
+    }
+   },
+   "#80": {
+    "seeds_failed_of_100": 19,
+    "cells_per_animal": {
+     "RMB01": 0,
+     "RMB02": 0,
+     "RMB03": 0,
+     "RMB04": 0,
+     "RMB05": 0,
+     "RMB06": 0,
+     "RMB07": 0,
+     "RMB08": 0,
+     "RMB09": 0,
+     "RMB10": 3443,
+     "RMB11": 1827,
+     "RMB12": 1323
+    }
+   },
+   "#81": {
+    "seeds_failed_of_100": 1,
+    "cells_per_animal": {
+     "RMB01": 0,
+     "RMB02": 0,
+     "RMB03": 0,
+     "RMB04": 0,
+     "RMB05": 0,
+     "RMB06": 49,
+     "RMB07": 12,
+     "RMB08": 18,
+     "RMB09": 6,
+     "RMB10": 1649,
+     "RMB11": 2701,
+     "RMB12": 1060
+    }
+   },
+   "#82": {
+    "seeds_failed_of_100": 19,
+    "cells_per_animal": {
+     "RMB01": 0,
+     "RMB02": 0,
+     "RMB03": 0,
+     "RMB04": 0,
+     "RMB05": 0,
+     "RMB06": 0,
+     "RMB07": 0,
+     "RMB08": 0,
+     "RMB09": 0,
+     "RMB10": 1206,
+     "RMB11": 2453,
+     "RMB12": 1486
+    }
+   },
+   "#83": {
+    "seeds_failed_of_100": 41,
+    "cells_per_animal": {
+     "RMB01": 0,
+     "RMB02": 0,
+     "RMB03": 0,
+     "RMB04": 0,
+     "RMB05": 0,
+     "RMB06": 0,
+     "RMB07": 0,
+     "RMB08": 0,
+     "RMB09": 0,
+     "RMB10": 0,
+     "RMB11": 1352,
+     "RMB12": 231
+    }
+   },
+   "#85": {
+    "seeds_failed_of_100": 19,
+    "cells_per_animal": {
+     "RMB01": 0,
+     "RMB02": 0,
+     "RMB03": 0,
+     "RMB04": 0,
+     "RMB05": 0,
+     "RMB06": 0,
+     "RMB07": 0,
+     "RMB08": 0,
+     "RMB09": 0,
+     "RMB10": 2208,
+     "RMB11": 3819,
+     "RMB12": 1126
+    }
+   },
+   "#87": {
+    "seeds_failed_of_100": 19,
+    "cells_per_animal": {
+     "RMB01": 0,
+     "RMB02": 0,
+     "RMB03": 0,
+     "RMB04": 0,
+     "RMB05": 0,
+     "RMB06": 0,
+     "RMB07": 0,
+     "RMB08": 0,
+     "RMB09": 0,
+     "RMB10": 1049,
+     "RMB11": 1531,
+     "RMB12": 647
+    }
+   },
+   "#88": {
+    "seeds_failed_of_100": 19,
+    "cells_per_animal": {
+     "RMB01": 0,
+     "RMB02": 0,
+     "RMB03": 0,
+     "RMB04": 0,
+     "RMB05": 0,
+     "RMB06": 0,
+     "RMB07": 0,
+     "RMB08": 0,
+     "RMB09": 0,
+     "RMB10": 22,
+     "RMB11": 272,
+     "RMB12": 129
+    }
+   },
+   "#89": {
+    "seeds_failed_of_100": 19,
+    "cells_per_animal": {
+     "RMB01": 0,
+     "RMB02": 0,
+     "RMB03": 0,
+     "RMB04": 0,
+     "RMB05": 0,
+     "RMB06": 0,
+     "RMB07": 0,
+     "RMB08": 0,
+     "RMB09": 0,
+     "RMB10": 657,
+     "RMB11": 876,
+     "RMB12": 381
+    }
+   },
+   "#9": {
+    "seeds_failed_of_100": 10,
+    "cells_per_animal": {
+     "RMB01": 900,
+     "RMB02": 434,
+     "RMB03": 127,
+     "RMB04": 3,
+     "RMB05": 0,
+     "RMB06": 0,
+     "RMB07": 0,
+     "RMB08": 0,
+     "RMB09": 0,
+     "RMB10": 0,
+     "RMB11": 0,
+     "RMB12": 0
+    }
+   },
+   "#91": {
+    "seeds_failed_of_100": 1,
+    "cells_per_animal": {
+     "RMB01": 73,
+     "RMB02": 76,
+     "RMB03": 48,
+     "RMB04": 96,
+     "RMB05": 0,
+     "RMB06": 5,
+     "RMB07": 0,
+     "RMB08": 0,
+     "RMB09": 1,
+     "RMB10": 7,
+     "RMB11": 0,
+     "RMB12": 0
+    }
+   },
+   "#93": {
+    "seeds_failed_of_100": 18,
+    "cells_per_animal": {
+     "RMB01": 1,
+     "RMB02": 0,
+     "RMB03": 0,
+     "RMB04": 1,
+     "RMB05": 0,
+     "RMB06": 5,
+     "RMB07": 6,
+     "RMB08": 3,
+     "RMB09": 4,
+     "RMB10": 94,
+     "RMB11": 29,
+     "RMB12": 59
+    }
+   },
+   "#94": {
+    "seeds_failed_of_100": 1,
+    "cells_per_animal": {
+     "RMB01": 343,
+     "RMB02": 88,
+     "RMB03": 146,
+     "RMB04": 18,
+     "RMB05": 0,
+     "RMB06": 4,
+     "RMB07": 0,
+     "RMB08": 0,
+     "RMB09": 0,
+     "RMB10": 7,
+     "RMB11": 3,
+     "RMB12": 0
+    }
+   }
+  },
+  "cell_subclass": null
+ }
+}

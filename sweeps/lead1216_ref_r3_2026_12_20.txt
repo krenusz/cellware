@@ -1,0 +1,3 @@
+# LEAD-1216-M5R: stage R3. Builds the reference object twice, then scores it once; the tag lead1216-r3-scoring-started marks the score.
+# This path selects the job lead1216_r3 of sweep.yml, which runs this same command itself. Never dispatched a second time once that tag exists.
+[experiments/results_lead1216/ref_r3.json] python -I -X utf8 experiments/lead1216_ref_r3.py run

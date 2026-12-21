@@ -160,3 +160,233 @@ Changes only the S1b convergence pilot rule. Everything else in v5 stands, inclu
   - Total: about 49 min for 50 sets × 4 chains × 2,200 sweeps on Actions (benchmark_core.json, pilot_amendment1). Measured with the full pilot bookkeeping (late window, three arms): about 195 s per set on one core of this PC, so about 41 min per gate on a 4-core runner.
 - **Code:** `lead1216_core.chain_stats` computes the statistics (test_chain_stats_matches_loops). `split_rhat` and `PilotSet.rhat` apply the same zero-variance rule (test_rhat_stuck_chains).
 - **Implementation clarification (not an amendment, Astra round 7):** if g has zero variance across clones (for example, only one label survives), `g_test` returns p = 1 and counts it as a non-rejection. Every replicate stays in the FPR denominator (test_g_test_zero_variance_is_non_rejection).
+
+## Amendment 2 (APPROVED rev 3 2026-12-17; Bence: "Yes, draft it", then "Approve, start R0"; Astra round 20: ready; route from Astra round 16; rev 1 applies Astra round 17, rev 2 Astra round 18, rev 3 Astra round 19)
+
+Replaces the readout. S1a stopped the lead on the deposited `predictions` label: its provenance cannot be shown to be clone-free (EXPERIMENT_LOG, S1a STOP and rescue review). That stop stands for `predictions`. This amendment registers a new readout, clone-free by construction, before any statistic on it. Everything else in v5 and Amendment 1 stands unless changed below. A/B/C (cortical_clone) are sealed and unspent; no look is authorised here.
+
+### Readout `ref_label`
+Each cell's type comes from a frozen nearest-centroid classifier built only from an independent reference atlas.
+- **Features are tracked by stable feature identifier, not by name. Everything below is saved with SHA256.**
+- **Exclusion list:** fixed before any query expression is read, from design metadata independent of the deposited cell table:
+  - lineage-barcode, vector and guide features;
+  - the perturbation target features listed in the published guide-library design (the authors' repository at the frozen SHA, or the paper's design table).
+- **Allowed sets:**
+  - R_allowed = the reference features minus the exclusions.
+  - D = R_allowed ∩ the query features. D comes from the query header only, with no expression values.
+- **Marker set M0:** ranked on the reference alone, before any query intersection.
+  - Data: build donors only, with each cell normalised over R_allowed.
+  - Rule: the top 50 features per type by one-vs-rest difference in mean transformed expression, taking the union across types.
+  - Ties: broken by ascending feature identifier.
+  - M0 is frozen and is the denominator of the R4 overlap check.
+- **Classifier features F:** M0 ∩ D. F is used for validation, the frozen object and labelling.
+- **Per-cell transform (reference and query alike):**
+  - exclusions are applied first;
+  - the cell total is taken over D;
+  - values are scaled to counts / total × 10⁴, then log1p, within the cell;
+  - then restricted to F.
+- **Classifier:** one centroid per reference type, the mean of transformed build-donor reference cells, centred by the build-donor feature means. A query cell, after the same centring, takes the type with the highest cosine similarity.
+  - **Ties:** the lowest index in the frozen dictionary wins.
+  - **Zero vector:** a cell whose total over D is zero, or whose centred vector on F has zero norm, gets a fixed fallback type, the most frequent build-donor type. The number of such cells is reported on train. A centroid with zero centred norm stops R3.
+  - **No reject option:** every cell gets a label, so eligibility never depends on held-out expression.
+- **Inputs:** one expression row and the frozen reference object. No clone ID, batch, guide, deposited label, latent coordinate (obsm) or graph is read, and nothing is fitted on the query.
+- **Clone-blindness tests:**
+  - Permuting or deleting every obs column leaves all labels unchanged.
+  - A cell gets the same label alone as in any batch.
+  - The labelling function's signature accepts only (row, reference object).
+- **Eligibility:** clones with ≥3 cells in the merged file. This uses obs only and is unchanged from S0; covariates are unchanged. The recovered fraction for the S1c battery is recomputed under `ref_label` (labelled cells / clone size).
+
+### Stages before S1b (any stop closes the lead with no look)
+- **R0, reference choice (Bence approves):**
+  - **Criteria:** published and open; same tissue and an overlapping developmental window; a different study with disjoint donors; a published cell-type dictionary with at least two levels; per-cell counts with donor IDs; size stated before download.
+  - **Selection:** the lookup lane lists every candidate meeting the criteria, unfiltered. Opus ranks them and Bence picks.
+  - **Frozen here:** accession, file, SHA256, both dictionary levels (fine, and the single predetermined fallback level) with the fine → fallback map. Stop if no candidate meets the criteria.
+- **R1, sealed readers and structural recount:**
+  - Register `cortical_clone` before any A/B/C count, with refusal tests:
+    - in `sealed.py` HELDOUT_READERS, naming each reader script and function;
+    - in `test_oracle.py` PARTITION_COUNTS.
+  - Each downloaded file's SHA256 is verified against the frozen value before use.
+  - Fix `lead1216_s1.py`: filter to train by default before decoding any obs category or expression row; no hard-coded target identifier; redacted printing. Add a refusal test showing that sealed rows cannot be decoded outside the oracle.
+  - The oracle returns eligible clone counts per batch × stage stratum for A and A+B, from obs only. Stop if A < 501. The S1a counts, which were computed outside the oracle, are not used.
+- **R2, expression provenance:**
+  - **Pass condition:** affirmative evidence that links this deposited file's X to a documented matrix produced without clone information. Either the authors' code writes this file's X, or the methods or the deposit text name this file's X, and that matrix is raw per-cell counts or a documented per-cell transform of them, with no model correction, integration, denoising or imputation. Generic methods text that does not name this matrix is not enough.
+  - **Documented transform:** it is inverted to counts before the registered transform is applied. The inversion must give non-negative integers exactly on train rows, or R2 stops.
+  - **Supporting check only:** train rows are read (partition filter applied before decoding) to confirm that values are non-negative integers, or that they invert exactly to integers. Integers alone do not pass.
+  - Stop if the evidence is missing or unresolved, even when the integer check passes.
+- **R3, classifier built and validated on the reference only:**
+  - **Feature sets:** M0 and F are formed as in the readout section (the query header is read, with no expression values), so validation uses the same features F as labelling. M0 is re-derived on the build donors of whichever split is used.
+  - **Donor split:** half of the reference donors build the classifier and half test it. Seeds 0, 1, …, 99 are tried in order, and the first split in which every type at the level being scored has ≥20 cells on both sides is used. If none qualifies at the fine level, the fallback level is used. Stop if none qualifies there either.
+  - **Markers, means and centroids** come from build donors only, by the rules in the readout section.
+  - **Score:** balanced accuracy on the test donors.
+    - Pass at the fine level if ≥0.70. Otherwise score the fallback level once, with its own split by the same rule. Stop if that also fails.
+  - **Frozen object:** the build-donor object at the passing level (it is not rebuilt), with its SHA256.
+- **R4, label train cells (Actions) and readout gate (H21):**
+  - **Feature overlap:** stop if |F| < 0.70 · |M0|. This is fixed at R3 from headers and checked again here.
+  - **Labelling:** train cells only.
+  - **H21 items 1 and 4, reported from train:**
+    - the label distribution;
+    - the per-clone composition;
+    - the carriers, defined as eligible clones with ≥2 distinct labels.
+    - **Carrier sufficiency:** stop if fewer than 300 train carriers. Homogeneous clones also contribute to G through their conditional log-score differences, so this is a diversity safeguard, not a statement that only mixed clones carry G. The threshold is fixed here, before labelling.
+    - **Reported at S1c:** per-clone gains g_c by composition class (homogeneous vs mixed) and their concentration (the share of G from the top 10% of clones).
+  - **Rare merge:** <1% per fold, unchanged. At least 3 levels must remain on train, else stop. This is a conservative choice; three-way terms do not strictly need three labels.
+  - **H21 item 3 (the statistic varies with the model), frozen now:**
+    - **Generator:** the Amendment 1 rev 1 synthetic generator with K and frequencies from R4's full-train mapping, and the clone count equal to the train scoring set. That count is used directly; no further 20% tuning subset is set aside in the simulation.
+    - **Arms:**
+      - M2, with W = 0;
+      - M3 along one W direction, at scales 0.5 and 1.0. The direction is built as follows: NumPy `default_rng(23261216)` draws independent standard normals over the full K×K×K tensor; the tensor is averaged over all six index permutations, each axis is projected onto the sum-to-zero subspace, and the result is scaled to unit Frobenius norm. The tensor's SHA256 is frozen before any simulation.
+    - **Replicates:** 100 per arm, with seeds 24261216 + 1000·arm + i.
+    - **Fit:** λ = 1 for both M2 and M3, then the full pipeline and `g_test()`.
+    - **Pass:** each M3 scale beats M2 on G by a one-sided Mann-Whitney test at p < 0.01, and the median G at scale 1.0 is above the M2 95th percentile. Otherwise stop.
+  - **Descriptive only, not gates:**
+    - agreement with the deposited labels on train cells;
+    - the within-clone identity rate against its within-batch permutation, as in S1a.
+  - **Frozen here, with SHA256:** one full-train rare mapping (levels with <1% of all train cells merge into "rare") and its post-merge frequencies. These are used only by the H21 simulation and R5. Scoring in S1b–S1d keeps v5's fold-specific mappings.
+- **R5, D/M/Q re-validation at the new dimensionality:**
+  - **Unchanged from Amendment 1 rev 1:** the script `lead1216_gateval.py`, rule "D_M_Q", the five arms, the acceptance criteria (stationary ≤3 fails of 30, production at sweep 1 ≥27, planted bias ≥24) and the integrity check.
+  - **Generator, set from train only:** K and rare shares from the R4 frozen frequencies; the clone count is the R1 oracle A eligible count; batches as in R1.
+  - **Frozen before dispatch, with its SHA256 in the config:** the full generator configuration.
+  - **Gates:** 30 fresh gates with set seeds 22261216 + 1000·(g+1) + i. The config records `readout` "ref_label", so earlier gate files fail the configuration check. Output goes to `results_lead1216/gateval3/`.
+  - If acceptance fails: back to Astra with the numbers; no S1b runs.
+
+### Then, unchanged
+- λ is re-tuned on the new labels by the same tuning-subset rule (20% of train clones, seed 0, stratified by batch), then frozen.
+- S1b, S1c and S1d run as in v5 with Amendment 1, on `ref_label`:
+  - the confound battery stays at S1c;
+  - power and MDE80 are recomputed at S1d at the R1 oracle counts;
+  - the stops are as registered: FPR > 0.05; the train rule on p, G and G excluding 3-cell clones; power < 0.80 at A with half the train gain.
+- The look plan is unchanged and not authorised.
+
+### What carries over and what does not
+- **Carries over:** the estimator core and its selftests; the Amendment 1 pilot rule and its code; the synthetic evidence, as evidence about its generator.
+- **Not carried over:**
+  - the S1a counts, which are redone through the oracle;
+  - the gate calibration at K 11, which is redone at R5;
+  - the S1a label diagnostics on `predictions`, which are descriptive only, and no number from them enters this amendment.
+
+### Approvals needed (each separate)
+- The R0 reference pick and its download, with the size stated.
+- The merged-file X for train rows: the 3.46 GB GEO file, read on Actions or stored on a non-system drive.
+- Actions compute for R4, R5 and S1b–S1d.
+- Commit of the R1 oracle registration and the script fixes.
+
+### Limits
+- `ref_label` measures similarity to an external dictionary, not the deposited annotation. Types absent from the reference are absorbed by the nearest centroid.
+- Misclassification can be correlated within clones, through shared batch, cell quality, perturbation or state. Such correlated error can add apparent higher-order structure, and residual confounding is not excluded. The covariates, the S1b null and the S1c battery address part of this, not all of it.
+- Siblings share expression through shared lineage and environment. That is part of the question, not a leak in the label; separating lineage from shared environment is outside this test.
+
+## Amendment 3 (APPROVED rev 1 2026-12-17; Bence: "1" = draft it, then "1" = approve and run the R0 check; Astra round 24: ready; route from Astra round 22; rev 1 applies Astra round 23)
+
+### Why
+- R0 metadata check (EXPERIMENT_LOG 2026-12-17): one candidate, the control donors of the 2026 cortex multiome atlas (CELLxGENE 0df5d172-5888-4cec-9a96-e637636bbfef), passes C1, C2, C4 and C6, and C5 provisionally (raw counts present, whole-number check pending).
+- C3 ("a different study with disjoint donors") cannot be verified for any candidate. The query publishes no donor list, tissue bank or collection site: its methods give only an institutional ethics approval and an acknowledgement for sample transfer. Disjointness can therefore be neither shown nor excluded, for this or any other reference.
+- What C3 is for: the reference label must not carry clone information and must not be fitted to the query's cells. Donor identity by itself does neither. The reference has no clone or lineage labels, the classifier is built and validated on reference donors only (R3), and query cells never enter the build.
+
+### Change: C3 is replaced by C3′ (all four must hold, each with a cited source; applied the same way to every candidate)
+- This explicitly relaxes donor independence: C3′ guards clone-blindness and independence from query cells, not donor disjointness.
+- **(a) Different study:** a separate deposit by a different author group, with no shared sample accession (no query GSM, and no sample of the query series, in the reference's deposit records).
+- **(b) Documented reference procurement, no identified collection link:** the reference's methods name its tissue source, and nothing found in either paper or deposit links the two collections. Missing query information is not treated as evidence of separate procurement.
+- **(c) Different cells and processing:** positive evidence (the reference's methods and deposit records) that its cells come from its own tissue processing and library preparation, not from query samples or libraries. Column names alone do not pass.
+- **(d) No lineage information:** the reference deposit has no clonal ancestry identifiers (clone, barcode or lineage-tracing fields) and none is used. Derived annotations other than the two frozen levels (for example lineage-subset or cluster groupings) are excluded from classifier inputs.
+- Possible donor overlap is not excluded under C3′. It is recorded as a limit (below).
+
+### Verification for the candidate (done at R0, recorded in the log)
+- (a): reference collection and dataset records vs GSE284197 sample list; any shared accession → C3′ fails.
+- (b): query methods (approval only, no bank named; sample-transfer acknowledgement) vs reference methods (named national fetal tissue bank, two UK centres, ethics references); quotes and URLs in the log (lookup 20261217-193237).
+- (c): reference methods on tissue processing and library preparation, quoted with URL.
+- (d): reference obs column list (r0_meta.json): no clonal ancestry fields; the lineage-subset flag and the cluster columns are excluded from inputs.
+
+### Pick-time freezes for this candidate (Astra round 22: no amendment needed; stated here so they are fixed before any expression read)
+- **Donor filter:** reference cells with CELLxGENE `disease` == normal only (15 donors). Other donors are dropped on load, before any feature, marker or centroid step.
+- **Levels:** fine = `author_cell_type` (15 types); fallback = `cell_class` (9 types); the fine → fallback map is the deterministic one in the deposit (nests exactly), frozen as a table with its SHA256 before download.
+- **Odd donor count in R3:** donors sorted by identifier; split seed s uses `numpy.random.default_rng(s).permutation`; the first ceil(n/2) donors (8 of 15) build, the rest (7) test.
+- **File:** the dataset's H5AD asset, https://datasets.cellxgene.cziscience.com/f16c25da-15bd-46a4-9a3f-17093f27a2f1.h5ad, 1,569,658,860 bytes as listed. The byte count is checked on download, and the SHA256 is frozen immediately after the approved download, before any analysis.
+- **Counts:** `raw/X` is the count source. The R0 count criterion passes only if raw/X values on the retained (normal-donor) rows are finite, non-negative whole numbers (checked once after download, before R3; stop otherwise). This reference check complements R2, which covers the query file.
+
+### Unchanged
+- Everything else in Amendment 2 (R1–R5, then S1b–S1d), the look plan (not authorised) and A/B/C sealed and unspent.
+
+### Added limit
+- A query donor could also be a reference donor. The reference carries no clone identity, but shared donor effects can interact with cell state and produce correlated classification errors that resemble higher-order structure. Batch × stage covariates and the S1c battery address part of this; adjustment cannot guarantee removal.
+
+## Amendment 4 (rev 5, APPROVED 2026-12-19, Bence: "Approve rev 5"; IN FORCE; Bence: "go 1-3" on Astra round 32 steps 1-3; route from Astra round 32; rev 1 applies Astra round 33, rev 2 round 34, rev 3 round 35, rev 4 round 36, rev 5 round 37 (Astra: otherwise ready))
+
+### Why
+- R2 stopped on the deposited query X: GEO describes its counts as processed with a model-based ambient-removal tool, and no export writer for the merged object was found (Astra round 27). The three alternative routes are empty: no uncorrected layer or raw group, no submitted BAM, no sample files (r2c_routes.json). In the public third-batch runs, 0 of the first 100,000 reads per run match any train human barcode (r2d_pilot.json, train-only result). That is strong evidence against usable public human reads; why they are absent is not established (Astra round 31). Human raw data sit only under controlled access, which an unaffiliated individual cannot apply for.
+- The macaque cells have public raw reads: 5 GEX runs in PRJNA1197574, paired FASTQ with a barcode+UMI read, 103.8 GB in total (Astra round 29). The first-batch lanes are macaque-dominant with normal depth; the third-batch lanes hold 984 macaque cells.
+- Under the registered join (merged `unique_clone` → clones index) no macaque cell has a clone. The merged key spells the macaque donor token as `PCD<n>` where the clones index has `E<n>`. The authors' public code rewrites the `individual` token from `E` to `PCD` (Pollen-lab/perturbTF@618fa1d, preprocessing/refmap2_SCVI_targeted.py line 81, `.str.replace('E', 'PCD', regex=False)`; also refmap3 cell 46 line 4). This supports the inverse rewrite on donor tokens; it does not by itself make the clone-key mapping one-to-one (L1 below).
+- **Exposure disclosure:** the oracle's unregistered audit join (PCD→E) has already returned eligible macaque clone counts: train 555, A 277, B 279 (counts only, from obs). No A/B/C label, prediction or outcome statistic has been computed or saved, and no A/B/C expression has been read. Two procedural incidents touched A/B/C rows without outcome exposure, and both rulings keep A/B/C sealed and unspent: (1) 2026-12-17, S1a unit counts and in-memory label decoding outside the oracle; (2) 2026-12-19, the round-31 all-cell id + species match. Neither enters any decision. The counts are used here only for feasibility.
+- **A-only failure recorded:** with macaque cells, A = 277 < 501, so the registered A-only confirmation cannot be met. This amendment does not lower the floor.
+
+### Change M1: scope
+- The query is restricted to cells whose merged-obs species is macaque. Human cells are dropped on load, before any feature, count or label step.
+- The question is unchanged: within-clone fate sharing, M3 against M2 by the registered G statistic. It now refers to macaque cortical progenitor cultures.
+
+### Change M2: registered join, with acceptance checks before any count is used
+- **Join:** in the merged clone key, the token `PCD<n>` immediately before `#` is rewritten to `E<n>` (regex `PCD(?=\d+#)` → `E`). The rewritten key is then matched to the clones index, as before.
+- **L1, source support + parser:** quote the authors' code lines at the pinned revision that perform the rewrite, with their direction and the donors they apply to (URL + line). The rewrite is done by an anchored donor-token parser (the token between the start of the donor field and `#`, `PCD<digits>` only), never a free substring replace. Stop if the code does not show a token rename, or if any key fails to parse.
+- **L2, injective mapping (oracle, counts only):** (a) the clones index has a unique key; (b) distinct original merged keys map to distinct rewritten keys; (c) everything after `#` is unchanged; (d) the inverse rewrite (`E<n>` → `PCD<n>`) round-trips every rewritten key; (e) no clones-index entry receives cells under both spellings; (f) no rewritten key matches an entry whose donor token or species differs from the key's own; (g) every clone keeps its existing A/B/C assignment. Report the unmatched keys per partition (count only). Zero tolerance: any failure or ambiguity stops.
+- **L3, species consistency (oracle, counts only):** every cell joined through a rewritten key has merged species macaque. Every cell joined without a rewrite keeps the registered result (human counts unchanged: train 3,575, A 1,789, B 1,787). Stop on any mismatch.
+- **L4, recount (oracle, counts only):** eligible macaque clones (≥3 cells) per partition and per batch × stage stratum for A, B and A+B. Stop if A+B < 501.
+- The `cortical_clone` partitions are unchanged; clones keep their existing A/B/C assignment.
+
+### Change M3: confirmation partition (H13 union)
+- The planned confirmatory look, still not authorised, moves prospectively from A to the union A+B. C stays in reserve and unspent.
+- S1b null sets and S1d power use the A+B stratum counts. Power at the A count is reported alongside. Every calibration, convergence pilot and R5 re-validation that was sized at A is re-sized at the A+B count.
+- The S1d continue rule becomes: power ≥0.80 at A+B with half the train gain.
+- The look itself still needs Bence's separate, named approval; passing S1d does not authorise it.
+
+### Change M4: counts from public reads, train cells only
+- **Source:** the 5 public GEX runs. Reads are streamed per run, and no FASTQ is kept beyond the job.
+- **Tool and reference, frozen before the benchmark:** a pseudo-aligner + barcode/UMI counter (kallisto|bustools, versions pinned) against the macaque genome annotation (release pinned, SHA256 of the index recorded). Output: raw per-cell UMI counts, with no correction, denoising, integration or imputation (the R2 rule).
+- **Cell selection:** the barcode whitelist for each run is the 16-bp barcodes of **train** macaque cells in that run's library, taken from the merged obs ids after the train filter. All 5 runs are processed, third-batch lanes included. A and B cells are not quantified until an authorised look, which uses the same frozen pipeline and failure handling, with no later filtering or rerun. Clone ids are never inputs to quantification.
+- **Whitelist-independence:** exact library + barcode matching only. No whitelist-dependent barcode correction, no cell calling, no empty-droplet fit and no ambient estimate. UMI deduplication is per cell. A synthetic test (planted reads, two whitelists of different composition that share a cell set) must give identical counts for the shared cells before the benchmark; stop if it fails.
+- **Benchmark first (Actions, Bence's OK):** one run on a standard runner, recording peak memory, disk and runtime. Stop if a run cannot complete within 6 h, 14 GB of disk and 16 GB of memory with streaming, and no per-lane split solves it.
+- **Order and clones across libraries:** exact barcode matching is done before any expression processing. A clone whose cells span libraries keeps all its matched cells. Cells within a clone stay exchangeable (the registered joint, conditionals and Gibbs updates are unchanged): library enters only as clone-level covariates in the baseline h_k(x), the fraction of the clone's cells in each library with one reference library dropped. For stratification the clone is assigned to the library holding most of its cells (ties to the lower library index). Frozen before the benchmark.
+- **At confirmation:** a linkage failure (fewer than 90% of the confirmation whitelist barcodes with ≥1 UMI in any populated confirmation lane) invalidates the look. No filtering, no rerun, and no reclaiming of partitions.
+- **Linkage check on train (feasibility floor):** the fraction of train whitelist barcodes with ≥1 UMI is reported per populated lane, with each lane's zero-UMI rate and UMI-depth distribution. Stop if below 0.90 in any lane that holds train macaque cells.
+
+### Change M5: readout reference valid for macaque
+- `ref_label` keeps the Amendment 2 design (frozen nearest-centroid classifier; R3 donor-held-out validation; balanced accuracy ≥0.70 at the fine level, else the single fallback level). It is rebuilt on one of two routes, picked and frozen before any query expression is read:
+  - **(i) macaque reference:** an open, annotated macaque developing-cortex atlas with raw counts, per-cell labels at two levels and donor ids (GSE226451 is the candidate, pending metadata qualification and Bence's download OK). Criteria C1, C2 and C4–C6 of R0 and C3′ of Amendment 3 apply unchanged.
+  - **(ii) human reference with a frozen one-to-one ortholog map:** the current reference (CELLxGENE 0df5d172 normal donors), with features mapped through a one-to-one ortholog table frozen with its SHA256. It is validated on an independent annotated macaque set at balanced accuracy ≥0.70 against that set's labels, mapped to the reference levels by a table frozen before scoring.
+- Route (i) is preferred when it qualifies. The route is picked and frozen before any scoring, with no switch after a validation failure: if the frozen route fails R3, the macaque route stops.
+- R0 criteria and C3′ apply to the independent validation set of route (ii) as well.
+- **Donor rule (R3, both routes):** donor means an independently identified animal. A biological replicate qualifies only where published metadata explicitly establishes animal identity and links every sampled region and library to that animal. All samples from one animal stay on one side of validation. Unresolved identity fails C5. Route (ii) cannot use a dataset that failed this rule as its validation set; it needs a separately qualifying one.
+- Every retained reference count matrix is verified as raw integers in full, not on a sample (the R1 check read 3,000 rows only).
+- **Recorded limit:** the reference is in vivo tissue; the query is a culture. A pass on reference donors cannot establish accuracy on cultured cells.
+
+### Stage order after approval (any stop closes the macaque route with no look)
+1. L1–L4 (oracle and code reading).
+2. M5 reference qualification (metadata), then download on Bence's OK; route frozen; R0 freezes and SHA256.
+3. R3 on the reference, before any query quantification.
+4. M4 synthetic whitelist test, benchmark, then train quantification (Actions, Bence's OK).
+5. R4 on train with carrier sufficiency ≥300 train carriers (eligible clones with ≥2 distinct labels) and the H21 gate; R5 D/M/Q re-validation with the clone count = the A+B oracle count.
+6. λ re-tune on the registered 20% train tuning subset, then S1b (FPR ≤0.05 at A+B size), S1c (train rule: p < 0.05, G > 0, G excluding 3-cell clones > 0) and S1d (power ≥0.80 at A+B with half the train gain; also reported at A).
+
+### Kept from earlier amendments, restated for the macaque query
+- 20% train tuning subset for λ; rare-label merging fold-local; at least 3 label levels after merging, else stop.
+- Every A+B batch × stage stratum must have train support (≥1 eligible train clone); stop otherwise.
+- **Donor and library dependence:** before calibration, establish donor × library incidence and whether clones span libraries, using oracle structural counts. Preserve donor and library dependence separately when they are crossed. S1b and S1d simulate both shared offsets (donor and library), preserving the observed membership and the A+B stratum sizes. Variance components use the registered method of moments; a frozen sensitivity run repeats S1b with each component doubled, and its FPR is reported. The variance components are estimated jointly by a crossed-effects moment estimator. Each whole clone belongs to exactly one donor × library cell (its donor and its majority library), for variance estimation and for the simulated shared offsets; its composition covariates stay in h_k(x). M2 is refit on train within each populated cell; the per-cell coefficient estimates are decomposed by Henderson method III (ANOVA-type moment equations for crossed random effects) into donor, library and residual components. The expected moment equations include the estimation-error covariance of the per-cell estimates (from their fitted covariance matrices) before solving, and the solved components are floored at 0. Before calibration: the moment equations must be full rank and every per-cell coefficient and fitted covariance matrix finite; a synthetic recovery test on the observed incidence, with the planted variances, generator and seeds frozen before simulation, must give, for each strictly positive planted component, a median unfloored estimate within 75–125% of truth across 200 independent sets, else stop. Identifiability needs ≥2 units per component, ≥2 populated cells within at least one unit of each component, and a donor × library incidence that is not fully confounded (no component is a relabelling of the other). Stop on confounding, non-identifiability or a required stratum without train support. The gate is overall FPR ≤0.05; FPR by library is descriptive only.
+
+### Unchanged
+- The estimator core, the Amendment 1 pilot rule, the Amendment 2 R-stages as written except where named above, Amendment 3 C3′, the look plan (not authorised) and A/B/C sealed and unspent.
+
+### Added limits
+- The answer concerns macaque cells only. The human cells, the majority of the deposit, stay out of reach.
+- The A+B counts were seen before this amendment (feasibility only, disclosed above).
+- Train holds 555 eligible macaque clones, so the 300-carrier safeguard may stop at R4.
+- H18: a retro is due before Amendment 5; one runs before this amendment is approved (RETRO_2026-12-19).
+
+## Amendment 5 (APPROVED 2026-12-20, Bence: "Approve both"; IN FORCE; from Astra round 41)
+
+Why: the frozen macaque reference (GSE226451) carries gene names only, with no stable identifiers, and M4 left the annotation release open. Written before the annotation file was opened and before any marker, centroid or score.
+
+- **Query annotation (completes M4):** NCBI RefSeq release 103, GCF_003339765.1, every file pinned by SHA256. The reference paper names this release. Its public files are dated 2022-09-30, and whether they differ from the first release of 103 is not checked.
+- **Stable identifier:** the numeric GeneID. Each reference name maps to one GeneID by exact match, else after changing underscore to hyphen. A numeric suffix is never guessed. The map must be one-to-one over all genes.
+- **R_allowed** = the reference genes with such a match, minus the exclusions. Every other gene is removed and counted. The removal uses names and the annotation only, no expression.
+- **Review trigger:** below 95% of reference genes mapped, stop. At or above, the counts still go to Astra and Bence before the map is frozen.
+- **D** = the exact feature list the frozen counter index can emit, less the exclusions. M0 is still ranked on the reference alone and stays the denominator of the overlap check.
+- **Reads:** exonic (spliced transcript) only. No equal splitting of multi-mapped reads, so counts stay whole numbers.
+- **Recorded limit:** the reference may have counted intronic reads too (not stated by its authors), so its profiles may differ from the query for a technical reason.
+- Unchanged: everything else in Amendments 1-4; the look is not authorised; A/B/C sealed and unspent.
