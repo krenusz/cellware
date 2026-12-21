@@ -17249,7 +17249,7 @@ Practice: one repeat, at most 5 MB, no change of limits; registered script uncha
 - No label joined to a count, no score, cortical_clone A/B/C sealed.
 
 ## LEAD-1216-B8: steadier download for the counting step, same library, same matrix hash (pre-registered 2026-12-21, Amendment 10 of PREREG_LEAD1216.md)
-- **Status:** in force, run started after this commit. Bence, 2026-12-21: "Approve both" = drafting with local tests; then "Approve all three" = Amendment 10 in force, commit and push of six files, and one run of this test with its downloads.
+- **Status:** in force; run once, pass (result below). Bence, 2026-12-21: "Approve both" = drafting with local tests; then "Approve all three" = Amendment 10 in force, commit and push of six files, and one run of this test with its downloads.
 - **Script:** experiments/lead1216_stageb_fast2.py. It runs lead1216_stageb_fast.py and lead1216_stageb_bench.py (both pinned by hash) and replaces three things only: how the byte ranges are shared between connections, what is recorded, and the memory estimate. Mapping, sort and count commands are those of LEAD-1216-B7.
 - **Question:** what the 69 repeated requests of B7 were, and whether the same 12 connections, shared better, reach 41,873 read pairs a second over the whole counting step (streaming to matrix).
 - **Library:** E65-2019A_Motor_2, SRR27942626, as in B6 and B7.
@@ -17258,3 +17258,16 @@ Practice: one repeat, at most 5 MB, no change of limits; registered script uncha
 - **Serves:** C12 CLOSED (LEAD-1216, independent validation of the reference classifier, PREREG_LEAD1216.md Amendment 8).
 - **Practice:** one run, pass rule fixed before; public result holds totals, times and exit codes only.
 - **Compute:** GitHub Actions, one job, time limit 120 minutes (the script itself 105), expected 10 to 30 minutes.
+
+### LEAD-1216-B8 result (2026-12-21): pass, same matrix; the largest library still does not fit in time
+- **Run:** https://github.com/krenusz/cellware/actions/runs/50880254054 (one run, commit fd81ee1, job about 15 minutes).
+- **Verdict:** pass. Matrix SHA256 a493db657e0cba391a214443eff64ca0b81d7d81963d48cecb2d0af2a09c545f, the same as in LEAD-1216-B6 and B7. 27,280,171 read pairs, 10,606,424 kept, 985 of 985 cells. The made-up reads and the Linux memory readings passed.
+- **Speed:** 731.2 s for the reads (1,087.5 s in B7, 2,355.4 s in B6); 37,116 read pairs a second over all counting stages, against 41,696 needed at the measured setup time.
+- **Largest library, registered estimate:** 5.39 h (limit with margin 4.8), 10.2 GB disk (11.2), 6.7 GB memory (12.8). Memory and disk now fit, hours do not, so by Amendment 10 the long run is **not proposed**.
+- **What the repeated requests were:** no HTTP refusal and no 429 or 503. 45 counted failures of 165 allowed: 25 times no byte for 20 s (18 while reading, 7 while waiting for an answer), 10 connections refused (7 of them in the first second, when all 12 opened together), 10 cut while reading or asking. 47 connections closed by the archive while at rest and 2 replaced as too slow, not counted as failures.
+- **Where the time went:** mean busy connections 5.1 of 12. Six minute bins recorded under 20 MB. Bytes are attributed at request completion. Ordered-part blocking is plausible, but request concurrency throughout the gaps and the cause remain unresolved.
+- **File:** experiments/results_lead1216/stageb_fast2_2026-12-21.json, SHA256 516ea25b75a22da77a1ec1aff29b0c80ad14d0bb67d2a732a7d07530120d349f.
+- **Second public copy (headers only, no read data):** all 26 runs also exist in the archive's own .sra format on open cloud storage, 369 GB in all, largest 37.0 GB.
+- **Review:** supervisor round 91 confirmed the pass and that the long run is held.
+- **Next, proposed:** draft Amendment 11: read from that copy in row blocks, same hash gate on the test library; a second try at the present source is the fallback.
+- No label joined to a count, no score, cortical_clone A/B/C sealed.

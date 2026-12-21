@@ -1,0 +1,984 @@
+{
+ "script_sha256": "49b2f6a6643782e8b33403d33cb1626f14663bda1eec2ef2ba5d1fb1e2ad5e25",
+ "library": "E65-2019A_Motor_2",
+ "layout": "0,0,16:0,16,28:1,0,0",
+ "python": "3.12.16",
+ "run": "50880254054",
+ "cores": 4,
+ "verdict": "pass",
+ "index_bytes": 134421660,
+ "downloads": {
+  "annotation.gtf.gz": {
+   "bytes": 23955781,
+   "sha256": "2fe11d44f5e3978959f73fbbbc5122dd70a124135a4643630b814e1c5c04ef74"
+  },
+  "genome.fna.gz": {
+   "bytes": 905857345,
+   "sha256": "24598acaa632972b5603d6ee96874e29b051ca507bf0b77db7b1a14d8842bf07"
+  },
+  "kb.tar.gz": {
+   "bytes": 36533984,
+   "sha256": "693d69a13886224f5a785fd05327ad5aeaf4483a1c4d3f529f208864891631b3"
+  }
+ },
+ "binaries": {
+  "kallisto": {
+   "bytes": 8518336,
+   "sha256": "9000fd5afc1fb9f07cb4cf6513a4d932bcb086079982d0740843016a07178fa1"
+  },
+  "bustools": {
+   "bytes": 1160504,
+   "sha256": "019e38e92fe249f6cf35b174e9c41aad81152c273e0627e2627d6235489e2f39"
+  }
+ },
+ "rehearsal_passed": true,
+ "cell_check": {
+  "verdict": "pass",
+  "bytes_transferred": 20709376,
+  "requests": 79
+ },
+ "file_bytes": {
+  "output.bus": 141303089,
+  "sorted.bus": 100545233
+ },
+ "reads": [
+  {
+   "bytes": 855283192,
+   "new_connections": 27,
+   "seconds_waiting_for_network": 519.1,
+   "seconds_waiting_for_the_counter": 208.7
+  },
+  {
+   "bytes": 1567437074,
+   "new_connections": 20,
+   "seconds_waiting_for_network": 49.2,
+   "seconds_waiting_for_the_counter": 677.3
+  }
+ ],
+ "log": {
+  "kallisto bus": 0,
+  "reads_processed": 10606424,
+  "bustools sort": 0,
+  "bustools count": 0,
+  "read_pairs": 27280171,
+  "read_pairs_kept": 10606424
+ },
+ "counts": {
+  "cells": 985,
+  "genes": 34640,
+  "genes_of_list_D": 34594,
+  "molecules": 2531065,
+  "molecules_on_list_D": 2507889,
+  "share_of_cells_with_a_molecule": 1.0,
+  "share_of_cells_with_a_molecule_on_list_D": 1.0,
+  "sha256": "a493db657e0cba391a214443eff64ca0b81d7d81963d48cecb2d0af2a09c545f"
+ },
+ "share_needed": 0.9,
+ "cost": {
+  "memory_bytes_before": 1462484992,
+  "disk_bytes_free_before": 91534852096,
+  "stages": {
+   "setup": {
+    "seconds": 117.1,
+    "disk_bytes": 1268715520,
+    "memory_bytes": 6697611264,
+    "programs": {
+     "this script": 878735360,
+     "kallisto": 121950208,
+     "gzip": 1703936,
+     "bustools": 4301664256,
+     "other": 139755520
+    },
+    "memory_bytes_at_start": 1462484992
+   },
+   "stream": {
+    "seconds": 731.2,
+    "disk_bytes": 180531200,
+    "memory_bytes": 2918645760,
+    "programs": {
+     "this script": 891138048,
+     "gzip": 1966080,
+     "kallisto": 780533760
+    },
+    "memory_bytes_at_start": 2546757632
+   },
+   "sort": {
+    "seconds": 2.8,
+    "disk_bytes": 281079808,
+    "memory_bytes": 5566410752,
+    "programs": {
+     "this script": 296153088,
+     "bustools": 4335169536
+    },
+    "memory_bytes_at_start": 1285689344
+   },
+   "after sort": {
+    "seconds": 0.0,
+    "disk_bytes": 281079808,
+    "memory_bytes": 1666347008,
+    "programs": {
+     "this script": 296153088
+    },
+    "memory_bytes_at_start": 1666347008
+   },
+   "count": {
+    "seconds": 0.9,
+    "disk_bytes": 297635840,
+    "memory_bytes": 1693405184,
+    "programs": {
+     "this script": 296153088,
+     "bustools": 34541568
+    },
+    "memory_bytes_at_start": 1666347008
+   },
+   "after count": {
+    "seconds": 0.1,
+    "disk_bytes": 297635840,
+    "memory_bytes": 1717055488,
+    "programs": {
+     "this script": 346521600
+    },
+    "memory_bytes_at_start": 1678577664
+   }
+  }
+ },
+ "largest_library": {
+  "library": "E65-2019A_V1",
+  "times_the_read_pairs": 26.23,
+  "hours": 5.39,
+  "disk_bytes": 10185259857,
+  "memory_bytes": 6697611264,
+  "fits": {
+   "hours": false,
+   "disk_bytes": true,
+   "memory_bytes": true
+  },
+  "limits": {
+   "hours": 6,
+   "disk_bytes": 14000000000,
+   "memory_bytes": 16000000000
+  },
+  "margin": 0.8,
+  "note": "an estimate from one short run, not a bound: a long run must confirm it before the full count is proposed",
+  "memory_by_stage": {
+   "setup": 6697611264,
+   "stream": 2918645760,
+   "sort": 5580656640,
+   "after sort": 1666347008,
+   "count": 2376137814,
+   "after count": 2687928986
+  },
+  "read_pairs_a_second_all_stages": 37116,
+  "memory_growth_measured": true,
+  "long_run_may_be_proposed": false,
+  "full_count_may_be_proposed": false
+ },
+ "fast_setting": {
+  "script_sha256": "49883ed2c6c8fb931ba8d2f566ab46b5623d44bde73605fdfae51a4ab58b96fe",
+  "threads": 4,
+  "connections": 12,
+  "part_bytes": 16777216,
+  "parts_ahead": 32,
+  "two_whitelist_test_passed": true,
+  "repeated_read_pairs": 616000,
+  "same_matrix_as_before": true,
+  "network": {
+   "requests": 229,
+   "connections_opened": 96,
+   "bytes": 2422720266,
+   "seconds_busy": 3748.6,
+   "seconds_lost_in_failures": 216.3,
+   "seconds_paused": 75.0,
+   "seconds": 735.0,
+   "connections_at_the_end": 12,
+   "most_at_once": 12,
+   "connections_busy_on_average": 5.1,
+   "failures": 45,
+   "failures_allowed": 165,
+   "kinds": {
+    "ConnectionRefusedError while connecting": 10,
+    "RemoteDisconnected while asking on a connection used before": 36,
+    "ConnectionError while reading": 7,
+    "TimeoutError while reading": 18,
+    "TimeoutError while asking": 7,
+    "TooSlow while reading": 2,
+    "BrokenPipeError while asking on a connection used before": 11,
+    "RemoteDisconnected while asking": 3
+   },
+   "bytes_by_minute": [
+    407530376,
+    138579583,
+    7601853,
+    7684,
+    135368,
+    16570480,
+    492762945,
+    420846082,
+    311077889,
+    17800581,
+    15803703,
+    594003722
+   ],
+   "notes": [
+    [
+     1,
+     "ConnectionRefusedError",
+     "connecting",
+     12,
+     0,
+     0.7
+    ],
+    [
+     1,
+     "ConnectionRefusedError",
+     "connecting",
+     12,
+     0,
+     0.7
+    ],
+    [
+     1,
+     "ConnectionRefusedError",
+     "connecting",
+     12,
+     0,
+     0.7
+    ],
+    [
+     1,
+     "ConnectionRefusedError",
+     "connecting",
+     12,
+     0,
+     0.7
+    ],
+    [
+     1,
+     "ConnectionRefusedError",
+     "connecting",
+     12,
+     0,
+     0.4
+    ],
+    [
+     1,
+     "ConnectionRefusedError",
+     "connecting",
+     12,
+     0,
+     0.4
+    ],
+    [
+     1,
+     "ConnectionRefusedError",
+     "connecting",
+     12,
+     0,
+     0.3
+    ],
+    [
+     25,
+     "RemoteDisconnected",
+     "asking",
+     12,
+     0,
+     0.2
+    ],
+    [
+     49,
+     "ConnectionError",
+     "reading",
+     12,
+     6615681,
+     19.2
+    ],
+    [
+     51,
+     "ConnectionError",
+     "reading",
+     12,
+     14807681,
+     31.2
+    ],
+    [
+     52,
+     "ConnectionError",
+     "reading",
+     12,
+     31681,
+     8.9
+    ],
+    [
+     52,
+     "ConnectionError",
+     "reading",
+     10,
+     135681,
+     15.2
+    ],
+    [
+     52,
+     "RemoteDisconnected",
+     "asking",
+     9,
+     0,
+     15.0
+    ],
+    [
+     53,
+     "RemoteDisconnected",
+     "asking",
+     11,
+     0,
+     0.0
+    ],
+    [
+     60,
+     "TimeoutError",
+     "reading",
+     11,
+     63684,
+     44.3
+    ],
+    [
+     61,
+     "ConnectionError",
+     "reading",
+     11,
+     12175681,
+     31.2
+    ],
+    [
+     62,
+     "TimeoutError",
+     "reading",
+     11,
+     6455684,
+     38.0
+    ],
+    [
+     64,
+     "RemoteDisconnected",
+     "asking",
+     9,
+     0,
+     0.0
+    ],
+    [
+     69,
+     "TimeoutError",
+     "reading",
+     7,
+     9039681,
+     25.4
+    ],
+    [
+     91,
+     "TimeoutError",
+     "reading",
+     3,
+     135682,
+     20.3
+    ],
+    [
+     95,
+     "TimeoutError",
+     "asking",
+     3,
+     0,
+     34.0
+    ],
+    [
+     96,
+     "RemoteDisconnected",
+     "asking",
+     3,
+     0,
+     0.0
+    ],
+    [
+     122,
+     "TimeoutError",
+     "asking",
+     2,
+     0,
+     26.3
+    ],
+    [
+     123,
+     "TimeoutError",
+     "reading",
+     1,
+     63682,
+     31.1
+    ],
+    [
+     124,
+     "RemoteDisconnected",
+     "asking",
+     2,
+     0,
+     0.0
+    ],
+    [
+     144,
+     "TimeoutError",
+     "asking",
+     1,
+     0,
+     20.2
+    ],
+    [
+     169,
+     "TimeoutError",
+     "asking",
+     1,
+     0,
+     20.3
+    ],
+    [
+     197,
+     "TimeoutError",
+     "asking",
+     1,
+     0,
+     20.3
+    ],
+    [
+     213,
+     "RemoteDisconnected",
+     "asking",
+     1,
+     0,
+     0.0
+    ],
+    [
+     233,
+     "TimeoutError",
+     "reading",
+     1,
+     7684,
+     20.5
+    ],
+    [
+     255,
+     "TimeoutError",
+     "reading",
+     1,
+     7684,
+     20.3
+    ],
+    [
+     257,
+     "ConnectionRefusedError",
+     "connecting",
+     1,
+     0,
+     1.1
+    ],
+    [
+     288,
+     "TooSlow",
+     "reading",
+     1,
+     127684,
+     29.6
+    ],
+    [
+     321,
+     "TimeoutError",
+     "reading",
+     1,
+     39684,
+     33.8
+    ],
+    [
+     351,
+     "BrokenPipeError",
+     "asking",
+     2,
+     0,
+     0.0
+    ],
+    [
+     352,
+     "BrokenPipeError",
+     "asking",
+     3,
+     0,
+     0.0
+    ],
+    [
+     354,
+     "BrokenPipeError",
+     "asking",
+     4,
+     0,
+     0.0
+    ],
+    [
+     356,
+     "BrokenPipeError",
+     "asking",
+     6,
+     0,
+     0.0
+    ],
+    [
+     358,
+     "RemoteDisconnected",
+     "asking",
+     8,
+     0,
+     0.0
+    ],
+    [
+     363,
+     "BrokenPipeError",
+     "asking",
+     10,
+     0,
+     0.0
+    ],
+    [
+     374,
+     "RemoteDisconnected",
+     "asking",
+     12,
+     0,
+     0.0
+    ],
+    [
+     375,
+     "RemoteDisconnected",
+     "asking",
+     12,
+     0,
+     0.1
+    ],
+    [
+     400,
+     "TimeoutError",
+     "reading",
+     12,
+     6223681,
+     27.3
+    ],
+    [
+     422,
+     "TimeoutError",
+     "reading",
+     12,
+     87681,
+     20.2
+    ],
+    [
+     425,
+     "RemoteDisconnected",
+     "asking",
+     12,
+     0,
+     0.2
+    ],
+    [
+     428,
+     "RemoteDisconnected",
+     "asking",
+     12,
+     0,
+     0.0
+    ],
+    [
+     435,
+     "TimeoutError",
+     "reading",
+     12,
+     7487681,
+     31.4
+    ],
+    [
+     441,
+     "RemoteDisconnected",
+     "asking",
+     12,
+     0,
+     0.0
+    ],
+    [
+     442,
+     "RemoteDisconnected",
+     "asking",
+     12,
+     0,
+     0.8
+    ],
+    [
+     445,
+     "RemoteDisconnected",
+     "asking",
+     12,
+     0,
+     0.0
+    ],
+    [
+     450,
+     "TimeoutError",
+     "reading",
+     11,
+     39681,
+     24.9
+    ],
+    [
+     458,
+     "RemoteDisconnected",
+     "asking",
+     8,
+     0,
+     15.8
+    ],
+    [
+     459,
+     "RemoteDisconnected",
+     "asking",
+     7,
+     0,
+     0.0
+    ],
+    [
+     460,
+     "RemoteDisconnected",
+     "asking",
+     6,
+     0,
+     0.0
+    ],
+    [
+     461,
+     "TimeoutError",
+     "reading",
+     4,
+     151682,
+     23.5
+    ],
+    [
+     462,
+     "RemoteDisconnected",
+     "asking",
+     5,
+     0,
+     0.0
+    ],
+    [
+     464,
+     "RemoteDisconnected",
+     "asking",
+     7,
+     0,
+     0.0
+    ],
+    [
+     466,
+     "RemoteDisconnected",
+     "asking",
+     8,
+     0,
+     0.0
+    ],
+    [
+     468,
+     "RemoteDisconnected",
+     "asking",
+     9,
+     0,
+     0.0
+    ],
+    [
+     471,
+     "RemoteDisconnected",
+     "asking",
+     11,
+     0,
+     0.0
+    ],
+    [
+     472,
+     "RemoteDisconnected",
+     "asking",
+     12,
+     0,
+     0.0
+    ],
+    [
+     480,
+     "RemoteDisconnected",
+     "asking",
+     12,
+     0,
+     0.0
+    ],
+    [
+     483,
+     "TimeoutError",
+     "reading",
+     12,
+     23682,
+     20.6
+    ],
+    [
+     489,
+     "ConnectionError",
+     "reading",
+     12,
+     1146880,
+     12.3
+    ],
+    [
+     490,
+     "RemoteDisconnected",
+     "asking",
+     12,
+     0,
+     0.1
+    ],
+    [
+     501,
+     "RemoteDisconnected",
+     "asking",
+     8,
+     0,
+     0.0
+    ],
+    [
+     501,
+     "RemoteDisconnected",
+     "asking",
+     9,
+     0,
+     0.0
+    ],
+    [
+     505,
+     "TimeoutError",
+     "reading",
+     8,
+     63682,
+     46.0
+    ],
+    [
+     509,
+     "TimeoutError",
+     "asking",
+     7,
+     0,
+     20.0
+    ],
+    [
+     522,
+     "ConnectionError",
+     "reading",
+     4,
+     16663682,
+     40.2
+    ],
+    [
+     522,
+     "RemoteDisconnected",
+     "asking",
+     3,
+     0,
+     12.6
+    ],
+    [
+     526,
+     "RemoteDisconnected",
+     "asking",
+     3,
+     0,
+     3.0
+    ],
+    [
+     544,
+     "TimeoutError",
+     "asking",
+     3,
+     0,
+     20.0
+    ],
+    [
+     548,
+     "RemoteDisconnected",
+     "asking",
+     3,
+     0,
+     0.0
+    ],
+    [
+     552,
+     "TimeoutError",
+     "reading",
+     2,
+     14415682,
+     46.2
+    ],
+    [
+     571,
+     "TooSlow",
+     "reading",
+     2,
+     1039682,
+     22.7
+    ],
+    [
+     597,
+     "TimeoutError",
+     "reading",
+     2,
+     2231683,
+     44.3
+    ],
+    [
+     635,
+     "TimeoutError",
+     "reading",
+     1,
+     47685,
+     37.1
+    ],
+    [
+     653,
+     "BrokenPipeError",
+     "asking",
+     1,
+     0,
+     0.0
+    ],
+    [
+     654,
+     "RemoteDisconnected",
+     "asking",
+     2,
+     0,
+     0.0
+    ],
+    [
+     658,
+     "BrokenPipeError",
+     "asking",
+     4,
+     0,
+     0.0
+    ],
+    [
+     658,
+     "ConnectionRefusedError",
+     "connecting",
+     5,
+     0,
+     0.1
+    ],
+    [
+     659,
+     "BrokenPipeError",
+     "asking",
+     5,
+     0,
+     0.0
+    ],
+    [
+     661,
+     "BrokenPipeError",
+     "asking",
+     6,
+     0,
+     0.0
+    ],
+    [
+     661,
+     "RemoteDisconnected",
+     "asking",
+     7,
+     0,
+     0.0
+    ],
+    [
+     661,
+     "ConnectionRefusedError",
+     "connecting",
+     7,
+     0,
+     0.3
+    ],
+    [
+     662,
+     "BrokenPipeError",
+     "asking",
+     7,
+     0,
+     0.0
+    ],
+    [
+     663,
+     "RemoteDisconnected",
+     "asking",
+     8,
+     0,
+     0.0
+    ],
+    [
+     664,
+     "BrokenPipeError",
+     "asking",
+     9,
+     0,
+     0.0
+    ],
+    [
+     671,
+     "RemoteDisconnected",
+     "asking",
+     12,
+     0,
+     0.0
+    ],
+    [
+     680,
+     "RemoteDisconnected",
+     "asking",
+     12,
+     0,
+     0.0
+    ],
+    [
+     684,
+     "RemoteDisconnected",
+     "asking",
+     12,
+     0,
+     0.1
+    ],
+    [
+     698,
+     "RemoteDisconnected",
+     "asking",
+     12,
+     0,
+     1.9
+    ],
+    [
+     698,
+     "RemoteDisconnected",
+     "asking",
+     12,
+     0,
+     0.0
+    ]
+   ],
+   "notes_hold": "second, kind, step, connections busy, bytes got, seconds in the request"
+  },
+  "memory_while_streaming": {
+   "points": 174,
+   "highest": 2591653888,
+   "bytes_per_million_pairs": 0
+  }
+ }
+}
