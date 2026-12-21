@@ -521,3 +521,31 @@ Cells were chosen by the authors after ambient removal and filtering, so the set
 - **Post hoc:** written after the layout check (LEAD-1216-B5) was seen and because it stopped, but before any expression count or score. No limit of the first rule is changed.
 - After layout inspection, before expression counting or scoring, permit the 10-base UMI extraction layout where V2 membership is at least 90 %, V3 membership is below 50 %, and all first 10,000 mate 1 records are exactly 26 bases. Retain all libraries. This identifies the usable extraction layout. Kit identity remains inferred. Truncated V3 is unlikely given list membership but cannot be excluded. UMI collisions could alter counts and classification.
 - **Repeat read:** E80temporal gave no reads. Its read check is repeated once, at most 5 MB, through experiments/lead1216_stageb_reread.py (SHA256 0c6a844e435a823f6bb0b354e6a6d00bd4e221bb26fb00d95348f402133490f0), which calls the registered script unchanged and records each error type. The first report is kept. If the repeat fails or shows other lengths, Stage B stays on hold.
+
+### Amendment 9: faster reading for the Stage B count (in force 2026-12-21, Bence: "Approve all three")
+It changes how the reads are fetched and how many threads map them. It changes no count rule. Approved with it: commit and push of six files, and one run of LEAD-1216-B7 with its downloads. Script: experiments/lead1216_stageb_fast.py, SHA256 68bcbf4704f82bb4bd1bdec79d8ebb6c71b00d663e2d4bf0ffad81809206269c. Reviewed in supervisor rounds 84 to 86.
+
+#### Why
+The benchmark (LEAD-1216-B6, run 50851657357) passed its checks at about 11,600 read pairs a second. At that speed 12 of the 26 libraries exceed 6 hours, the largest 17 hours. Splitting by read blocks does not help by itself: a gzip file cannot be entered in the middle, so every block would stream the file from its start. This amendment is written after the benchmark counts were seen (totals only) and before any label was joined to a count, any other library was counted, or any score.
+
+#### What changes
+1. **Download.** Each read file is fetched as consecutive byte ranges, several at a time: at most 4 connections for read 1 and 8 for read 2, in parts of at most 16 MiB, with at most five retries per part. Parts are put back in order before the md5 and the unpacking. The md5 of the whole file is checked against the archive as before.
+2. **Mapping.** `kallisto bus` runs with 4 threads in place of 1. Every other word of the commands is taken from the frozen script (lead1216_stageb_count.py). Sort and count stay at their frozen settings.
+
+Unchanged: program files, index P, transcript table, gene list D, exclusions, whitelists, exact barcode match, layouts, the 90 % check, and all of B2 and B3.
+
+#### Test before use (LEAD-1216-B7, one run)
+- Made-up reads through the real programs with 4 threads: the registered two-whitelist test in both layouts, then the same reads repeated 2,000 times in each layout, so that several threads have work. All must equal the planted truth; counts that differ from it are a final fail of the fast setting. No real read is asked for before this passes.
+- Then E65-2019A_Motor_2 once more, with the checks of LEAD-1216-B6.
+- **Pass:** the matrix SHA256 equals a493db657e0cba391a214443eff64ca0b81d7d81963d48cecb2d0af2a09c545f exactly.
+- **Different hash, with the right files and number of pairs:** the fast setting is final fail and is not used. The counts of LEAD-1216-B6 stand.
+- A failure of network, file or program gives "no result" and may be repeated unchanged with Bence's OK.
+
+#### When the full count may be proposed
+Only if the fast setting passes and the straight-line estimate for the largest library stays within 80 % of each limit: 4.8 h, 11.2 GB disk, 12.8 GB memory. In that estimate the memory already in use when the reads start is not multiplied; only its growth per read pair is. The growth is a straight line fitted to the last 80 % of the read pairs, from at least 5 readings; a falling line counts as no growth, and the highest memory seen is the starting point. Without 5 readings, or with an estimate over a limit before rounding, the full count is not proposed. If the estimate does not fit, the largest libraries need another plan in writing. The full count needs its own approval in any case.
+
+#### Rules for the full count (fixed here, run later)
+- One job per library, at most 3 jobs at the same time, so at most 36 connections to the archive.
+- All 26 libraries, same settings, every library counted once. A decided fail of a registered check stops Stage B.
+- The matrix of E65-2019A_Motor_2 must again have the hash above.
+- **Where the matrices go.** The repository is public, so its artifacts can be read by any signed-in user. Each matrix is encrypted on the runner with Bence's public key before upload; no unencrypted matrix is ever uploaded, and the job stops if the fingerprint of the public key is not the one written down before the run. The private key is made on Bence's PC and stays there. The public result holds totals and hashes only. Artifacts are kept for a short time and fetched to the PC, outside Git.

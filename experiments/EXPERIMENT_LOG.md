@@ -17223,3 +17223,15 @@ Practice: one repeat, at most 5 MB, no change of limits; registered script uncha
 - **File:** experiments/results_lead1216/stageb_bench_2026-12-21.json, SHA256 3566d2b204fd5ee764546b8305a005282d2e026f698f4c846f20759fefd8886a.
 - **Review:** supervisor round 83 confirmed the pass. Full count on hold until a faster setting is shown to fit.
 - **Next, proposed:** Amendment 9: parallel byte ranges per file and 4 mapping threads, then this library once more; go on only if the matrix SHA256 is the same.
+
+## LEAD-1216-B7: faster setting for the counting step, same library, same matrix hash (pre-registered 2026-12-21; PREREG_LEAD1216.md, Amendment 9)
+- **Status:** Bence, 2026-12-21: "Approve both" = commit and push of the B6 result, and writing Amendment 9 and the faster version with local tests only. Bence, 2026-12-21: "Approve all three" = Amendment 9 in force, commit and push of six files, and one run with its downloads (2.42 GB of reads, about 1 GB of public genome files). Not yet run.
+- **Script:** experiments/lead1216_stageb_fast.py, sweep sweeps/lead1216_stageb_fast_2026_12_21.txt, own job lead1216_stageb_fast in sweep.yml. It runs lead1216_stageb_bench.py (pinned by hash) and replaces two things only: the download (parallel byte ranges, put back in order, md5 of the whole file) and the thread number of the mapping command (4 for 1).
+- **Library:** E65-2019A_Motor_2, SRR27942626, as in B6.
+- **Before any real read:** the registered two-whitelist test in both layouts with the real programs and 4 threads, then the same made-up reads repeated 2,000 times in each layout; all must equal the planted truth, and counts that differ from it are a final fail of the fast setting.
+- **Pass:** all checks of B6, and matrix SHA256 a493db657e0cba391a214443eff64ca0b81d7d81963d48cecb2d0af2a09c545f. With the right files and pair number, another hash is a final fail: the fast setting is not used. Network, file or program failure: "no result", may be repeated unchanged with Bence's OK.
+- **Recorded:** as B6, plus memory against read pairs during streaming, so that the estimate for the largest library multiplies only the growth.
+- **Pre-flight:** unit = library (1); readout = equality of one hash, and resource use; used data first: made-up reads; power: not a test; exposure: as B6 (six metadata fields reread, labels included); no label used for counting, no classifier, no score; cortical_clone A/B/C sealed.
+- **Serves:** C12 CLOSED (LEAD-1216, independent validation of the reference classifier, PREREG_LEAD1216.md Amendment 8).
+- **Practice:** one run, pass rule fixed before; public result holds totals and exit codes only.
+- **Compute:** GitHub Actions, one job, time limit 120 minutes (the script itself 105), expected 10 to 45 minutes.
