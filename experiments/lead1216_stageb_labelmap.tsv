@@ -1,0 +1,77 @@
+author_label	mapped_type	reason
+ABC	unclear	no arachnoid subtype in the reference
+Angioblast	unclear	vascular precursor; coverage not stated
+Astro	Astro	astrocyte; the paper notes radial-glia-like telencephalic astrocytes, but names the class astrocyte
+Astro-Bergmann	other	defined outside the telencephalon; no counterpart among the fitted types
+Astro-TE	Astro	astrocyte; the paper notes radial-glia-like telencephalic astrocytes, but names the class astrocyte
+Astro_Rx	unclear	abbreviation not defined in public text
+CGE_GABA	Inhibitory neurons	GABAergic neuron of telencephalic origin; the reference class covers the same eminence and striatal groups
+Cb-Prk_GABA	other	defined outside the telencephalon; no counterpart among the fitted types
+Choroid_Epi	other	choroid epithelium; its counterpart is a patterning centre, not a fitted type
+Choroid_Mes	unclear	choroid mesenchyme; coverage not stated
+Ctx_Allo	unclear	allocortical coverage unresolved
+Ctx_CR	CR	Cajal-Retzius neuron
+Ctx_DL	Excitatory neurons	cortical glutamatergic projection neuron; the reference class is all cortical excitatory neurons
+Ctx_IT	Excitatory neurons	cortical glutamatergic projection neuron; the reference class is all cortical excitatory neurons
+Ctx_L5ET	Excitatory neurons	cortical glutamatergic projection neuron; the reference class is all cortical excitatory neurons
+DMR_GABA	other	defined outside the telencephalon; no counterpart among the fitted types
+DMR_Glut	other	defined outside the telencephalon; no counterpart among the fitted types
+Endo	RB & Vas	vascular cell; the reference paper lists mural and leptomeningeal cells here
+Ependy	unclear	the reference puts dorsal ependymal cells under dorsal NSC; region not stated here
+Hypendy	unclear	anatomical definition unverified
+Hypo-Arcu_Glut	other	defined outside the telencephalon; no counterpart among the fitted types
+Hypo-M_Glut	other	defined outside the telencephalon; no counterpart among the fitted types
+Hypo-Mamm_Glut	other	defined outside the telencephalon; no counterpart among the fitted types
+Hypo-PH_Glut	other	defined outside the telencephalon; no counterpart among the fitted types
+Hypo-SPV_Glut	other	defined outside the telencephalon; no counterpart among the fitted types
+Hypo_GABA	other	defined outside the telencephalon; no counterpart among the fitted types
+Immune	Immune	microglia and other immune cells
+L-Q	unclear	abbreviation not defined in public text
+LGE_MSN	Inhibitory neurons	GABAergic neuron of telencephalic origin; the reference class covers the same eminence and striatal groups
+LGEd-eMSN	unclear	exact subtype definition unresolved
+LGEd_GABA	Inhibitory neurons	GABAergic neuron of telencephalic origin; the reference class covers the same eminence and striatal groups
+ME-RE_Motor_Chol	other	defined outside the telencephalon; no counterpart among the fitted types
+ME-Tg_Sns	other	defined outside the telencephalon; no counterpart among the fitted types
+ME_Dopa	other	defined outside the telencephalon; no counterpart among the fitted types
+ME_GABA	other	defined outside the telencephalon; no counterpart among the fitted types
+MEd_Glut	other	defined outside the telencephalon; no counterpart among the fitted types
+MG	Immune	microglia and other immune cells
+MGE-Ctx_GABA	Inhibitory neurons	GABAergic neuron of telencephalic origin; the reference class covers the same eminence and striatal groups
+MGE-LP_GABA	Inhibitory neurons	GABAergic neuron of telencephalic origin; the reference class covers the same eminence and striatal groups
+MGE-Str_GABA	Inhibitory neurons	GABAergic neuron of telencephalic origin; the reference class covers the same eminence and striatal groups
+MGE-TEv_GABA-Chol	unclear	mixed neurotransmitter identity
+Mesenchyme	Mes	mesenchymal cell
+NPC	unclear	region and state not stated
+NPC_Hem	other	cortical hem; its counterpart is a patterning centre, not a fitted type
+NPC_IPC-Ctx	enIPC	cortical intermediate progenitor; the reference class is excitatory intermediate progenitors
+NPC_Isth	other	defined outside the telencephalon; no counterpart among the fitted types
+NPC_PEv	unclear	ventral progenitors incl. hypothalamic fields; wider than the reference inhibitory progenitors
+NPC_RE_Gly-GABA	other	defined outside the telencephalon; no counterpart among the fitted types
+NPC_RG-TEd	dorsal NSC	dorsal telencephalic radial glia; the reference class is ventricular, outer and truncated radial glia of the dorsal wall
+NPC_RL-Cb	other	defined outside the telencephalon; no counterpart among the fitted types
+NPC_RL-UBC	other	defined outside the telencephalon; no counterpart among the fitted types
+NPC_RPC	unclear	expansion unverified
+NPC_dDMR	other	defined outside the telencephalon; no counterpart among the fitted types
+Oligo	OPC-Oligo	oligodendrocyte precursor or oligodendrocyte
+Peri	RB & Vas	vascular cell; the reference paper lists mural and leptomeningeal cells here
+Progen_Astro-Bergmann	other	defined outside the telencephalon; no counterpart among the fitted types
+Progen_Astro-Ependy	unclear	mixed fate; no single counterpart
+Progen_Astro-OPC	unclear	intermediate-state equivalence unresolved
+Progen_Astro-TE	unclear	between radial glia, glial progenitor and astrocyte; border not published
+Progen_FP	other	defined outside the telencephalon; no counterpart among the fitted types
+Progen_OPC	OPC-Oligo	oligodendrocyte precursor or oligodendrocyte
+Progen_Tany	other	defined outside the telencephalon; no counterpart among the fitted types
+RE-My_GABA	other	defined outside the telencephalon; no counterpart among the fitted types
+RE-PnRN_Glut	other	defined outside the telencephalon; no counterpart among the fitted types
+RE_GABA-Sero	other	defined outside the telencephalon; no counterpart among the fitted types
+RE_Gly-GABA	other	defined outside the telencephalon; no counterpart among the fitted types
+RL_Glut	other	defined outside the telencephalon; no counterpart among the fitted types
+RL_Granule	other	defined outside the telencephalon; no counterpart among the fitted types
+RL_UBC	other	defined outside the telencephalon; no counterpart among the fitted types
+SMC	RB & Vas	vascular cell; the reference paper lists mural and leptomeningeal cells here
+Schwann	unclear	the reference has a putative neural crest group; not the same definition
+Sept_GABA	Inhibitory neurons	GABAergic neuron of telencephalic origin; the reference class covers the same eminence and striatal groups
+TEv_Glut	unclear	ventral telencephalic glutamatergic; coverage in the reference not stated
+Thal_Glut	other	defined outside the telencephalon; no counterpart among the fitted types
+VLMC	RB & Vas	vascular cell; the reference paper lists mural and leptomeningeal cells here
+ZI_GABA	other	defined outside the telencephalon; no counterpart among the fitted types

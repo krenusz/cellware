@@ -1,0 +1,2 @@
+# LEAD-1216-B4: counting step of Stage B on made-up reads, real programs, two barcode lists and two layouts. No real read. One short job.
+[experiments/results_lead1216/stageb_synthetic_2026-12-21.json] timeout --kill-after=15s 300s python -I -X utf8 experiments/lead1216_stageb_count.py synthetic experiments/results_lead1216/stageb_synthetic_2026-12-21.json

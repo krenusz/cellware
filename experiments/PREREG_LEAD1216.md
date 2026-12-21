@@ -409,3 +409,103 @@ Post hoc: written after R3 failed (balanced accuracy 0.638 against 0.70, run 507
 
 ### Stage C
 - Only after Stage B passes: M4 counting on train, then R4 and R5 as registered. H21 and H26 hold there. The look is not authorised; A/B/C stay sealed and unspent.
+
+## Amendment 7 (APPROVED 2026-12-21, Bence: "Approve both"; IN FORCE; from supervisor rounds 68 to 70): rules of Stage B, independent validation
+
+- **Approval covers:** these rules, including the relaxed C3'(a) for Stage B only, and the range read B1 (at most 200,000,000 bytes). Not covered: any full download, the Stage B run, commit, push. C3'(a) was relaxed post hoc, because the first candidate shares its author group with the query study; no candidate file had been opened.
+- **Supersedes** for Stage B: the sentence "not available yet" in Amendment 6 stays true until a data set passes B0. A/B/C stay sealed; Stage C is unchanged.
+
+Written before anyone opened a candidate file. What was known: titles, ages, library counts and paper text (EXPERIMENT_LOG.md, "LEAD-1216 Stage B search, first pass").
+
+### B0: which data set
+- **Order, fixed:** 1. GSE306257; 2. CRA007718. The next one is taken only if the one before fails a criterion below, never because of a score. After a score exists, no other data set is tried under this amendment.
+- **Study:** for Stage B only, C3'(a) is explicitly relaxed, after learning that GSE306257 and the query study share an author group and before any candidate file is opened. Against the reference study (GSE226451), C3'(a) to (c) are required. Against the query study (GSE284197): a separate deposit, no shared sample accession, cells or libraries, no query cells used in deriving the labels, and C3'(b) to (d) unchanged. The same for every candidate. Positive evidence is cited for each point. Unresolved means fail.
+- **Animals and cells:** whole cells, independently collected. Every eligible neocortical library at E60 to E80 inclusive is kept. A published animal assignment is required for every kept region and library, per cell for pooled libraries (donor rule of Amendment 4); titles that only agree with the paper's totals do not pass. Mixed ages and unresolved assignments are left out. At least 2 different animals. The table of kept libraries is frozen before type frequencies are seen.
+- **Before the look:** the author-group decision against both studies is recorded. Possible overlap of animals is not excluded by C3' and is recorded as a limit.
+- **Labels:** the authors' own per-cell labels, both neuron classes present, with positive evidence that they were derived independently. Labels transferred from GSE226451 fail.
+- **Counts:** one documented source of uncorrected counts, frozen before any value is read; finite nonnegative integers in all kept rows, verified in full before scoring. Ambient-corrected values fail.
+- **Genes:** mapped by the frozen gene table. At least 313 different markers of the 446 must be mapped, else fail.
+
+### B1: look at the file's table of contents (GSE306257, 16,368,935,397 bytes)
+- Read by HTTP ranges, at most 200 MB in total, by the data lane. Script written, tested on a made-up file and hashed first.
+- **Read, step 1:** names, shapes and types of all layers and tables; names of the cell columns; category names of the columns for label, animal, library, age, region and assay; gene ID format; any processing notes.
+- **Read, step 2, only after the label map is frozen:** cells per library, animal, age, region and mapped type.
+- **Read, step 3, after the B0 exclusions and the frozen label map:** the first 1,000 kept rows, in stored order, of the designated source only; reported as integer yes/no, finite yes/no, minimum and maximum. This cannot prove that counts are uncorrected.
+- **Abort** if the server ignores ranges, the file's identity changes or the transfer passes 200,000,000 bytes. An incomplete look is unresolved: not a failure, and no permission to switch to the next data set.
+- **Not done:** no model applied, no expression per gene or type reported, no other field printed.
+
+### B2: label map
+- One table, author label to one of the 12 fitted types, "other" or "unclear". Written from label names and the paper's definitions, before cell numbers per label are seen, checked by the supervisor, frozen by SHA256.
+- "Other" and "unclear" cells are labelled and reported, never scored. Their share is reported.
+- The label column and its resolution are frozen before frequencies are seen. Every unambiguous equivalent is mapped to its fitted type, with all equivalent subtypes. "Other" is only for labels without a counterpart, "unclear" only for ambiguous definitions. Each exclusion is documented. No remapping.
+
+### B3: score, once
+- Object: ref_object_dev.npz, SHA256 2627e034...e380, unchanged. No refit, no recentring, no new threshold. The complete object hash is checked. Configuration 4 is applied unchanged, with its fallback and tie rule. Totals are taken over the frozen D genes that are present; missing markers get 0 before the frozen standardisation.
+- **Scored types:** at least 20 cells in each of at least 2 animals. Excitatory neurons, inhibitory neurons, dorsal NSC and enIPC must all be scored, else the data set fails before scoring.
+- **Score:** recall per type in each animal with at least 20 cells, averaged over animals, then over the scored types; every type that qualifies is scored; exact fractions. The neuron bars apply to the recall averaged over animals.
+- **Pass:** score at least 0.70 and recall of each neuron type at least 0.70. The same bars as in Stage A, not lowered.
+- **Also reported, no bar:** recall per animal, precision of each neuron type, share given each type, confusion table per animal.
+- **One run.** Any sight of predictions spends the attempt. A fail stops the macaque route before M4 with this object. A new model would need a new amendment and a data set not used here.
+- **Limits, to be stated with any result:** few animals; tissue, not cultured cells; author labels of two studies may define types differently. Where it applies: the investigators are shared with the query study, so processing and annotation habits may be correlated.
+
+## Amendment 8 (APPROVED 2026-12-21; Bence: "Approve both" = this amendment, and reading up to 195 MB of cell names, labels, animals, ages and regions from the public GSE306257 file; Astra rounds 71 and 72; text = DRAFT_LEAD1216_A8_2026-12-21.md, SHA256 7b30a881264716daed417dfc88d87f743da163fdbe1b03dc9efacd3b2f23250a)
+
+Not approved here: any read download, commit, push or Actions run.
+
+### Count source
+- Neither matrix of the deposited file has documented uncorrected provenance. Neither is used or opened.
+- GSE306257 stays the candidate. Its only count source is our own count of the public reads. This is a post hoc source specification: made after the metadata were seen, before any value or score. If it fails, the deposited matrices are not a fallback.
+- The labels, cell names and library names still come from the deposited file.
+
+### Libraries (frozen here, before cell numbers or type frequencies)
+Animal = the `isolate` / `stud_book_number` field of each library's BioSample record.
+
+| Animal | Age | Libraries kept |
+|---|---|---|
+| 189-0273 | E65 | E65-2019A: Motor_1, Motor_2, PFC, Parietal, Somatosensory, Temporal, V1 |
+| 189-0275 | E65 | E65-2019B: Motor_1, Motor_2, PFC, Parietal, Somatosensory, Temporal, V1 |
+| 189-0037 | E80 | E80-2019: Motor_1, Motor_2, PFC, Parietal, Somatosensory, Temporal, V1 |
+| 178-0075 | E80 | E80: PFC, insula, motor, somato, temporal |
+
+26 libraries, 4 animals, 7,699 million read pairs, about 601 GB of compressed reads.
+
+Left out, with the reason:
+- Mac2 (E65): the archive has six cortical libraries, the deposited file has cells from three (motor, parietal, somatosensory). The animal field is a placeholder (000-0000), so identity is unresolved.
+- E65-2019A+B Multi-seq 1 to 3: two animals pooled, no published animal per cell.
+- E80-2019 Multi-seq: one animal, but the tissue field says "head" and no published region per cell was found.
+- E80 V1: the public run holds no reads. This is an explicit exception to "every eligible library is kept". The older deposit PRJNA715715 has runs with that title; not used, to keep one source.
+- The 2018 study's libraries inside the merged file: another study, left out.
+
+### Counting
+- Program, index P, gene list D and exclusions exactly as frozen for the query (M5N, amendment 5). No correction, no imputation.
+- Whitelist per library = the 16-base barcodes of the deposited cells of that library. Exact match only, no barcode correction, no cell calling. UMIs are counted per cell.
+- Before any real read: the synthetic two-whitelist test of M4 must pass.
+- Chemistry, mate orientation, program versions and index are pinned before the first count. The sample records say 10x V3 for all groups, the paper says V2 and V3 together: unresolved. Confirm each library's chemistry and mate orientation against documented read structure and observed read lengths before counting. Length alone cannot exclude trimming. Stop on ambiguity.
+- Reads are streamed, md5 checked against the archive, nothing kept but the count matrix. Matrices stay out of the repository.
+- Cells of the whitelist with no UMI stay in the table as zero rows.
+- Checks: all values finite nonnegative integers, in full; at least 90% of the deposited cells have one or more UMI in every library, else Stage B stops.
+- Benchmark first: one library, E65-2019A_Motor_2 (SRR27942626, 2.4 GB, the smallest). Record time, memory, disk. Limits per job: 6 h, 14 GB disk, 16 GB memory. The largest library is 59.9 GB; if it does not fit, it is split by read blocks, and UMIs are deduplicated across all blocks together.
+
+### Order
+1. Freeze the label map (B2) from names and paper definitions, checked by the supervisor.
+2. Only then read, by ranges, for the 26 libraries: cell name, library, label, age, individual and region. Cap: the 194,813,979 bytes left of the 200 MB. An incomplete read is unresolved. No other column, no matrix. B1 step 3 is superseded: no deposited expression values are read.
+3. Check: barcodes unique within a library, and at least 20 cells in each of at least 2 animals for each of the four required types. If not, stop before any read is downloaded.
+4. Synthetic two-whitelist test. 5. Benchmark. 6. All 26 libraries. 7. Score once.
+
+### B0 evidence
+- Labels: joint clustering of the authors' own and 13 other listed data sets, named by enriched genes and anatomy. Neither GSE226451 nor GSE284197 is named among them. No transfer of the first labels was found.
+- Tissue: own dissection and whole-cell dissociation from one primate centre. The archive shares no run or sample with the query study (10 runs) or the reference study (82 runs).
+- Not excluded: the same animal behind two deposits. Recorded as a limit.
+- Independent collection passes on documented procurement, processing and accession evidence. Animal overlap remains possible.
+
+### Unchanged
+B2 (label map before frequencies), B3 (one run, bars 0.70), the 446 markers and the 313 floor, model hash. A/B/C stay sealed. The query is not counted.
+
+### Limits to state
+Cells were chosen by the authors after ambient removal and filtering, so the set is cleaner than an unfiltered one. Reference counts came from another program than ours.
+
+### Label map frozen (order step 1 done, 2026-12-21, before any cell number was read)
+- Column `Initial_Class`, 76 labels. File experiments/lead1216_stageb_labelmap.tsv, SHA256 881584a71497dca37cd4d8cec13a42e65939acdabfac91d9ac65b1d8c8141b41. Supervisor round 73; its six changes (all to "unclear") are applied.
+- 24 labels are mapped to 10 fitted types, 34 are "other", 18 are "unclear". gIPC and inIPC have no unambiguous counterpart, so they cannot be scored on this data set.
+- Clarification of B2 and B3, fixed before counts: cells labelled "other", "unclear" or without a label are left out of the score and of the precision denominators. Their shares are reported separately.
+- Reader: experiments/lead1216_stageb_cells.py, SHA256 d0d8357f01bb714618523d9f0ea86e2bd80984319259e5c12a3cfa5a410e6db5. An age or individual that differs from the frozen library table ends the read as unresolved.
