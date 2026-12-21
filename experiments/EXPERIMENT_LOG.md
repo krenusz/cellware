@@ -17200,7 +17200,7 @@ Practice: one repeat, at most 5 MB, no change of limits; registered script uncha
 - Written up in experiments/DRAFT_C9_RETRY_2026-12-21.md. MODEL_RETRY_REGISTER row 2 and the C9 coverage row changed to match. celltag_lsk:C stays sealed.
 
 ## LEAD-1216-B6: speed test of the counting step on one real library (pre-registered 2026-12-21; PREREG_LEAD1216.md, Amendment 8, order step 5)
-- **Status:** script written and self-tested ("Write the script"). Bence, 2026-12-21: "Approve both" = commit and push of the seven files, and one run with its downloads. Not yet run.
+- **Status:** script written and self-tested ("Write the script"). Bence, 2026-12-21: "Approve both" = commit and push of the seven files, and one run with its downloads. Run once, see the result below.
 - **Script:** experiments/lead1216_stageb_bench.py, sweep sweeps/lead1216_stageb_bench_2026_12_21.txt, own job lead1216_stageb_bench in sweep.yml. The counting step (lead1216_stageb_count.py), the cell check (lead1216_stageb_cells.py), index P, transcript table, gene list D and the library's cell list are pinned by hash and used unchanged.
 - **Library:** E65-2019A_Motor_2, SRR27942626, the smallest: 27,280,171 read pairs, 2.42 GB in two files, layout V3, 985 deposited cells.
 - **What it does:** fresh public genome files (0.9 GB, hash checked) for the table; a rehearsal of the whole path on made-up reads with the real programs; the frozen cell check run again on the public object, which reads the cell names and the same six metadata fields as before, labels included, for all 26 libraries (20.7 MB last time, stopped above 22 MB; its verdict must be pass; only the barcodes of this library are used); then both read files streamed from the archive, md5 and number of pairs checked, nothing stored but the working files of the counting programs, which are deleted at the end.
@@ -17213,3 +17213,13 @@ Practice: one repeat, at most 5 MB, no change of limits; registered script uncha
 - **Practice:** one run, limits fixed before; the public result holds totals and exit codes only, no text of the programs, and is searched for barcode-like words before it is written.
 - **Review:** supervisor round 81, 2026-12-21: transfer and file checks accepted; final fails, projection, public text, transfer limit and time limit changed as asked. Round 82: code accepted, exposure line corrected.
 - **Compute:** GitHub Actions, one job, time limit 120 minutes (the script itself 105), expected 20 to 40 minutes.
+
+### LEAD-1216-B6: result (2026-12-21; run https://github.com/krenusz/cellware/actions/runs/50851657357, commit 8acb4ee; once, as registered)
+- **Verdict: pass.** Both files match the archive's md5 and size; 27,280,171 read pairs, 10,606,424 with a listed barcode. The matrix is whole and nonnegative, 985 cells by 34,640 genes, all 34,594 genes of D present, 2,531,065 molecules (2,507,889 on D). All 985 cells have a molecule (needed 90 %). Matrix SHA256 a493db657e0cba391a214443eff64ca0b81d7d81963d48cecb2d0af2a09c545f.
+- **Cost:** 41 minutes for the job. Streaming and mapping 2,355 s, sort 2.8 s, count 0.9 s, setup 104 s. Peak machine memory 5.4 GB (sort), 2.5 GB while streaming. Extra disk 0.28 GB while counting, 1.27 GB in setup.
+- **Where the time goes:** about 11,600 pairs a second. Read 2 waited 1,435 s for the network and 881 s for the counter; four connections were continued. Network waits and waits for the counter were both seen; how much each limits the run on its own is unknown. One run, so the spread is unknown too.
+- **Largest library, straight line:** 17.2 h, 10.2 GB disk, 26.4 GB memory. The estimate exceeds one 6 h job; at the same speed 12 of the 26 libraries do (185 h in all). The memory figure multiplies the loaded index too, which should not grow, so it is probably too high; not measured.
+- **Limits:** resources and count integrity only. Says nothing on whether the reference classifier works on these animals. No label used for counting, no classifier, no score.
+- **File:** experiments/results_lead1216/stageb_bench_2026-12-21.json, SHA256 3566d2b204fd5ee764546b8305a005282d2e026f698f4c846f20759fefd8886a.
+- **Review:** supervisor round 83 confirmed the pass. Full count on hold until a faster setting is shown to fit.
+- **Next, proposed:** Amendment 9: parallel byte ranges per file and 4 mapping threads, then this library once more; go on only if the matrix SHA256 is the same.

@@ -1,0 +1,132 @@
+{
+ "script_sha256": "49b2f6a6643782e8b33403d33cb1626f14663bda1eec2ef2ba5d1fb1e2ad5e25",
+ "library": "E65-2019A_Motor_2",
+ "layout": "0,0,16:0,16,28:1,0,0",
+ "python": "3.12.16",
+ "run": "50851657357",
+ "cores": 4,
+ "verdict": "pass",
+ "index_bytes": 134421660,
+ "downloads": {
+  "annotation.gtf.gz": {
+   "bytes": 23955781,
+   "sha256": "2fe11d44f5e3978959f73fbbbc5122dd70a124135a4643630b814e1c5c04ef74"
+  },
+  "genome.fna.gz": {
+   "bytes": 905857345,
+   "sha256": "24598acaa632972b5603d6ee96874e29b051ca507bf0b77db7b1a14d8842bf07"
+  },
+  "kb.tar.gz": {
+   "bytes": 36533984,
+   "sha256": "693d69a13886224f5a785fd05327ad5aeaf4483a1c4d3f529f208864891631b3"
+  }
+ },
+ "binaries": {
+  "kallisto": {
+   "bytes": 8518336,
+   "sha256": "9000fd5afc1fb9f07cb4cf6513a4d932bcb086079982d0740843016a07178fa1"
+  },
+  "bustools": {
+   "bytes": 1160504,
+   "sha256": "019e38e92fe249f6cf35b174e9c41aad81152c273e0627e2627d6235489e2f39"
+  }
+ },
+ "rehearsal_passed": true,
+ "cell_check": {
+  "verdict": "pass",
+  "bytes_transferred": 20709376,
+  "requests": 79
+ },
+ "file_bytes": {
+  "output.bus": 141303089,
+  "sorted.bus": 100545233
+ },
+ "reads": [
+  {
+   "bytes": 855283192,
+   "new_connections": 1,
+   "seconds_waiting_for_network": 748.8,
+   "seconds_waiting_for_the_counter": 1472.7
+  },
+  {
+   "bytes": 1567437074,
+   "new_connections": 3,
+   "seconds_waiting_for_network": 1435.3,
+   "seconds_waiting_for_the_counter": 881.2
+  }
+ ],
+ "log": {
+  "kallisto bus": 0,
+  "reads_processed": 10606424,
+  "bustools sort": 0,
+  "bustools count": 0,
+  "read_pairs": 27280171,
+  "read_pairs_kept": 10606424
+ },
+ "counts": {
+  "cells": 985,
+  "genes": 34640,
+  "genes_of_list_D": 34594,
+  "molecules": 2531065,
+  "molecules_on_list_D": 2507889,
+  "share_of_cells_with_a_molecule": 1.0,
+  "share_of_cells_with_a_molecule_on_list_D": 1.0,
+  "sha256": "a493db657e0cba391a214443eff64ca0b81d7d81963d48cecb2d0af2a09c545f"
+ },
+ "share_needed": 0.9,
+ "cost": {
+  "memory_bytes_before": 1503150080,
+  "disk_bytes_free_before": 91534966784,
+  "stages": {
+   "setup": {
+    "seconds": 103.8,
+    "disk_bytes": 1268629504,
+    "memory_bytes": 4926562304
+   },
+   "stream": {
+    "seconds": 2355.4,
+    "disk_bytes": 157708288,
+    "memory_bytes": 2450395136
+   },
+   "sort": {
+    "seconds": 2.8,
+    "disk_bytes": 258256896,
+    "memory_bytes": 5410844672
+   },
+   "after sort": {
+    "seconds": 0.0,
+    "disk_bytes": 258256896,
+    "memory_bytes": 1480056832
+   },
+   "count": {
+    "seconds": 0.9,
+    "disk_bytes": 274812928,
+    "memory_bytes": 1518088192
+   },
+   "after count": {
+    "seconds": 0.1,
+    "disk_bytes": 274812928,
+    "memory_bytes": 1512144896
+   }
+  }
+ },
+ "largest_library": {
+  "library": "E65-2019A_V1",
+  "times_the_read_pairs": 26.23,
+  "hours": 17.22,
+  "disk_bytes": 10185259857,
+  "memory_bytes": 26351308061,
+  "fits": {
+   "hours": false,
+   "disk_bytes": true,
+   "memory_bytes": false
+  },
+  "limits": {
+   "hours": 6,
+   "disk_bytes": 14000000000,
+   "memory_bytes": 16000000000
+  },
+  "margin": 0.8,
+  "note": "advice only: split when in doubt. Disk assumes sort parts as large as the sort input; sort memory assumes the program's default limit, not enforced; all else grows in a straight line"
+ }
+}
