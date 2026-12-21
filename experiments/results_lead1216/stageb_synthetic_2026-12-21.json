@@ -1,0 +1,291 @@
+{
+ "script_sha256": "8d119cf0851aa4d9af5b95f088dff8b0924fb563aae3c7a39bbb8cff751e7567",
+ "python": "3.14.4",
+ "layouts": {
+  "v2": "0,0,16:0,16,26:1,0,0",
+  "v3": "0,0,16:0,16,28:1,0,0"
+ },
+ "passed": true,
+ "downloads": {
+  "kb.tar.gz": {
+   "bytes": 36533984,
+   "sha256": "693d69a13886224f5a785fd05327ad5aeaf4483a1c4d3f529f208864891631b3"
+  }
+ },
+ "binaries": {
+  "kallisto": {
+   "bytes": 8518336,
+   "sha256": "9000fd5afc1fb9f07cb4cf6513a4d932bcb086079982d0740843016a07178fa1"
+  },
+  "bustools": {
+   "bytes": 1160504,
+   "sha256": "019e38e92fe249f6cf35b174e9c41aad81152c273e0627e2627d6235489e2f39"
+  }
+ },
+ "index_log": {
+  "kallisto index": {
+   "exit_code": 0,
+   "log": [
+    "[build] loading fasta file <tmp>/t.fa",
+    "[build] k-mer length: 31",
+    "[build] warning: clipped off poly-A tail (longer than 10)",
+    "        from 1 target sequences",
+    "[build] extracting D-list k-mers from \"<tmp>/g.fna.gz\"",
+    "[build] identified 16 distinguishing flanking k-mers",
+    "[build] building MPHF",
+    "[build] creating equivalence classes ... ",
+    "[build] target de Bruijn graph has k-mer length 31 and minimizer length 23",
+    "[build] target de Bruijn graph has 11 contigs and contains 2180 k-mers "
+   ]
+  }
+ },
+ "read_pairs_sent": {
+  "A": 410,
+  "B": 182
+ },
+ "listed_cells": {
+  "small": 20,
+  "large": 60,
+  "in both": 10
+ },
+ "gates": {
+  "v2": {
+   "1_shared_cells_identical_under_both_lists": true,
+   "2_counts_equal_the_planted_truth": true,
+   "3_no_cell_outside_the_list": true,
+   "4_listed_cell_without_reads_is_a_zero_row": true,
+   "5_molecule_in_two_blocks_counts_once": true,
+   "6_same_barcode_in_two_libraries_stays_two_cells": true,
+   "7_umi_tail_ignored_in_v2_only": true
+  },
+  "v3": {
+   "1_shared_cells_identical_under_both_lists": true,
+   "2_counts_equal_the_planted_truth": true,
+   "3_no_cell_outside_the_list": true,
+   "4_listed_cell_without_reads_is_a_zero_row": true,
+   "5_molecule_in_two_blocks_counts_once": true,
+   "6_same_barcode_in_two_libraries_stays_two_cells": true,
+   "7_umi_tail_ignored_in_v2_only": true
+  }
+ },
+ "logs": {
+  "v2_A_small": {
+   "kallisto bus": {
+    "exit_code": 0,
+    "log": [
+     "",
+     "[index] k-mer length: 31",
+     "[index] number of targets: 7",
+     "[index] number of k-mers: 2,180",
+     "[index] number of D-list k-mers: 16",
+     "[quant] running in paired-end mode",
+     "[quant] will process sample 1: <out>/r1.fifo",
+     "                               <out>/r2.fifo",
+     "[quant] finding pseudoalignments for the reads ... done",
+     "[quant] processed 230 reads, 230 reads pseudoaligned",
+     ""
+    ]
+   },
+   "reads_processed": 230,
+   "bustools sort": {
+    "exit_code": 0,
+    "log": [
+     " all fits in buffer",
+     "Read in 230 BUS records",
+     "reading time 4e-06s",
+     "sorting time 1.7e-05s",
+     "writing time 5.1e-05s"
+    ]
+   },
+   "bustools count": {
+    "exit_code": 0,
+    "log": []
+   },
+   "read_pairs": 410,
+   "read_pairs_kept": 230
+  },
+  "v2_A_large": {
+   "kallisto bus": {
+    "exit_code": 0,
+    "log": [
+     "",
+     "[index] k-mer length: 31",
+     "[index] number of targets: 7",
+     "[index] number of k-mers: 2,180",
+     "[index] number of D-list k-mers: 16",
+     "[quant] running in paired-end mode",
+     "[quant] will process sample 1: <out>/r1.fifo",
+     "                               <out>/r2.fifo",
+     "[quant] finding pseudoalignments for the reads ... done",
+     "[quant] processed 230 reads, 230 reads pseudoaligned",
+     ""
+    ]
+   },
+   "reads_processed": 230,
+   "bustools sort": {
+    "exit_code": 0,
+    "log": [
+     " all fits in buffer",
+     "Read in 230 BUS records",
+     "reading time 4e-06s",
+     "sorting time 1.5e-05s",
+     "writing time 5.1e-05s"
+    ]
+   },
+   "bustools count": {
+    "exit_code": 0,
+    "log": []
+   },
+   "read_pairs": 410,
+   "read_pairs_kept": 230
+  },
+  "v2_B_small": {
+   "kallisto bus": {
+    "exit_code": 0,
+    "log": [
+     "",
+     "[index] k-mer length: 31",
+     "[index] number of targets: 7",
+     "[index] number of k-mers: 2,180",
+     "[index] number of D-list k-mers: 16",
+     "[quant] running in paired-end mode",
+     "[quant] will process sample 1: <out>/r1.fifo",
+     "                               <out>/r2.fifo",
+     "[quant] finding pseudoalignments for the reads ... done",
+     "[quant] processed 124 reads, 124 reads pseudoaligned",
+     ""
+    ]
+   },
+   "reads_processed": 124,
+   "bustools sort": {
+    "exit_code": 0,
+    "log": [
+     " all fits in buffer",
+     "Read in 124 BUS records",
+     "reading time 4e-06s",
+     "sorting time 9e-06s",
+     "writing time 5e-05s"
+    ]
+   },
+   "bustools count": {
+    "exit_code": 0,
+    "log": []
+   },
+   "read_pairs": 182,
+   "read_pairs_kept": 124
+  },
+  "v3_A_small": {
+   "kallisto bus": {
+    "exit_code": 0,
+    "log": [
+     "",
+     "[index] k-mer length: 31",
+     "[index] number of targets: 7",
+     "[index] number of k-mers: 2,180",
+     "[index] number of D-list k-mers: 16",
+     "[quant] running in paired-end mode",
+     "[quant] will process sample 1: <out>/r1.fifo",
+     "                               <out>/r2.fifo",
+     "[quant] finding pseudoalignments for the reads ... done",
+     "[quant] processed 230 reads, 230 reads pseudoaligned",
+     ""
+    ]
+   },
+   "reads_processed": 230,
+   "bustools sort": {
+    "exit_code": 0,
+    "log": [
+     " all fits in buffer",
+     "Read in 230 BUS records",
+     "reading time 4e-06s",
+     "sorting time 1.6e-05s",
+     "writing time 4.9e-05s"
+    ]
+   },
+   "bustools count": {
+    "exit_code": 0,
+    "log": []
+   },
+   "read_pairs": 410,
+   "read_pairs_kept": 230
+  },
+  "v3_A_large": {
+   "kallisto bus": {
+    "exit_code": 0,
+    "log": [
+     "",
+     "[index] k-mer length: 31",
+     "[index] number of targets: 7",
+     "[index] number of k-mers: 2,180",
+     "[index] number of D-list k-mers: 16",
+     "[quant] running in paired-end mode",
+     "[quant] will process sample 1: <out>/r1.fifo",
+     "                               <out>/r2.fifo",
+     "[quant] finding pseudoalignments for the reads ... done",
+     "[quant] processed 230 reads, 230 reads pseudoaligned",
+     ""
+    ]
+   },
+   "reads_processed": 230,
+   "bustools sort": {
+    "exit_code": 0,
+    "log": [
+     " all fits in buffer",
+     "Read in 230 BUS records",
+     "reading time 5e-06s",
+     "sorting time 1.9e-05s",
+     "writing time 5.8e-05s"
+    ]
+   },
+   "bustools count": {
+    "exit_code": 0,
+    "log": []
+   },
+   "read_pairs": 410,
+   "read_pairs_kept": 230
+  },
+  "v3_B_small": {
+   "kallisto bus": {
+    "exit_code": 0,
+    "log": [
+     "",
+     "[index] k-mer length: 31",
+     "[index] number of targets: 7",
+     "[index] number of k-mers: 2,180",
+     "[index] number of D-list k-mers: 16",
+     "[quant] running in paired-end mode",
+     "[quant] will process sample 1: <out>/r1.fifo",
+     "                               <out>/r2.fifo",
+     "[quant] finding pseudoalignments for the reads ... done",
+     "[quant] processed 124 reads, 124 reads pseudoaligned",
+     ""
+    ]
+   },
+   "reads_processed": 124,
+   "bustools sort": {
+    "exit_code": 0,
+    "log": [
+     " all fits in buffer",
+     "Read in 124 BUS records",
+     "reading time 4e-06s",
+     "sorting time 1e-05s",
+     "writing time 4.6e-05s"
+    ]
+   },
+   "bustools count": {
+    "exit_code": 0,
+    "log": []
+   },
+   "read_pairs": 182,
+   "read_pairs_kept": 124
+  }
+ },
+ "molecules_counted": {
+  "v2_A_small": 172,
+  "v2_A_large": 172,
+  "v2_B_small": 93,
+  "v3_A_small": 173,
+  "v3_A_large": 173,
+  "v3_B_small": 94
+ }
+}
