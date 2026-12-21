@@ -17063,3 +17063,31 @@ Still owed after the run: reconcile the union with the design table of the paper
 - **Practice:** deterministic; selftest on made-up data: configuration 1 equals the R3 build; test-animal cells are never asked for and cannot change a result; cells of the held-out animal cannot change its fold's model; absent types never fitted; weights; convergence and convexity check; NaN input stops; tie and bar rules; noise gives no candidate; a cell gets the same label alone and in a table, also at near ties; a high baseline.
 - **Compute:** GitHub Actions, one job (`lead1216_ref_dev`, `contents: read`), about 3 file scans of 5 to 7 minutes plus the fits (fit time on real data not measured); needs Bence's approval. Repeats only after an infrastructure failure, same commit, cause logged first.
 - Power sd: not applicable (no test).
+
+## Note (2026-12-21): register of attempts stopped on accuracy with only a simple model (Bence: "also register all the previous attempt that got killed because of prediction accuracy, because of a simple model")
+- **File:** `experiments/MODEL_RETRY_REGISTER.tsv`. Source: the failed rows of COVERAGE.tsv and the log sections named in each row. Reading only: no data file opened, no statistic computed, no sealed partition touched.
+- **Fits (6), in retry order:** LEAD-1216-M5R (retried as M6D), C9-S2 / C9-S3, QS1-L1 / C12-S1 day-40 readout, C17-TSPLIT, LL-3, QS6-C1-S1c. Each stopped on a prediction score or on the power it implied, and only a simple model had been tried.
+- **Borderline (7):** C8-T2 family, QS4-D3, C16-S4a / C16-S4b, C14-S5, QS6-C2-S1, C15-S1b, C7-S6 subset U2. Unit counts, measurement noise or an invalid run also limit them.
+- **Excluded (3 groups):** stronger models were already tried, or the stated cause is not the predictor.
+- **What the register does not do:** it reopens nothing and changes no verdict. A retry needs Bence's OK, a pre-registration with a short fixed model list and nested cross-validation on train, and the usual power gate before any sealed look. Train scores were already seen, so a retry's train score is optimistic.
+- **Review:** Astra round 65 (2026-12-21, read-only): CHANGE; two rows added, one moved, order and citations corrected as asked, after checking the cited lines.
+
+### LEAD-1216-M6D result (2026-12-21; run https://github.com/krenusz/cellware/actions/runs/50792266457, commit 332c6ef, 15 min): CANDIDATE FROZEN, development only, not validated
+- **Tick-list:** the run script (sha256 72210445...b8b3) and the R3 script match commit 332c6ef; the runner checked the input hashes; the four configurations completed; three folds each. Every recall, the four scores (exact fractions), the bars and the choice were recomputed from the confusion tables and agree. Output: results_lead1216/ref_dev.json (sha256 c470d05a...). It lists the authors' subtype labels, which contain gene symbols, so the registered 'no gene names' was wrong for this file; no chosen marker is named. It stays local. The copy for the repository, ref_dev_2026-12-21.json (sha256 58959a9d...), has numbered subtypes and is otherwise equal. Script hash: round 64 saw 41d62001...d93f; one comment was shortened after it, before the commit; undoing that edit gives that hash, and the code is the same. Object: ref_object_dev.npz (gitignored, sha256 2627e034...).
+
+| configuration | score | excitatory recall | inhibitory recall | cells given CR (73 true) | bars |
+|---|---|---|---|---|---|
+| 1 R3 as run (baseline, ineligible) | 0.518 | 0.146 | 0.035 | 28,392 | - |
+| 2 type-centred, all ages | 0.576 | 0.253 | 0.292 | 20,650 | not reached |
+| 3 type-centred, E62-E93 | 0.574 | 0.454 | 0.258 | 866 | not reached |
+| 4 regression, E62-E93 | **0.866** | 0.965 | 0.985 | 65 | **reached** |
+
+- **Bars used:** score 0.70 (configuration 1 + 0.05 = 0.568 is lower), each neuron type 0.70. **Chosen: 4**, the only one that reached them. Refitted once on RMB05, RMB06, RMB08 and RMB10 (187 iterations, converged, 12 types, 446 markers).
+- **All cells of the held-out animals (77,786), configuration 4:** 0.953 labelled correctly, against 0.336 for configuration 1.
+- **Weak types:** astrocytes 0.066 in RMB06 (61 cells) and 0.919 in RMB08 (136), precision 0.38; gIPC pooled 0.12 (67 cells, not scored); inIPC 0.20 in RMB05 (35 cells); OPC-Oligo 0.56 in RMB08.
+- **Reading:** configuration 4 recovered the study's labels substantially better across these three held-out build animals, with marked variation by type. Centring alone (2) and restricting ages under type-centring (3 against 2) did not reach the bars; near ages removed most of the false CR calls. 4 differs from 3 in the model, the standardisation and the class weights together, so the gain is not assigned to one of them.
+- Self-challenge:
+  - Suspicious? A large jump. Animals are held out whole, and markers, centre and weights are refitted inside each fold. The authors' labels were made on all animals together, which can make any held-out score optimistic.
+  - Other limits: three held-out animals of one study and one pipeline, one animal per age; the configurations were chosen after the R3 failure. The R3 FAIL stays on record and the six test animals stay spent.
+  - Enough for the lead? No. Nothing here says how the model does on cultured cells or on another study.
+- **Next, as registered:** Stage B, an independent validation, before M4. No reference for it is in hand. The six spent test animals may give one frozen, descriptive replication, not a pass.
