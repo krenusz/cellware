@@ -1,0 +1,3 @@
+# LEAD-1216-B6: speed test of the Stage B counting step on one real library (SRR27942626, 2.4 GB, streamed, nothing kept but totals).
+# This path selects the job lead1216_stageb_bench of sweep.yml, which runs this same command itself.
+[experiments/results_lead1216/stageb_bench_2026-12-21.json] timeout --kill-after=30s 105m python -I -X utf8 experiments/lead1216_stageb_bench.py run index/ref_index_P.idx experiments/results_lead1216/stageb_bench_2026-12-21.json
