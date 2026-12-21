@@ -17247,3 +17247,14 @@ Practice: one repeat, at most 5 MB, no change of limits; registered script uncha
 - **Review:** supervisor round 87 accepted the pass and that the full count is withheld.
 - **Next, proposed:** draft Amendment 10: record each network error and the memory at the start of each stage, share the connections better within the present limits, same hash gate; then a long-duration check before any full count.
 - No label joined to a count, no score, cortical_clone A/B/C sealed.
+
+## LEAD-1216-B8: steadier download for the counting step, same library, same matrix hash (pre-registered 2026-12-21, Amendment 10 of PREREG_LEAD1216.md)
+- **Status:** in force, run started after this commit. Bence, 2026-12-21: "Approve both" = drafting with local tests; then "Approve all three" = Amendment 10 in force, commit and push of six files, and one run of this test with its downloads.
+- **Script:** experiments/lead1216_stageb_fast2.py. It runs lead1216_stageb_fast.py and lead1216_stageb_bench.py (both pinned by hash) and replaces three things only: how the byte ranges are shared between connections, what is recorded, and the memory estimate. Mapping, sort and count commands are those of LEAD-1216-B7.
+- **Question:** what the 69 repeated requests of B7 were, and whether the same 12 connections, shared better, reach 41,873 read pairs a second over the whole counting step (streaming to matrix).
+- **Library:** E65-2019A_Motor_2, SRR27942626, as in B6 and B7.
+- **Pass:** all checks of B7 with matrix SHA256 a493db657e0cba391a214443eff64ca0b81d7d81963d48cecb2d0af2a09c545f. Another hash with the right files is a final fail of this setting. Network, file or program failure: "no result".
+- **Pre-flight:** unit = library (1); readout = equality of one hash, and resource use; used data first: made-up reads; power: not a test; exposure: as B6 (six metadata fields reread, labels included); no label used for counting, no classifier, no score; cortical_clone A/B/C sealed.
+- **Serves:** C12 CLOSED (LEAD-1216, independent validation of the reference classifier, PREREG_LEAD1216.md Amendment 8).
+- **Practice:** one run, pass rule fixed before; public result holds totals, times and exit codes only.
+- **Compute:** GitHub Actions, one job, time limit 120 minutes (the script itself 105), expected 10 to 30 minutes.

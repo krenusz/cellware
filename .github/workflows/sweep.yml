@@ -66,7 +66,7 @@ jobs:
 
   run:
     needs: plan
-    if: needs.plan.outputs.lines != '[]' && inputs.sweep != 'sweeps/lead1216_ref_r3_2026_12_20.txt' && inputs.sweep != 'sweeps/lead1216_ref_dev_2026_12_21.txt' && inputs.sweep != 'sweeps/lead1216_stageb_bench_2026_12_21.txt' && inputs.sweep != 'sweeps/lead1216_stageb_fast_2026_12_21.txt'
+    if: needs.plan.outputs.lines != '[]' && inputs.sweep != 'sweeps/lead1216_ref_r3_2026_12_20.txt' && inputs.sweep != 'sweeps/lead1216_ref_dev_2026_12_21.txt' && inputs.sweep != 'sweeps/lead1216_stageb_bench_2026_12_21.txt' && inputs.sweep != 'sweeps/lead1216_stageb_fast_2026_12_21.txt' && inputs.sweep != 'sweeps/lead1216_stageb_fast2_2026_12_21.txt'
     runs-on: ubuntu-latest
     timeout-minutes: 360
     strategy:
@@ -445,8 +445,59 @@ jobs:
           path: upload/
           retention-days: 30
 
+  lead1216_stageb_fast2:
+    needs: plan
+    if: needs.plan.outputs.lines != '[]' && inputs.sweep == 'sweeps/lead1216_stageb_fast2_2026_12_21.txt'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: read
+      actions: read
+    concurrency:
+      group: lead1216-stageb-fast2
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install (the versions used on the PC)
+        run: |
+          python -m pip install --quiet --only-binary=:all: h5py==3.16.0 numpy==2.5.4 scipy==1.18.1
+      - name: Self-tests, before any download
+        run: |
+          python -I -X utf8 experiments/lead1216_stageb_count.py selftest
+          python -E -s -X utf8 experiments/lead1216_stageb_cells.py selftest
+          python -I -X utf8 experiments/lead1216_stageb_bench.py selftest
+          python -I -X utf8 experiments/lead1216_stageb_fast.py selftest
+          python -I -X utf8 experiments/lead1216_stageb_fast2.py selftest
+      - name: Index P, from the run that built it (the script checks its hash)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download 50657613617 --repo "$GITHUB_REPOSITORY" --name results --dir index_artifact
+          mkdir index
+          mv "$(find index_artifact -name ref_index_P.idx)" index/ref_index_P.idx
+          rm -r index_artifact
+          df -h . | tail -1
+      - name: One library, counted once
+        run: timeout --kill-after=30s 105m python -I -X utf8 experiments/lead1216_stageb_fast2.py run index/ref_index_P.idx experiments/results_lead1216/stageb_fast2_2026-12-21.json
+      - name: File for the artifact (public, so the totals only)
+        if: always()
+        run: |
+          mkdir -p upload/experiments/results_lead1216
+          f=experiments/results_lead1216/stageb_fast2_2026-12-21.json
+          if [ -f "$f" ]; then cp "$f" upload/experiments/results_lead1216/; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: line-fast2
+          path: upload/
+          retention-days: 30
+
   collect:
-    needs: [run, lead1216_r3, lead1216_ref_dev, lead1216_stageb_bench, lead1216_stageb_fast]
+    needs: [run, lead1216_r3, lead1216_ref_dev, lead1216_stageb_bench, lead1216_stageb_fast, lead1216_stageb_fast2]
     if: always()
     runs-on: ubuntu-latest
     steps:

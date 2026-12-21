@@ -549,3 +549,34 @@ Only if the fast setting passes and the straight-line estimate for the largest l
 - All 26 libraries, same settings, every library counted once. A decided fail of a registered check stops Stage B.
 - The matrix of E65-2019A_Motor_2 must again have the hash above.
 - **Where the matrices go.** The repository is public, so its artifacts can be read by any signed-in user. Each matrix is encrypted on the runner with Bence's public key before upload; no unencrypted matrix is ever uploaded, and the job stops if the fingerprint of the public key is not the one written down before the run. The private key is made on Bence's PC and stays there. The public result holds totals and hashes only. Artifacts are kept for a short time and fetched to the PC, outside Git.
+
+### Amendment 10: steadier download for the Stage B count (in force 2026-12-21, Bence: "Approve all three")
+It changes how the reads are fetched, what is recorded, and how the largest library is estimated. It changes no count rule. Approved with it: commit and push of six files, and one run of LEAD-1216-B8 with its downloads. Script: experiments/lead1216_stageb_fast2.py, SHA256 49883ed2c6c8fb931ba8d2f566ab46b5623d44bde73605fdfae51a4ab58b96fe. Reviewed in supervisor rounds 88 to 90.
+
+#### Why
+The fast setting (LEAD-1216-B7, run 50864363574) gave the same matrix, 2.17 times as fast, but the largest library is still estimated at 7.98 h and 22.5 GB against 4.8 h and 12.8 GB. 69 requests had to be repeated for about 145 parts, and their errors were not recorded, so the cause is not known. The memory estimate multiplied memory that was already held when a stage began. This amendment is written after the totals of B6 and B7 were seen, and before any label was joined to a count, any other library was counted, or any score.
+
+#### What changes
+1. **Connections.** Still at most 12 to the archive, now shared by both read files in place of a fixed 4 and 8. The part furthest behind, as a share of its file, comes first. A connection stays open for the next range. Parts stay at most 16 MiB; at most 32 parts of both files together (512 MiB) are held or on their way. Order, whole-file md5 and size checks are as before.
+2. **Errors.** Replaces "at most five retries per part" of Amendment 9.
+   - A part goes on from the bytes it has. The run ends with "no result" when a part fails 9 times in a row without a new byte, or when all failures together exceed the number of parts plus 20. The download of both files then stops at once.
+   - A connection without a byte for 20 seconds is a failure. One slower than 0.1 MB a second over 20 seconds is replaced, at most twice per part; these replacements are recorded and are not failures.
+   - Answers 429 and 503: all connections ask nothing new for the time the archive names (at most 300 seconds; 30 seconds if it names none), and one connection fewer is used from then on, once per wave, never fewer than 4.
+   - Any other refusal (300 to 499, except 408) ends the download of both files at once and is not repeated.
+   - A connection that the archive closed while it was at rest is opened again; this is recorded but is no failure.
+3. **Records.** Counts of retry and replacement events by kind and step, and single entries for the first 300; an error that ends the run is given as its reason; connections opened and busy, bytes per minute, time lost, and the sum of the delays put on single requests; memory at the start of each stage, and the highest memory of each program as sampled. Programs are named only if they are kallisto, bustools or gzip.
+4. **Estimate for the largest library.** Replaces the memory rule of Amendment 9. Each stage starts at the memory measured at its start, and only its growth above that is multiplied by the ratio of read pairs. While reads stream, the growth is the straight line over the last 80 % of the pairs, from at least 5 readings, as before. The growth of the sort is capped at 4 GiB, its default working space, which the program does not enforce. Hours and disk are estimated as before. All are compared with 80 % of each limit before rounding. It is an estimate, not a bound.
+
+Unchanged: `kallisto bus` with 4 threads, every other command, program files, index P, transcript table, gene list D, exclusions, whitelists, layouts, the 90 % check, and all of B2 and B3.
+
+#### Test before use (LEAD-1216-B8, one run)
+- The made-up reads of LEAD-1216-B7 through the real programs, then E65-2019A_Motor_2 once more, with the same checks.
+- **Pass:** the matrix SHA256 equals a493db657e0cba391a214443eff64ca0b81d7d81963d48cecb2d0af2a09c545f exactly.
+- **Different hash, with the right files and number of pairs:** this download is a final fail and is not used. B7 stands.
+- A failure of network, file or program gives "no result" and may be repeated unchanged with Bence's OK.
+
+#### What may follow
+- This run alone can never lead to the full count. If it passes and the estimate is within 80 % of each limit (4.8 h, 11.2 GB disk, 12.8 GB memory), one long run on a large library may be proposed. That run needs its own written plan and Bence's OK. It is that library's one count among the 26, so its matrix is kept under the encryption rules of Amendment 9.
+- The full count may be proposed only after such a long run stayed within 80 % of all three limits and the estimate made from it for the largest library does too.
+- If the estimate does not fit, the recorded errors decide the next plan, in writing. No library is left out for being large.
+- The rules for the full count in Amendment 9 stay in force: at most 3 jobs at once, every library counted once, encrypted matrices.
