@@ -390,3 +390,22 @@ Why: the frozen macaque reference (GSE226451) carries gene names only, with no s
 - **Reads:** exonic (spliced transcript) only. No equal splitting of multi-mapped reads, so counts stay whole numbers.
 - **Recorded limit:** the reference may have counted intronic reads too (not stated by its authors), so its profiles may differ from the query for a technical reason.
 - Unchanged: everything else in Amendments 1-4; the look is not authorised; A/B/C sealed and unspent.
+
+## Amendment 6 (APPROVED 2026-12-21, Bence: "Approve"; IN FORCE; from supervisor rounds 62 and 63): the macaque route is reopened for development
+
+Post hoc: written after R3 failed (balanced accuracy 0.638 against 0.70, run 50781624089) and after its confusion table was read. The R3 FAIL stays on record.
+
+- **Supersedes** the registered stop of the macaque route: stage R3, Amendment 4 change M5 ("below: the macaque route stops; no other level, seed, marker count or gene set is tried") and RETRO_2026-12-19.md lines 44-47. It does so for development only. The approval covers this registration, the script and its synthetic tests; commit, push and the run on real data each need Bence's own approval.
+- **What the failure showed:** 40,113 test cells were given CR and 1,880 are CR. Precision was 0.997 and 0.992 for excitatory and inhibitory neurons, recall 0.356 and 0.306. No implementation fault was found. Untested hypotheses: prevalence-weighted centring (76% of build cells are neurons); within-type heterogeneity across ages. No rehearsal on the build animals had been made.
+- **Ages:** the query cells are E60 to E80. In the reference, all 12 early and all 5 patterning-centre subtypes occur only at E37 to E54. This does not prove that they are absent from the culture.
+
+### Stage A: development on the six build animals (LEAD-1216-M6D)
+- Four configurations are compared on held-out build animals; the exact rules are in EXPERIMENT_LOG.md, section LEAD-1216-M6D. The six R3 test animals are excluded from fitting and scoring in Stage A. No query cell, no sealed partition.
+- The result is a frozen candidate or no candidate. Its score is a selection score: exploratory, never a validation.
+
+### Stage B: independent validation, not available yet
+- Needs one independent, age-matched whole-cell reference with documented animals, compatible labels frozen beforehand, compatible genes and enough cells per class. GSE241429 is unqualified as it stands (nuclei, E80 to E92, animal identity only partly documented).
+- Without one: report development only and stop before M4. The six R3 test animals are spent; they may give one frozen, descriptive replication, not a pass.
+
+### Stage C
+- Only after Stage B passes: M4 counting on train, then R4 and R5 as registered. H21 and H26 hold there. The look is not authorised; A/B/C stay sealed and unspent.
