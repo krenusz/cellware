@@ -17235,3 +17235,15 @@ Practice: one repeat, at most 5 MB, no change of limits; registered script uncha
 - **Serves:** C12 CLOSED (LEAD-1216, independent validation of the reference classifier, PREREG_LEAD1216.md Amendment 8).
 - **Practice:** one run, pass rule fixed before; public result holds totals and exit codes only.
 - **Compute:** GitHub Actions, one job, time limit 120 minutes (the script itself 105), expected 10 to 45 minutes.
+
+### LEAD-1216-B7 result (2026-12-21): pass, same matrix; does not fit the largest library
+- **Run:** https://github.com/krenusz/cellware/actions/runs/50864363574 (one run, commit 3d385ac, job about 21 minutes).
+- **Verdict:** pass. Matrix SHA256 a493db657e0cba391a214443eff64ca0b81d7d81963d48cecb2d0af2a09c545f, the same as in LEAD-1216-B6. 27,280,171 read pairs, 10,606,424 kept, 985 of 985 cells. The made-up reads passed in both layouts, also repeated 2,000 times with 4 threads.
+- **Speed:** 1,087.5 s for the reads (2,355.4 s in B6), about 25,100 read pairs a second, 2.17 times as fast. The download workers waited 826.5 s and 210.5 s for the next ordered parts of read 1 and read 2 respectively. The limiting cause remains unresolved. There were 69 repeated requests after a network error (29 for read 1, 40 for read 2, about 145 parts in all); the kind of error was not recorded.
+- **Largest library, registered estimate:** 7.98 h (limit with margin 4.8), 10.2 GB disk (11.2), 22.5 GB memory (12.8). Hours and memory do not fit, so by Amendment 9 the full count is **not proposed**.
+- **Memory while the reads stream:** 394 readings, highest 2.49 GB, growth 4.1 MB per million read pairs.
+- **File:** experiments/results_lead1216/stageb_fast_2026-12-21.json, SHA256 ca8bcc1717aa67b1e65f69ec9d542998a347fe744a4f56493da3b40f4891e66b.
+- **Post hoc, not a change of the rule:** 22.5 GB comes from multiplying 0.8 GB already held when the later stages begin by 26.23. The streaming stage itself projects to 5.3 GB. There is no defensible overall bound yet; sorting, grouping and matrix building can still grow.
+- **Review:** supervisor round 87 accepted the pass and that the full count is withheld.
+- **Next, proposed:** draft Amendment 10: record each network error and the memory at the start of each stage, share the connections better within the present limits, same hash gate; then a long-duration check before any full count.
+- No label joined to a count, no score, cortical_clone A/B/C sealed.
