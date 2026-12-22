@@ -2,3 +2,4 @@
 run_sweep.sh text eol=lf
 .github/workflows/*.yml text eol=lf
 sweeps/lsc_clone_map_d20.tsv -text
+experiments/results_lead1216/a12_layout_*.tsv text eol=lf

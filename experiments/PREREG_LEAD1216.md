@@ -580,3 +580,22 @@ Unchanged: `kallisto bus` with 4 threads, every other command, program files, in
 - The full count may be proposed only after such a long run stayed within 80 % of all three limits and the estimate made from it for the largest library does too.
 - If the estimate does not fit, the recorded errors decide the next plan, in writing. No library is left out for being large.
 - The rules for the full count in Amendment 9 stay in force: at most 3 jobs at once, every library counted once, encrypted matrices.
+
+### Amendment 12: animal-specific pair terms (in force 2026-12-22, Bence: "Approve both")
+Sources: `DRAFT_LEAD1216_AMENDMENT12_2026-12-22.md` rev 2 (SHA256 de8ad6c521e2d5404458d27d04c3cb1c445e9db6928900b91ed4f857d5a90248) and the test plan `DRAFT_LEAD1216_A12_TESTPLAN_2026-12-22.md` rev 2 (SHA256 57b28bd79282988bfbdf8e8920da365e8b97f47dec2a4e60445029ab60947d1f). Supervisor round 101: accept. Amendment 11 stays a draft and is not in force.
+
+**Why.** Amendment 4 needs at least one library that holds two donors, else stop. In train (555 clones with 3+ cells) every library holds one donor, and only the E60 donor (22 clones) has two libraries. The stop applies as written, so the variance step is replaced before any label is read.
+
+**Exposure.** Train clone sizes, donors, libraries and target codes were seen. No label, outcome or sealed count was used.
+
+**Change.**
+1. **Models:** M2 and M3 both get animal-specific offsets on the pair terms J: symmetric, sum-to-zero over labels and over the 4 animals. W stays common and is still the only difference between M3 and M2. At 6 labels this adds 45 free offsets.
+2. **Penalty:** the offsets have their own ridge penalty, one value for M2 and M3 from 0.1, 1 and 10, chosen on simulated data before any false-positive or power result and before labels are read. Lambda for M2 and for M3 is retuned with the offsets in both.
+3. **No variance step:** the donor/library variance estimate, its recovery test and the crossing requirement of Amendment 4 are removed. Calibration under the scenarios of the test plan replaces them.
+4. **No column is dropped:** all registered columns stay, with the original penalty and unpenalised intercept.
+5. **S1b and S1d:** S1b simulates from the new M2 under every scenario; S1d simulates from the new M3 with W scaled as registered. `g_test()`, the train rules and the look plan stay.
+6. **Claim limit:** across clones within these 4 animals. "Animal-specific" means animal plus its culture and library. No claim about animals in general or about library effects.
+
+**Kept:** a level or stratum in A+B with no train clone is a stop. A+B structural counts come through the oracle only, with separate approval.
+
+**What this approval does not cover:** the synthetic run itself, any label, the real calibration, and any count or look on A, B or C. Each needs its own approval.
