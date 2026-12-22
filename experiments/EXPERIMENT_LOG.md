@@ -17271,3 +17271,15 @@ Practice: one repeat, at most 5 MB, no change of limits; registered script uncha
 - **Review:** supervisor round 91 confirmed the pass and that the long run is held.
 - **Next, proposed:** draft Amendment 11: read from that copy in row blocks, same hash gate on the test library; a second try at the present source is the fallback.
 - No label joined to a count, no score, cortical_clone A/B/C sealed.
+
+## LEAD-1216-B9: read the cloud copy in fixed row blocks and join them, same library, same matrix hash (pre-registered 2026-12-22, draft Amendment 11 of PREREG_LEAD1216.md, not in force)
+- **Status:** draft; local tests on made-up data only. Bence, 2026-12-21: "Approve both" = drafting Amendment 11 with local tests and the toolkit download. Bence, 2026-12-22: "Approve" = one synthetic Actions run using made-up reads only. Real-library counting remains prohibited until Amendment 11 is approved.
+- **Synthetic gates (made-up reads, sweeps/lead1216_stageb_blocks_synth_2026_12_22.txt; separate from the real-library hash gate):** whole matrix equals the planted truth excluding the dedicated ambiguous cell; for 1, 3 and 7 row blocks in both layouts: rows covered once, joined records equal whole records by barcode, UMI and transcript membership, a class spanning two genes is used by a record, gene matrix identical to whole; molecules split across blocks present.
+- **Script:** experiments/lead1216_stageb_blocks.py (block plan, whole-object size and MD5 check, one pair per spot, join of per-block outputs by transcript membership).
+- **Question:** whether the open cloud copy, read whole and in blocks, gives the registered matrix for the test library fast enough for the largest library.
+- **Library:** E65-2019A_Motor_2, SRR27942626, 27,280,171 pairs, 10,606,424 kept.
+- **Pass:** both paths pass every existing check and give matrix SHA256 a493db657e0cba391a214443eff64ca0b81d7d81963d48cecb2d0af2a09c545f.
+- **Pre-flight:** unit = library (1); readout = equality of one hash, and resource use; used data first: made-up reads; power: not a test; exposure: none new; no label, no score; cortical_clone A/B/C sealed.
+- **Serves:** C12 CLOSED (LEAD-1216, independent validation of the reference classifier, PREREG_LEAD1216.md Amendment 8).
+- **Compute:** Actions run (job lead1216_stageb_blocks_synth; real-library runs also on Actions).
+- **Practice:** no real-library run before Amendment 11 is in force and Bence approves it; the synthetic run reads no real data.
