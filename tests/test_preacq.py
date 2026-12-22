@@ -8,7 +8,12 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "experiments"))
 
 import preacquisition_check as pc  # noqa: E402
 
-CASES = json.load(open(os.path.join(os.path.dirname(__file__), "..", "experiments", "preacq_cases.json"), encoding="utf-8"))
+CASES = json.load(
+    open(
+        os.path.join(os.path.dirname(__file__), "..", "experiments", "preacq_cases.json"),
+        encoding="utf-8",
+    )
+)
 
 
 def test_cases():

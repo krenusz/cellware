@@ -86,7 +86,7 @@ def _synthetic(w_scale, seed, n=1200):
     rng = np.random.default_rng(seed)
     D = lc.Design(4, 1)
     th = _theta(D, rng, 0.0)
-    th[D.J0: D.W0] *= 2.0
+    th[D.J0 : D.W0] *= 2.0
     if w_scale:
         th[D.w_slice] = rng.normal(0, w_scale, D.n_params - D.W0)
     N = 3 + rng.poisson(3, n)
@@ -170,8 +170,16 @@ def _explicit_centring(D, o):
     for t, tr in enumerate(D.triples):
         for i, j, k in set(itertools.permutations(tr)):
             A[i, j, k] = o[D.W0 + t]
-    A = (A - A.mean(0, keepdims=True) - A.mean(1, keepdims=True) - A.mean(2, keepdims=True)
-         + A.mean((0, 1), keepdims=True) + A.mean((0, 2), keepdims=True) + A.mean((1, 2), keepdims=True) - A.mean())
+    A = (
+        A
+        - A.mean(0, keepdims=True)
+        - A.mean(1, keepdims=True)
+        - A.mean(2, keepdims=True)
+        + A.mean((0, 1), keepdims=True)
+        + A.mean((0, 2), keepdims=True)
+        + A.mean((1, 2), keepdims=True)
+        - A.mean()
+    )
     for t, (a, b, c) in enumerate(D.triples):
         o[D.W0 + t] = A[a, b, c]
     return o
@@ -190,29 +198,36 @@ def test_projection_removes_confounded_directions():
     rng = np.random.default_rng(10)
     K = 4
     D = lc.Design(K, 1)
-    u = rng.normal(size=(K, K)); u = u + u.T
+    u = rng.normal(size=(K, K))
+    u = u + u.T
     o = np.zeros(D.n_params)
     for t, (a, b, c) in enumerate(D.triples):
-        o[D.W0 + t] = u[a, b] + u[a, c] + u[b, c]      # pair-additive W == a J term
+        o[D.W0 + t] = u[a, b] + u[a, c] + u[b, c]  # pair-additive W == a J term
     r = rng.normal(size=K)
     for s, (a, b) in enumerate(D.pairs):
-        o[D.J0 + s] = r[a] + r[b]                         # row-additive J == an h term
-    o[: D.J0] = np.tile(rng.normal(size=D.nh), K)         # class-constant h == no effect
+        o[D.J0 + s] = r[a] + r[b]  # row-additive J == an h term
+    o[: D.J0] = np.tile(rng.normal(size=D.nh), K)  # class-constant h == no effect
     assert np.allclose(D.project(o), 0.0, atol=1e-10)
     # and the pair-additive W really is equivalent to a J term in the conditionals
-    w_only = np.zeros(D.n_params); w_only[D.W0:] = o[D.W0:]
+    w_only = np.zeros(D.n_params)
+    w_only[D.W0 :] = o[D.W0 :]
     j_eq = np.zeros(D.n_params)
     for s, (a, b) in enumerate(D.pairs):
         j_eq[D.J0 + s] = u[a, b]
     for _ in range(10):
-        N = int(rng.integers(3, 8)); x = rng.normal(size=1)
+        N = int(rng.integers(3, 8))
+        x = rng.normal(size=1)
         n = np.bincount(rng.integers(0, K, N), minlength=K).astype(float)
         m = np.bincount(rng.integers(0, K, N), minlength=K).astype(float)
-        assert np.isclose(D.energy(w_only, n, x) - D.energy(w_only, m, x), D.energy(j_eq, n, x) - D.energy(j_eq, m, x))
+        assert np.isclose(
+            D.energy(w_only, n, x) - D.energy(w_only, m, x),
+            D.energy(j_eq, n, x) - D.energy(j_eq, m, x),
+        )
 
 
 def test_rhat_stuck_chains():
-    stuck = np.zeros((4, 100, 2)); stuck[1:, :, 0] = 1.0
+    stuck = np.zeros((4, 100, 2))
+    stuck[1:, :, 0] = 1.0
     r = lc.split_rhat(stuck)
     assert np.isinf(r[0]) and r[1] == 1.0
 
@@ -238,20 +253,23 @@ def test_chain_stats_matches_loops():
     rng = np.random.default_rng(12)
     K = 4
     D = lc.Design(K, 1)
-    n = rng.integers(0, 4, size=(6, K)); n[:, 0] += 3
-    N = n.sum(1); batch = np.array([0, 1, 0, 1, 1, 0])
+    n = rng.integers(0, 4, size=(6, K))
+    n[:, 0] += 3
+    N = n.sum(1)
+    batch = np.array([0, 1, 0, 1, 1, 0])
     got = lc.chain_stats(D, n, N, batch, 2).reshape(2, -1)
     want = np.zeros_like(got)
     for i in range(6):
-        c = n[i]; Ni = N[i]
+        c = n[i]
+        Ni = N[i]
         row = list(c)
         P = [c[a] * (c[a] - 1) / 2 if a == b else c[a] * c[b] for a, b in D.pairs]
         row += [v / (Ni - 1) for v in P] + [v * np.log(Ni) / (Ni - 1) for v in P]
         for tr in D.triples:
             cnt = 1.0
-            for l in set(tr):
-                k = tr.count(l)
-                cnt *= math.comb(int(c[l]), k)
+            for lab in set(tr):
+                k = tr.count(lab)
+                cnt *= math.comb(int(c[lab]), k)
             row.append(cnt / ((Ni - 1) * (Ni - 2)))
         want[batch[i]] += row
     assert np.allclose(got, want)
@@ -266,44 +284,59 @@ def _feed(ps, tr):
 def test_pilot_streamed_rhat_equals_split_rhat():
     rng = np.random.default_rng(13)
     tr = rng.normal(size=(4, 600, 5)) + np.arange(4)[:, None, None] * 0.05
-    tr[:, :, 4] = 2.0                                    # constant, agreeing
+    tr[:, :, 4] = 2.0  # constant, agreeing
     ps = lc.PilotSet(4, 5, sweeps=600, burn=200, prod=200, ref0=401, pseudo=range(201, 301, 10))
     _feed(ps, tr)
     assert np.allclose(ps.rhat(), lc.split_rhat(tr[:, 200:600]))
 
 
-LM30 = np.arange(30) < 10                               # label-total mask for the 30-statistic toy sets
+LM30 = np.arange(30) < 10  # label-total mask for the 30-statistic toy sets
 
 
 def test_pilot_gate_stationary_vs_biased():
     rng = np.random.default_rng(14)
     kw = dict(sweeps=600, burn=200, prod=200, ref0=401, pseudo=range(201, 381, 2))
     fails = 0
-    for rep in range(20):
+    for _rep in range(20):
         sets = []
         for _ in range(10):
-            ps = lc.PilotSet(4, 30, **kw); _feed(ps, rng.normal(size=(4, 600, 30))); sets.append(ps)
+            ps = lc.PilotSet(4, 30, **kw)
+            _feed(ps, rng.normal(size=(4, 600, 30)))
+            sets.append(ps)
         fails += not lc.pilot_gate(sets, LM30)["pass"]
-    assert fails <= 4                                    # nominal false-fail ~5%
+    assert fails <= 4  # nominal false-fail ~5%
     sets = []
     for _ in range(10):
-        tr = rng.normal(size=(4, 600, 30)); tr[:, 199, 3] += 1.5      # production draw not at stationarity
-        ps = lc.PilotSet(4, 30, **kw); _feed(ps, tr); sets.append(ps)
+        tr = rng.normal(size=(4, 600, 30))
+        tr[:, 199, 3] += 1.5  # production draw not at stationarity
+        ps = lc.PilotSet(4, 30, **kw)
+        _feed(ps, tr)
+        sets.append(ps)
     g = lc.pilot_gate(sets, LM30)
     assert g["check1_pass"] and not g["check2_pass"]
     sets = []
     for _ in range(10):
-        tr = rng.normal(size=(4, 600, 30)); tr[:, :, 5] = 0.0; tr[0, 199, 5] = 1.0   # constant late, differs at prod
-        ps = lc.PilotSet(4, 30, **kw); _feed(ps, tr); sets.append(ps)
+        tr = rng.normal(size=(4, 600, 30))
+        tr[:, :, 5] = 0.0
+        tr[0, 199, 5] = 1.0  # constant late, differs at prod
+        ps = lc.PilotSet(4, 30, **kw)
+        _feed(ps, tr)
+        sets.append(ps)
     g = lc.pilot_gate(sets, LM30)
     assert g["M_prod"] == 10 and not g["check2_pass"]
-    sets = []                                            # same rare departure at production AND pseudo draws: symmetric, passes
+    sets = []  # same rare departure at production AND pseudo draws: symmetric, passes
     for _ in range(10):
-        tr = rng.normal(size=(4, 600, 30)); tr[:, :, 5] = 0.0
-        tr[0, 199, 5] = 1.0; tr[0, 200:380, 5] = (np.arange(180) % 2 == 0) * 1.0
-        ps = lc.PilotSet(4, 30, **kw); _feed(ps, tr); sets.append(ps)
+        tr = rng.normal(size=(4, 600, 30))
+        tr[:, :, 5] = 0.0
+        tr[0, 199, 5] = 1.0
+        tr[0, 200:380, 5] = (np.arange(180) % 2 == 0) * 1.0
+        ps = lc.PilotSet(4, 30, **kw)
+        _feed(ps, tr)
+        sets.append(ps)
     g = lc.pilot_gate(sets, LM30)
-    assert g["M_prod"] == 10 and g["M_pseudo_q95"] == 10       # every draw has the same departures: M ties, D decides
+    assert (
+        g["M_prod"] == 10 and g["M_pseudo_q95"] == 10
+    )  # every draw has the same departures: M ties, D decides
     assert g["check2_pass"] and g["T_prod"] > g["T_cut"]
 
 
@@ -313,27 +346,44 @@ def test_gate_draw_stats_match_direct():
     sets, trs = [], []
     for k in range(5):
         tr = rng.normal(size=(4, 600, 8)) * (1 + np.arange(8))
-        tr[:, 400:, k] = 3.0                              # heterogeneous constant-late masks across sets
-        tr[:, 400:, 7] = np.where(rng.random((4, 200)) < 0.02 * (k + 1), 5.0, 3.0)   # sparse for k < 2, dense after
+        tr[:, 400:, k] = 3.0  # heterogeneous constant-late masks across sets
+        tr[:, 400:, 7] = np.where(
+            rng.random((4, 200)) < 0.02 * (k + 1), 5.0, 3.0
+        )  # sparse for k < 2, dense after
         if k % 2:
-            tr[1, 199, k] = 4.0; tr[2, 250, k] = 4.0
-        ps = lc.PilotSet(4, 8, **kw); _feed(ps, tr); sets.append(ps); trs.append(tr)
-    lm = np.zeros(8, bool); lm[[0, 1, 7]] = True                 # label totals incl. the mixed sparse/dense statistic 7
+            tr[1, 199, k] = 4.0
+            tr[2, 250, k] = 4.0
+        ps = lc.PilotSet(4, 8, **kw)
+        _feed(ps, tr)
+        sets.append(ps)
+        trs.append(tr)
+    lm = np.zeros(8, bool)
+    lm[[0, 1, 7]] = True  # label totals incl. the mixed sparse/dense statistic 7
     Dp, Dq, Mp, Mq, Qp, Qq = lc.gate_draw_stats(sets, lm)
     pseudo = list(range(201, 381, 7))
+
     def direct(t):
-        num = np.zeros(8); cnt = np.zeros(8); dep = 0; exp_ = 0.0
+        num = np.zeros(8)
+        cnt = np.zeros(8)
+        dep = 0
+        exp_ = 0.0
         for tr in trs:
             late = tr[:, 400:, :].reshape(-1, 8)
             for s_ in range(8):
                 v, n = np.unique(late[:, s_], return_counts=True)
-                occ = n.max() / len(late); mode = v[np.argmax(n)]
+                occ = n.max() / len(late)
+                mode = v[np.argmax(n)]
                 if occ < 0.95:
-                    num[s_] += ((tr[:, t - 1, s_] - late[:, s_].mean()) / late[:, s_].std(ddof=1)).sum(); cnt[s_] += 4
+                    num[s_] += (
+                        (tr[:, t - 1, s_] - late[:, s_].mean()) / late[:, s_].std(ddof=1)
+                    ).sum()
+                    cnt[s_] += 4
                 else:
-                    dep += int(np.sum(tr[:, t - 1, s_] != mode)); exp_ += 4 * (1 - occ)
+                    dep += int(np.sum(tr[:, t - 1, s_] != mode))
+                    exp_ += 4 * (1 - occ)
         z = np.where(cnt > 0, num / np.sqrt(np.maximum(cnt, 1)), 0.0)
         return np.max(np.abs(z[cnt > 0])), abs(dep - exp_), float(np.sum(z[lm & (cnt > 0)] ** 2))
+
     d, mm, qq = direct(200)
     assert np.isclose(Dp, d) and np.isclose(Mp, mm) and np.isclose(Qp, qq)
     for i, t in enumerate(pseudo):
@@ -342,33 +392,44 @@ def test_gate_draw_stats_match_direct():
 
 
 def test_pilot_diffuse_label_shift_caught_by_q():
-    """Astra round 11: a moderate shift on many label totals at the production draw is diluted in the max D over many
-    statistics but accumulates in the quadratic Q."""
+    """Astra round 11: a moderate shift on many label totals at the production draw is diluted in
+    the max D over many statistics but accumulates in the quadratic Q."""
     rng = np.random.default_rng(18)
     kw = dict(sweeps=600, burn=200, prod=200, ref0=401, pseudo=range(201, 381, 2))
     lm = np.arange(400) < 40
     sets = []
     for _ in range(10):
-        tr = rng.normal(size=(4, 600, 400)); tr[:, 199, :40] += 0.15
-        ps = lc.PilotSet(4, 400, **kw); _feed(ps, tr); sets.append(ps)
+        tr = rng.normal(size=(4, 600, 400))
+        tr[:, 199, :40] += 0.15
+        ps = lc.PilotSet(4, 400, **kw)
+        _feed(ps, tr)
+        sets.append(ps)
     g = lc.pilot_gate(sets, lm)
-    Dp, Dq, *_ = lc.gate_draw_stats(sets, lm)            # D alone (its own cutoff) passes: the shift is diluted in the max
-    Dall = np.r_[Dp, Dq]; uD = (Dall[None, :] >= Dall[:, None]).mean(1)
+    Dp, Dq, *_ = lc.gate_draw_stats(
+        sets, lm
+    )  # D alone (its own cutoff) passes: the shift is diluted in the max
+    Dall = np.r_[Dp, Dq]
+    uD = (Dall[None, :] >= Dall[:, None]).mean(1)
     assert uD[0] >= np.quantile(uD[1:], 0.05, method="lower")
     assert g["Q_prod"] > g["Q_pseudo_q95"] and g["u_Q_prod"] == 1 / 91
     assert g["check1_pass"] and not g["check2_pass"]
 
 
 def test_pilot_too_few_departures_fails():
-    """Two-sided M: a production draw sitting exactly at the mode where departures are expected also counts."""
+    """Two-sided M: a production draw sitting exactly at the mode where departures
+    are expected also counts."""
     rng = np.random.default_rng(17)
     kw = dict(sweeps=600, burn=200, prod=200, ref0=401, pseudo=range(201, 381, 2))
     sets = []
     for _ in range(10):
         tr = rng.normal(size=(4, 600, 30))
-        tr[:, :, 0:10] = np.where(rng.random((4, 600, 10)) < 0.03, 1.0, 0.0)   # sparse, ~3% departures everywhere
-        tr[:, 199, 0:10] = 0.0                                                  # ... except none at production
-        ps = lc.PilotSet(4, 30, **kw); _feed(ps, tr); sets.append(ps)
+        tr[:, :, 0:10] = np.where(
+            rng.random((4, 600, 10)) < 0.03, 1.0, 0.0
+        )  # sparse, ~3% departures everywhere
+        tr[:, 199, 0:10] = 0.0  # ... except none at production
+        ps = lc.PilotSet(4, 30, **kw)
+        _feed(ps, tr)
+        sets.append(ps)
     g = lc.pilot_gate(sets, LM30)
     assert g["frac_sparse"] > 0.3 and not g["check2_pass"]
 
@@ -376,7 +437,9 @@ def test_pilot_too_few_departures_fails():
 def test_pilot_float_noise_counts_as_constant():
     rng = np.random.default_rng(16)
     tr = rng.normal(size=(4, 600, 3))
-    tr[:, :, 2] = 1 / 3 + 1 / 5 + rng.choice([0.0, 1e-16, -1e-16], size=(4, 600))   # same total, different summation order
+    tr[:, :, 2] = (
+        1 / 3 + 1 / 5 + rng.choice([0.0, 1e-16, -1e-16], size=(4, 600))
+    )  # same total, different summation order
     ps = lc.PilotSet(4, 3, sweeps=600, burn=200, prod=200, ref0=401, pseudo=range(201, 301, 10))
     _feed(ps, tr)
     dp, dq, dense, mp, mq, ex = ps.standardised()
