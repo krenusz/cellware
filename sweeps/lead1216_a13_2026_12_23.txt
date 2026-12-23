@@ -1,0 +1,4 @@
+# LEAD-1216 Amendment 13: cutoff calibration, validation and power map on made-up data. No real data, no sealed partition.
+# This path selects the job lead1216_a13 of sweep.yml, which calls .github/workflows/lead1216_a13.yml (eight chained stages).
+# The line below is only its first stage; the generic run job never runs it.
+[experiments/results_lead1216/a13/power.json] uv run python experiments/lead1216_a13.py pilot-n2 experiments/results_lead1216/a12_layout_2026-12-22.tsv experiments/results_lead1216/a13

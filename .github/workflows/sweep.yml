@@ -66,7 +66,7 @@ jobs:
 
   run:
     needs: plan
-    if: needs.plan.outputs.lines != '[]' && inputs.sweep != 'sweeps/lead1216_ref_r3_2026_12_20.txt' && inputs.sweep != 'sweeps/lead1216_ref_dev_2026_12_21.txt' && inputs.sweep != 'sweeps/lead1216_stageb_bench_2026_12_21.txt' && inputs.sweep != 'sweeps/lead1216_stageb_fast_2026_12_21.txt' && inputs.sweep != 'sweeps/lead1216_stageb_fast2_2026_12_21.txt' && inputs.sweep != 'sweeps/lead1216_stageb_blocks_synth_2026_12_22.txt'
+    if: needs.plan.outputs.lines != '[]' && inputs.sweep != 'sweeps/lead1216_ref_r3_2026_12_20.txt' && inputs.sweep != 'sweeps/lead1216_ref_dev_2026_12_21.txt' && inputs.sweep != 'sweeps/lead1216_stageb_bench_2026_12_21.txt' && inputs.sweep != 'sweeps/lead1216_stageb_fast_2026_12_21.txt' && inputs.sweep != 'sweeps/lead1216_stageb_fast2_2026_12_21.txt' && inputs.sweep != 'sweeps/lead1216_stageb_blocks_synth_2026_12_22.txt' && inputs.sweep != 'sweeps/lead1216_a13_2026_12_23.txt'
     runs-on: ubuntu-latest
     timeout-minutes: 360
     strategy:
@@ -532,9 +532,16 @@ jobs:
           path: upload/
           retention-days: 30
 
+  lead1216_a13:
+    needs: plan
+    if: needs.plan.outputs.lines != '[]' && inputs.sweep == 'sweeps/lead1216_a13_2026_12_23.txt'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/lead1216_a13.yml
+
   collect:
     needs: [run, lead1216_r3, lead1216_ref_dev, lead1216_stageb_bench, lead1216_stageb_fast, lead1216_stageb_fast2, lead1216_stageb_blocks_synth]
-    if: always()
+    if: always() && inputs.sweep != 'sweeps/lead1216_a13_2026_12_23.txt'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4

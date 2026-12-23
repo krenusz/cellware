@@ -1,0 +1,377 @@
+name: LEAD-1216 A13 synthetic calibration
+
+on:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lead1216-a13
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash --noprofile --norc -eo pipefail {0}
+
+env:
+  SCRIPT: experiments/lead1216_a13.py
+  LAYOUT: experiments/results_lead1216/a12_layout_2026-12-22.tsv
+  OUT: experiments/results_lead1216/a13
+
+jobs:
+  selftest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - run: uv run --extra fit --extra dev python -m pytest -q tests/test_lead1216_a12.py tests/test_lead1216_a13.py
+
+  pilot-n2:
+    needs: [selftest]
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - run: uv sync --extra fit
+      - name: pilot-n2
+        timeout-minutes: 105
+        run: |
+          uv run python "$SCRIPT" pilot-n2 "$LAYOUT" "$OUT"
+          file="$OUT/pilot_N2.json"
+          ok=$(jq -er '.gate | [.pass, .check1_pass, .check2_pass] | if all(.[]; type == "boolean") then all else error("invalid pilot") end | tostring' "$file")
+          echo "### N2 pilot passed: $ok" >> "$GITHUB_STEP_SUMMARY"
+          jq -c '.gate' "$file" >> "$GITHUB_STEP_SUMMARY"
+          test "$ok" = true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: a13-pilot-n2
+          path: |
+            ${{ env.OUT }}/*.json
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 14
+
+  calibrate:
+    needs: [pilot-n2]
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        arm: [N0, N1, N2, N3, N4, N5, N6]
+    env:
+      A: ${{ matrix.arm }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - run: uv sync --extra fit
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: a13-pilot-n2
+          merge-multiple: true
+          path: ${{ env.OUT }}
+      - name: calibrate
+        timeout-minutes: 165
+        run: |
+          if [[ "$A" != N2 ]]; then
+            if ! jq -e '.gate | .pass == true and .check1_pass == true and .check2_pass == true' \
+                "experiments/results_lead1216/a12/pilot_${A}.json" >/dev/null; then
+              echo "### $A carried pilot missing or failed" >> "$GITHUB_STEP_SUMMARY"
+              exit 1
+            fi
+          fi
+          uv run python "$SCRIPT" calibrate "$LAYOUT" "$OUT" "$A" 0 4000
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: a13-calibrate-${{ matrix.arm }}
+          path: |
+            ${{ env.OUT }}/calibrate_${{ matrix.arm }}_*.json
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 14
+
+  freeze:
+    needs: [calibrate]
+    if: always() && !cancelled() && needs.calibrate.result != 'skipped'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      sha256: ${{ steps.pin.outputs.sha256 }}
+    env:
+      UPSTREAM: ${{ needs.calibrate.result }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - run: uv sync --extra fit
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: a13-pilot-n2
+          merge-multiple: true
+          path: ${{ env.OUT }}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: a13-calibrate-*
+          merge-multiple: true
+          path: ${{ env.OUT }}
+      - name: freeze
+        timeout-minutes: 11
+        run: |
+          uv run python "$SCRIPT" freeze "$LAYOUT" "$OUT"
+      - name: Check cutoff gate
+        id: pin
+        if: always()
+        run: |
+          file="$OUT/cutoff.json"
+          if [[ "$UPSTREAM" != success || ! -s "$file" ]]; then
+            echo "### cutoff failed: upstream job or report missing or unsuccessful" >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          if ! jq -e '.passed == true' "$file" >/dev/null; then
+            echo "### cutoff gate failed" >> "$GITHUB_STEP_SUMMARY"
+            jq -c '.arms' "$file" >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          echo "### cutoff gate passed" >> "$GITHUB_STEP_SUMMARY"
+          sha=$(sha256sum "$file" | cut -d ' ' -f1)
+          echo "sha256=$sha" >> "$GITHUB_OUTPUT"
+          echo "SHA256: $sha" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: a13-freeze
+          path: |
+            ${{ env.OUT }}/*.json
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 14
+
+  validate:
+    needs: [freeze]
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        arm: [N0, N1, N2, N3, N4, N5, N6]
+    env:
+      A: ${{ matrix.arm }}
+      CUT: ${{ needs.freeze.outputs.sha256 }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - run: uv sync --extra fit
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: a13-freeze
+          merge-multiple: true
+          path: ${{ env.OUT }}
+      - name: validate
+        timeout-minutes: 285
+        run: |
+          uv run python "$SCRIPT" validate "$LAYOUT" "$OUT" "$CUT" "$A" 0 6000
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: a13-validate-${{ matrix.arm }}
+          path: |
+            ${{ env.OUT }}/validate_${{ matrix.arm }}_*.json
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 14
+
+  summarise-validation:
+    needs: [freeze, validate]
+    if: always() && !cancelled() && needs.validate.result != 'skipped' && needs.freeze.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      sha256: ${{ steps.pin.outputs.sha256 }}
+    env:
+      CUT: ${{ needs.freeze.outputs.sha256 }}
+      UPSTREAM: ${{ needs.validate.result }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - run: uv sync --extra fit
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: a13-freeze
+          merge-multiple: true
+          path: ${{ env.OUT }}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: a13-validate-*
+          merge-multiple: true
+          path: ${{ env.OUT }}
+      - name: summarise-validation
+        timeout-minutes: 11
+        run: |
+          uv run python "$SCRIPT" summarise-validation "$LAYOUT" "$OUT" "$CUT"
+      - name: Check validation gate
+        id: pin
+        if: always()
+        run: |
+          file="$OUT/validation.json"
+          if [[ "$UPSTREAM" != success || ! -s "$file" ]]; then
+            echo "### validation failed: upstream job or report missing or unsuccessful" >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          if ! jq -e '.passed == true' "$file" >/dev/null; then
+            echo "### validation gate failed" >> "$GITHUB_STEP_SUMMARY"
+            jq -c '.arms' "$file" >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          echo "### validation gate passed" >> "$GITHUB_STEP_SUMMARY"
+          sha=$(sha256sum "$file" | cut -d ' ' -f1)
+          echo "sha256=$sha" >> "$GITHUB_OUTPUT"
+          echo "SHA256: $sha" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: a13-summarise-validation
+          path: |
+            ${{ env.OUT }}/*.json
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 14
+
+  power:
+    needs: [freeze, summarise-validation]
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        point: [0, 1, 2, 3, 4, 5, 6]
+    env:
+      A: ${{ matrix.point }}
+      CUT: ${{ needs.freeze.outputs.sha256 }}
+      VAL: ${{ needs.summarise-validation.outputs.sha256 }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - run: uv sync --extra fit
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: a13-summarise-validation
+          merge-multiple: true
+          path: ${{ env.OUT }}
+      - name: power
+        timeout-minutes: 165
+        run: |
+          uv run python "$SCRIPT" power-pilot "$LAYOUT" "$OUT" "$CUT" "$VAL" "$A"
+          file="$OUT/pilot_${A}.json"
+          ok=$(jq -er '.gate | [.pass, .check1_pass, .check2_pass] | if all(.[]; type == "boolean") then all else error("invalid pilot") end | tostring' "$file")
+          echo "### Grid $A pilot passed: $ok" >> "$GITHUB_STEP_SUMMARY"
+          jq -c '.gate' "$file" >> "$GITHUB_STEP_SUMMARY"
+          if [[ "$ok" == true ]]; then
+            uv run python "$SCRIPT" power "$LAYOUT" "$OUT" "$CUT" "$VAL" "$A" 0 1000
+          else
+            echo "Pilot failed. Scoring skipped for grid $A." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: a13-power-${{ matrix.point }}
+          path: |
+            ${{ env.OUT }}/pilot_${{ matrix.point }}.json
+            ${{ env.OUT }}/power_${{ matrix.point }}_*.json
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 14
+
+  summarise-power:
+    needs: [freeze, summarise-validation, power]
+    if: always() && !cancelled() && needs.power.result != 'skipped' && needs.freeze.result == 'success' && needs.summarise-validation.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CUT: ${{ needs.freeze.outputs.sha256 }}
+      VAL: ${{ needs.summarise-validation.outputs.sha256 }}
+      UPSTREAM: ${{ needs.power.result }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - run: uv sync --extra fit
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: a13-summarise-validation
+          merge-multiple: true
+          path: ${{ env.OUT }}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: a13-power-*
+          merge-multiple: true
+          path: ${{ env.OUT }}
+      - name: summarise-power
+        timeout-minutes: 11
+        run: |
+          uv run python "$SCRIPT" summarise-power "$LAYOUT" "$OUT" "$CUT" "$VAL"
+      - name: Check power gate
+        id: pin
+        if: always()
+        run: |
+          file="$OUT/power.json"
+          if [[ "$UPSTREAM" != success || ! -s "$file" ]]; then
+            echo "### power failed: upstream job or report missing or unsuccessful" >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          if ! jq -e '.complete == true' "$file" >/dev/null; then
+            echo "### power gate failed" >> "$GITHUB_STEP_SUMMARY"
+            jq -c '.points' "$file" >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          echo "### power gate passed" >> "$GITHUB_STEP_SUMMARY"
+          jq -c '{s80,lower80,decreases}' "$file" >> "$GITHUB_STEP_SUMMARY"
+      - name: Include the six carried pilots
+        if: always()
+        run: |
+          mkdir -p "$OUT"
+          cp experiments/results_lead1216/a12/pilot_N{0,1,3,4,5,6}.json "$OUT/"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: a13-summarise-power
+          path: |
+            ${{ env.OUT }}/*.json
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 14
