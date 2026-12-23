@@ -170,3 +170,26 @@ all. It clones the `modernize` branch, runs one job per two cores, saves results
     ./run_sweep.sh sweeps/e7_cue.txt [--larry] [--lines 10-40]   # dispatch, wait, copy new results only
 
 The workflow must also exist on `main` to be dispatchable; keep that copy in sync when editing it.
+
+## Working from Champ (added 2026-12-23)
+
+Champ is the portable replacement for the main PC: a Raspberry Pi 4 (8 GB memory, about 17 GB free,
+Debian 13) with a clone of `modernize` in `/home/pi/projects/cellware`. The aim is to continue the
+project from there when the PC is not at hand.
+
+**One machine at a time.** Commit and push before switching, and pull before starting on the other
+machine. Anything not pushed does not exist there. Commits and pushes still need Bence's OK.
+Champ keeps its own model ledger, `experiments/MODEL_LEDGER_CHAMP.tsv`.
+
+| Step | Where |
+|---|---|
+| Reading and planning, plans and logs, `FOCUS.json`, code edits | Champ or PC |
+| `ruff`, tests, small synthetic selftests (on Champ: `uv sync --locked --extra dev --extra fit`, tested 2026-12-23) | Champ or PC |
+| Anything that reads `data/` (about 78 GB, not in git), including the label and train-table steps | PC |
+| Hold-out reads through the oracle | PC, under the usual rules |
+| Starting or following sweeps (`run_sweep.sh`, `sweep_status.sh`) | Champ or PC (`gh` is signed in on both); starting one still needs Bence's OK |
+| Sweeps, fits and other long compute | GitHub Actions, never Champ |
+
+On Champ, use `uv run python ...` where older notes say `.venv/Scripts/python.exe`, and start the
+shell scripts with `bash run_sweep.sh ...` and `bash sweep_status.sh`. Large result files, model
+weights, literature dumps and third-party PDFs stay on the PC and are not in git.

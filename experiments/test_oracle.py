@@ -328,6 +328,22 @@ PARTITION_TESTS["dtt_canda"] = (_canda("test"), "dtt_founder", "CAND-A-L1: UMAP 
 PARTITION_COUNTS["dtt_canda"] = _canda("counts")
 
 
+def _lead1216(part):
+    import lead1216_s1
+
+    return lead1216_s1.oracle_counts(part)
+
+
+def _lead1216_a4s1(part):
+    import lead1216_s1
+
+    return lead1216_s1.oracle_join_counts(part)
+
+
+PARTITION_COUNTS["lead1216_a4s1"] = _lead1216_a4s1    # Amendment 4 stage 1 join checks, counts only; no look possible
+PARTITION_COUNTS["lead1216_r1"] = _lead1216    # counts only (R1 eligible clones); no PARTITION_TESTS entry, so no look is possible
+
+
 def power_gate(exp, test, part):
     """H14: power of the pre-registered contrast from counts only; refuse below the minimum (never below
     0.8). Pre-registrations from power.STRICT_FROM also need power sources and a readout block (H21).

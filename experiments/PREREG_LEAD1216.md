@@ -599,3 +599,37 @@ Sources: `DRAFT_LEAD1216_AMENDMENT12_2026-12-22.md` rev 2 (SHA256 de8ad6c521e2d5
 **Kept:** a level or stratum in A+B with no train clone is a stop. A+B structural counts come through the oracle only, with separate approval.
 
 **What this approval does not cover:** the synthetic run itself, any label, the real calibration, and any count or look on A, B or C. Each needs its own approval.
+
+### Amendment 11: reading Stage B libraries in blocks (in force 2026-12-22, Bence: "Approve")
+
+This supersedes the statement in Amendment 12 that Amendment 11 remains a draft. Approval covers registration only.
+
+#### Why
+
+B8 reproduced the registered matrix, but the largest library was estimated at 5.39 hours against the 4.8-hour limit. The archive has a second public copy of all 26 runs in SRA format. This amendment changes how reads are obtained and divided. The counting and scoring rules stay unchanged.
+
+#### Method
+
+- Use the public SRA cloud copy. Freeze each object's identity, size and MD5 before reading. Verify the complete object before accepting counts. Any range reads and verification must refer to the same immutable version.
+- Freeze SRA Toolkit 3.4.1, its Linux package hash, extraction commands and cache settings before execution.
+- Freeze the block count before dispatch. Divide consecutive spot IDs into non-overlapping intervals covering every spot exactly once. Check every spot, both mates, their order, registered lengths and total pair count.
+- Map each block with the frozen index and settings. Join records by transcript membership, retaining their multiplicities. Sort and deduplicate molecules once across the entire library.
+- Objects exceeding available disk require a separately approved written plan for remote ranges and streamed whole-object verification.
+
+#### Synthetic evidence
+
+`results_lead1216/stageb_blocks_synth_2026-12-22.json` records a pass on 452 made-up read pairs, including 42 ambiguous pairs. Both layouts gave identical whole and joined matrices with 1, 3 and 7 blocks. The unambiguous counts matched planted truth. The test included duplicates spanning blocks.
+
+This establishes agreement on those examples. Real archive extraction, real-library equality and resource feasibility remain untested.
+
+#### B9 and decisions
+
+Count SRR27942626 whole and in blocks. Both must pass every existing check, recover 27,280,171 pairs and retain 10,606,424. Both matrix hashes must exactly equal the registered B6 hash in Amendment 9.
+
+A verified integrity, coverage or count disagreement rejects this route. Network or runner failure gives no result. An unchanged retry needs separate approval.
+
+Retain Amendment 10's estimation rules, including verification and joining costs. Require estimates within 4.8 hours, 11.2 GB disk and 12.8 GB memory before proposing one long benchmark. Both that benchmark and its largest-library estimate must meet these limits before proposing full counting.
+
+All 26 libraries, encryption, concurrency limits, frozen classifier, single score and all 0.70 gates remain unchanged. A/B/C stay sealed.
+
+Downloads, commits, pushes, benchmarks, full counting and scoring each require Bence's separate approval. No automatic fallback.

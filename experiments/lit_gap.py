@@ -325,6 +325,10 @@ FOCUS = {
                             r"(early|initial).{0,40}(state|transcriptom|profile).{0,60}(predict|fate|outcome)",
                             r"predict.{0,40}(clonal|clone).{0,30}(fate|output|expansion)",
                             r"(two|multiple|several) time ?points", r"same clone.{0,40}(later|time)"],
+    # temporary, retro 2026-12-19 (LEAD-1216): higher-order fate sharing within clones
+    "higher_order_fate": [r"(three|3)-way|higher-order|triplet|triadic", r"(pairwise|maximum).{0,20}(entropy|ising|interaction)",
+                          r"(sister|sibling) cells?.{0,60}(fate|identity|correlat)", r"fate (coupling|correlation|sharing)",
+                          r"clon(e|al).{0,40}(cortex|cortical|neural progenitor)"],
 }
 FOCUS_WEIGHT = 3
 

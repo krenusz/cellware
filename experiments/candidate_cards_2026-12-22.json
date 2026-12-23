@@ -1,0 +1,344 @@
+[
+ {
+  "id": "LEAD-1216",
+  "value": 3,
+  "in_scope": true,
+  "near_repeat": false,
+  "public_per_unit": true,
+  "sample_map": true,
+  "readout_per_unit": true,
+  "outcome_built_from_predictor": false,
+  "novelty": "partly",
+  "arms_compared": false,
+  "look_units": 556,
+  "units_independent": true,
+  "binary_outcome": false,
+  "data_in_hand": true,
+  "effect": null,
+  "effect_kind": "mean",
+  "rival_separable": null,
+  "enders": [
+   {
+    "what": "label accuracy with a better model",
+    "status": "open"
+   },
+   {
+    "what": "power at 556 clones for a three-way effect (size check)",
+    "status": "open"
+   },
+   {
+    "what": "donor and library effects cannot be told apart from clone effects",
+    "status": "open"
+   }
+  ],
+  "src": {
+   "OWN": "PREREG_LEAD1216.md",
+   "FILES": "GSE284197, in use",
+   "READOUT": "PREREG_LEAD1216.md",
+   "NOVEL": "COVERAGE.tsv",
+   "UNITS": "PREREG_LEAD1216.md, A 277 + B 279"
+  }
+ },
+ {
+  "id": "MKT1222-A",
+  "value": 3,
+  "in_scope": true,
+  "near_repeat": false,
+  "public_per_unit": true,
+  "sample_map": null,
+  "readout_per_unit": null,
+  "novelty": null,
+  "arms_compared": false,
+  "look_units": null,
+  "effect": null,
+  "enders": [
+   {
+    "what": "clone-calling rule: strict 2,105 (stage II) and 1,860 (stage III) pass the size rule; must be fixed before any outcome",
+    "status": "open"
+   },
+   {
+    "what": "deposited Cluster.Id not shown to be a cell type",
+    "status": "open"
+   },
+   {
+    "what": "three experiments only",
+    "status": "open"
+   }
+  ],
+  "src": {
+   "OWN": "RETRO_2026-12-22.md: same question as LEAD-1216, other data set",
+   "FILES": "results_mkt1222/gse221592_counts_2026-12-22.json",
+   "POWER": "results_mkt1222/gse221592_counts_2026-12-22.json: strict count at stage III; standing size rule"
+  },
+  "preacq": {
+   "id": "MKT1222-A",
+   "eligible_units": 1860,
+   "look": "A+B",
+   "effect_kind": "rho"
+  }
+ },
+ {
+  "id": "MKT1222-B",
+  "value": 2,
+  "in_scope": true,
+  "near_repeat": false,
+  "public_per_unit": null,
+  "sample_map": null,
+  "readout_per_unit": null,
+  "novelty": null,
+  "arms_compared": false,
+  "look_units": null,
+  "effect": null,
+  "enders": [
+   {
+    "what": "clones with 3+ cells, number of animals",
+    "status": "open"
+   }
+  ],
+  "src": {
+   "OWN": "RETRO_2026-12-22.md: second system only"
+  }
+ },
+ {
+  "id": "MKT1222-C",
+  "accession": "GSE341480",
+  "value": 3,
+  "in_scope": true,
+  "near_repeat": false,
+  "public_per_unit": null,
+  "sample_map": null,
+  "readout_per_unit": null,
+  "outcome_built_from_predictor": false,
+  "novelty": "partly",
+  "arms_compared": false,
+  "look_units": null,
+  "units_independent": null,
+  "binary_outcome": false,
+  "rival_separable": null,
+  "data_in_hand": false,
+  "effect": null,
+  "enders": [
+   {
+    "what": "metadata table (14 MB) holds clone id and cell type per cell",
+    "status": "open"
+   },
+   {
+    "what": "clones with 3+ cells: at least 1,275 usable in the whole set, and enough per labelling age",
+    "status": "open"
+   },
+   {
+    "what": "region and labelling age create the pattern",
+    "status": "open"
+   },
+   {
+    "what": "cell loss creates the pattern",
+    "status": "open"
+   },
+   {
+    "what": "29 brains reported, 27 listed in the browser",
+    "status": "open"
+   }
+  ],
+  "src": {
+   "OWN": "dedup.py 2026-12-22; same question as LEAD-1216, other data set",
+   "NOVEL": "results_search_2026-12-22/paper_cards.tsv",
+   "ENDER": "results_search_2026-12-22/paper_cards.tsv"
+  }
+ },
+ {
+  "id": "MKT1222-D",
+  "accession": "GSE269395",
+  "value": 2,
+  "in_scope": true,
+  "near_repeat": false,
+  "public_per_unit": null,
+  "sample_map": null,
+  "readout_per_unit": null,
+  "outcome_built_from_predictor": false,
+  "novelty": "partly",
+  "arms_compared": false,
+  "look_units": null,
+  "units_independent": null,
+  "binary_outcome": false,
+  "rival_separable": null,
+  "data_in_hand": false,
+  "effect": null,
+  "enders": [
+   {
+    "what": "clones with 3+ cells",
+    "status": "open"
+   },
+   {
+    "what": "position along the body axis creates the pattern",
+    "status": "open"
+   },
+   {
+    "what": "whole-clone clustering already published",
+    "status": "open"
+   }
+  ],
+  "src": {
+   "OWN": "dedup.py 2026-12-22; same question as LEAD-1216, other data set",
+   "NOVEL": "results_search_2026-12-22/paper_cards.tsv",
+   "ENDER": "results_search_2026-12-22/paper_cards.tsv"
+  }
+ },
+ {
+  "id": "MKT1222-E",
+  "accession": "GSE325733",
+  "value": 2,
+  "in_scope": true,
+  "near_repeat": false,
+  "public_per_unit": null,
+  "sample_map": null,
+  "readout_per_unit": null,
+  "outcome_built_from_predictor": false,
+  "novelty": "partly",
+  "arms_compared": false,
+  "look_units": null,
+  "units_independent": null,
+  "binary_outcome": false,
+  "rival_separable": null,
+  "data_in_hand": false,
+  "effect": null,
+  "enders": [
+   {
+    "what": "one experiment per stage",
+    "status": "open"
+   }
+  ],
+  "src": {
+   "OWN": "dedup.py 2026-12-22; same question as LEAD-1216, other data set",
+   "NOVEL": "results_search_2026-12-22/paper_cards.tsv",
+   "POWER": "results_search_2026-12-22/paper_cards.tsv: at most 632 + 933 clones with 2+ cells (3+ is lower); standing size rule",
+   "ENDER": "results_search_2026-12-22/paper_cards.tsv"
+  },
+  "preacq": {
+   "id": "MKT1222-E",
+   "eligible_units": 1565,
+   "look": "A+B",
+   "effect_kind": "rho"
+  }
+ },
+ {
+  "id": "MKT1222-F",
+  "accession": "GSE318565",
+  "value": 2,
+  "in_scope": true,
+  "near_repeat": false,
+  "public_per_unit": null,
+  "sample_map": null,
+  "readout_per_unit": null,
+  "outcome_built_from_predictor": false,
+  "novelty": "partly",
+  "arms_compared": false,
+  "look_units": null,
+  "units_independent": null,
+  "binary_outcome": false,
+  "rival_separable": null,
+  "data_in_hand": false,
+  "effect": null,
+  "enders": [
+   {
+    "what": "clone totals not stated",
+    "status": "open"
+   },
+   {
+    "what": "joint annotated file not found",
+    "status": "open"
+   }
+  ],
+  "src": {
+   "OWN": "dedup.py 2026-12-22; same question as LEAD-1216, other data set",
+   "NOVEL": "results_search_2026-12-22/paper_cards.tsv",
+   "ENDER": "results_search_2026-12-22/paper_cards.tsv"
+  }
+ },
+ {
+  "id": "MKT1222-G",
+  "accession": "GSE283411",
+  "value": 1,
+  "in_scope": true,
+  "near_repeat": false,
+  "public_per_unit": true,
+  "sample_map": null,
+  "readout_per_unit": null,
+  "outcome_built_from_predictor": false,
+  "novelty": "partly",
+  "arms_compared": false,
+  "look_units": null,
+  "units_independent": null,
+  "binary_outcome": false,
+  "rival_separable": null,
+  "data_in_hand": false,
+  "effect": null,
+  "enders": [],
+  "src": {
+   "OWN": "dedup.py 2026-12-22; same question as LEAD-1216, other data set",
+   "NOVEL": "results_search_2026-12-22/paper_cards.tsv",
+   "POWER": "results_search_2026-12-22/paper_cards.tsv: 63 clones with 3+ cells; standing size rule"
+  },
+  "preacq": {
+   "id": "MKT1222-G",
+   "eligible_units": 63,
+   "look": "A+B",
+   "effect_kind": "rho"
+  }
+ },
+ {
+  "id": "MKT1222-H",
+  "accession": "GSE140890",
+  "value": 1,
+  "in_scope": true,
+  "near_repeat": false,
+  "public_per_unit": null,
+  "sample_map": null,
+  "readout_per_unit": null,
+  "outcome_built_from_predictor": false,
+  "novelty": "partly",
+  "arms_compared": false,
+  "look_units": null,
+  "units_independent": null,
+  "binary_outcome": false,
+  "rival_separable": null,
+  "data_in_hand": false,
+  "effect": null,
+  "enders": [],
+  "src": {
+   "OWN": "dedup.py 2026-12-22; same question as LEAD-1216, other data set",
+   "NOVEL": "results_search_2026-12-22/paper_cards.tsv",
+   "POWER": "results_search_2026-12-22/paper_cards.tsv: 435 assigned cells allow at most 145 clones of 3; standing size rule"
+  },
+  "preacq": {
+   "id": "MKT1222-H",
+   "eligible_units": 145,
+   "look": "A+B",
+   "effect_kind": "rho"
+  }
+ },
+ {
+  "id": "MKT1222-I",
+  "accession": "GSE332728",
+  "value": 1,
+  "in_scope": true,
+  "near_repeat": false,
+  "public_per_unit": null,
+  "sample_map": null,
+  "readout_per_unit": false,
+  "outcome_built_from_predictor": false,
+  "novelty": "partly",
+  "arms_compared": false,
+  "look_units": null,
+  "units_independent": null,
+  "binary_outcome": false,
+  "rival_separable": null,
+  "data_in_hand": false,
+  "effect": null,
+  "enders": [],
+  "src": {
+   "OWN": "dedup.py 2026-12-22; same question as LEAD-1216, other data set",
+   "NOVEL": "results_search_2026-12-22/paper_cards.tsv",
+   "READOUT": "results_search_2026-12-22/paper_cards.tsv: groups of more than two cells under 1%, no molecular clone barcode"
+  }
+ }
+]

@@ -1,0 +1,428 @@
+{
+ "step": "LEAD-1216 train count table",
+ "scope": "train clones only",
+ "eligibility": "rewritten donor token, key in clone index, species macaque, >= 3 cells in merged obs; the non-null-label condition is not applied; N = all merged cells of the clone",
+ "f_check": {
+  "expected": {
+   "E60#16-F|E60": 22,
+   "E75#14-F|E75": 132,
+   "E80#12-M|E80": 196,
+   "E80#19-M|E80": 205
+  },
+  "expected_total": 555,
+  "verdict": "PASS"
+ },
+ "script_sha256": "14f551bec5fefd785538ad786272a3df5e98f940487dac9af42653aa1a767f98",
+ "partition_map_sha256": "cb20c40a318a8c0050ff0f7a9430c8b0ac0c841c9c72f832d11dc28b60040650",
+ "bytes_fetched": {
+  "merged": 20808752,
+  "clones": 5891096
+ },
+ "total_clones": 555,
+ "total_cells": 4463,
+ "donor_split": {
+  "E60#16-F|E60": 22,
+  "E75#14-F|E75": 132,
+  "E80#12-M|E80": 196,
+  "E80#19-M|E80": 205
+ },
+ "a_donor_x_majlib_x_sizebin": [
+  {
+   "donor": "E60#16-F|E60",
+   "library": "L1",
+   "3": 4,
+   "4": 3,
+   "5": 3,
+   "6-9": 5,
+   "10+": 0,
+   "total": 15
+  },
+  {
+   "donor": "E60#16-F|E60",
+   "library": "L2",
+   "3": 5,
+   "4": 2,
+   "5": 0,
+   "6-9": 0,
+   "10+": 0,
+   "total": 7
+  },
+  {
+   "donor": "E75#14-F|E75",
+   "library": "L4",
+   "3": 38,
+   "4": 27,
+   "5": 10,
+   "6-9": 29,
+   "10+": 28,
+   "total": 132
+  },
+  {
+   "donor": "E80#12-M|E80",
+   "library": "L3",
+   "3": 57,
+   "4": 30,
+   "5": 17,
+   "6-9": 42,
+   "10+": 50,
+   "total": 196
+  },
+  {
+   "donor": "E80#19-M|E80",
+   "library": "L5",
+   "3": 33,
+   "4": 31,
+   "5": 22,
+   "6-9": 51,
+   "10+": 68,
+   "total": 205
+  }
+ ],
+ "b_donor_x_majlib_x_target": [
+  {
+   "donor": "E60#16-F|E60",
+   "library": "L1",
+   "target": "NT",
+   "clones": 3,
+   "n_sgRNA": 1
+  },
+  {
+   "donor": "E60#16-F|E60",
+   "library": "L1",
+   "target": "g01",
+   "clones": 2,
+   "n_sgRNA": 2
+  },
+  {
+   "donor": "E60#16-F|E60",
+   "library": "L1",
+   "target": "g02",
+   "clones": 3,
+   "n_sgRNA": 1
+  },
+  {
+   "donor": "E60#16-F|E60",
+   "library": "L1",
+   "target": "g04",
+   "clones": 5,
+   "n_sgRNA": 2
+  },
+  {
+   "donor": "E60#16-F|E60",
+   "library": "L1",
+   "target": "g05",
+   "clones": 2,
+   "n_sgRNA": 1
+  },
+  {
+   "donor": "E60#16-F|E60",
+   "library": "L2",
+   "target": "NT",
+   "clones": 1,
+   "n_sgRNA": 1
+  },
+  {
+   "donor": "E60#16-F|E60",
+   "library": "L2",
+   "target": "g01",
+   "clones": 1,
+   "n_sgRNA": 1
+  },
+  {
+   "donor": "E60#16-F|E60",
+   "library": "L2",
+   "target": "g02",
+   "clones": 1,
+   "n_sgRNA": 1
+  },
+  {
+   "donor": "E60#16-F|E60",
+   "library": "L2",
+   "target": "g04",
+   "clones": 2,
+   "n_sgRNA": 2
+  },
+  {
+   "donor": "E60#16-F|E60",
+   "library": "L2",
+   "target": "g05",
+   "clones": 2,
+   "n_sgRNA": 1
+  },
+  {
+   "donor": "E75#14-F|E75",
+   "library": "L4",
+   "target": "NT",
+   "clones": 16,
+   "n_sgRNA": 1
+  },
+  {
+   "donor": "E75#14-F|E75",
+   "library": "L4",
+   "target": "g01",
+   "clones": 41,
+   "n_sgRNA": 3
+  },
+  {
+   "donor": "E75#14-F|E75",
+   "library": "L4",
+   "target": "g02",
+   "clones": 20,
+   "n_sgRNA": 3
+  },
+  {
+   "donor": "E75#14-F|E75",
+   "library": "L4",
+   "target": "g03",
+   "clones": 12,
+   "n_sgRNA": 3
+  },
+  {
+   "donor": "E75#14-F|E75",
+   "library": "L4",
+   "target": "g04",
+   "clones": 23,
+   "n_sgRNA": 2
+  },
+  {
+   "donor": "E75#14-F|E75",
+   "library": "L4",
+   "target": "g05",
+   "clones": 20,
+   "n_sgRNA": 2
+  },
+  {
+   "donor": "E80#12-M|E80",
+   "library": "L3",
+   "target": "NT",
+   "clones": 32,
+   "n_sgRNA": 1
+  },
+  {
+   "donor": "E80#12-M|E80",
+   "library": "L3",
+   "target": "g01",
+   "clones": 54,
+   "n_sgRNA": 3
+  },
+  {
+   "donor": "E80#12-M|E80",
+   "library": "L3",
+   "target": "g02",
+   "clones": 28,
+   "n_sgRNA": 2
+  },
+  {
+   "donor": "E80#12-M|E80",
+   "library": "L3",
+   "target": "g03",
+   "clones": 20,
+   "n_sgRNA": 2
+  },
+  {
+   "donor": "E80#12-M|E80",
+   "library": "L3",
+   "target": "g04",
+   "clones": 30,
+   "n_sgRNA": 3
+  },
+  {
+   "donor": "E80#12-M|E80",
+   "library": "L3",
+   "target": "g05",
+   "clones": 32,
+   "n_sgRNA": 2
+  },
+  {
+   "donor": "E80#19-M|E80",
+   "library": "L5",
+   "target": "NT",
+   "clones": 36,
+   "n_sgRNA": 1
+  },
+  {
+   "donor": "E80#19-M|E80",
+   "library": "L5",
+   "target": "g01",
+   "clones": 60,
+   "n_sgRNA": 3
+  },
+  {
+   "donor": "E80#19-M|E80",
+   "library": "L5",
+   "target": "g02",
+   "clones": 20,
+   "n_sgRNA": 2
+  },
+  {
+   "donor": "E80#19-M|E80",
+   "library": "L5",
+   "target": "g03",
+   "clones": 20,
+   "n_sgRNA": 2
+  },
+  {
+   "donor": "E80#19-M|E80",
+   "library": "L5",
+   "target": "g04",
+   "clones": 44,
+   "n_sgRNA": 3
+  },
+  {
+   "donor": "E80#19-M|E80",
+   "library": "L5",
+   "target": "g05",
+   "clones": 25,
+   "n_sgRNA": 2
+  }
+ ],
+ "b_target_marginals": [
+  {
+   "target": "NT",
+   "clones": 88,
+   "n_sgRNA": 1,
+   "clones_without_sgRNA_value": 0
+  },
+  {
+   "target": "g01",
+   "clones": 158,
+   "n_sgRNA": 3,
+   "clones_without_sgRNA_value": 0
+  },
+  {
+   "target": "g02",
+   "clones": 72,
+   "n_sgRNA": 3,
+   "clones_without_sgRNA_value": 0
+  },
+  {
+   "target": "g03",
+   "clones": 52,
+   "n_sgRNA": 3,
+   "clones_without_sgRNA_value": 0
+  },
+  {
+   "target": "g04",
+   "clones": 104,
+   "n_sgRNA": 3,
+   "clones_without_sgRNA_value": 0
+  },
+  {
+   "target": "g05",
+   "clones": 81,
+   "n_sgRNA": 2,
+   "clones_without_sgRNA_value": 0
+  }
+ ],
+ "c_spanning": {
+  "clones_spanning_libraries": 0,
+  "share_of_clones": 0.0,
+  "cells_in_spanning_clones": 0,
+  "their_cells_outside_majority": 0,
+  "share_of_their_cells_outside_majority": 0.0,
+  "share_of_all_cells_outside_majority": 0.0,
+  "majority_ties": 0,
+  "libraries_per_clone": {
+   "1": 555
+  },
+  "clones_spanning_donors_per_cell_column": 0,
+  "clones_spanning_stages_per_cell_column": 0,
+  "cells_missing_donor_or_stage": 0
+ },
+ "d_size_by_donor": {
+  "E60#16-F|E60": {
+   "clones": 22,
+   "mean": 4.363636363636363,
+   "median": 4.0,
+   "p90": 6.0,
+   "max": 9
+  },
+  "E75#14-F|E75": {
+   "clones": 132,
+   "mean": 7.265151515151516,
+   "median": 5.0,
+   "p90": 14.0,
+   "max": 37
+  },
+  "E80#12-M|E80": {
+   "clones": 196,
+   "mean": 7.846938775510204,
+   "median": 5.0,
+   "p90": 18.0,
+   "max": 62
+  },
+  "E80#19-M|E80": {
+   "clones": 205,
+   "mean": 9.121951219512194,
+   "median": 7.0,
+   "p90": 17.599999999999994,
+   "max": 73
+  }
+ },
+ "e_incidence": {
+  "cells_per_donor_x_library": [
+   {
+    "donor": "E60#16-F|E60",
+    "library": "L1",
+    "cells": 73
+   },
+   {
+    "donor": "E60#16-F|E60",
+    "library": "L2",
+    "cells": 23
+   },
+   {
+    "donor": "E75#14-F|E75",
+    "library": "L4",
+    "cells": 959
+   },
+   {
+    "donor": "E80#12-M|E80",
+    "library": "L3",
+    "cells": 1538
+   },
+   {
+    "donor": "E80#19-M|E80",
+    "library": "L5",
+    "cells": 1870
+   }
+  ],
+  "by_cells": {
+   "relation": "nested: library within donor",
+   "populated": 5,
+   "possible": 20,
+   "n_donors": 4,
+   "n_libraries": 5,
+   "connected_components": 4
+  },
+  "by_majority_library": {
+   "relation": "nested: library within donor",
+   "populated": 5,
+   "possible": 20,
+   "n_donors": 4,
+   "n_libraries": 5,
+   "connected_components": 4
+  }
+ },
+ "e_design_rank": {
+  "majority_library_dummies": {
+   "rank": 11,
+   "columns": 14,
+   "full_rank": false,
+   "library_columns": 4
+  },
+  "library_composition_fractions": {
+   "rank": 11,
+   "columns": 14,
+   "full_rank": false,
+   "library_columns": 4
+  }
+ },
+ "library_codes": {
+  "L1": "HM2D_3rd_L1",
+  "L2": "HM2D_3rd_L2",
+  "L3": "HM2D_L1",
+  "L4": "HM2D_L2",
+  "L5": "HM2D_L3"
+ }
+}

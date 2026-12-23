@@ -1,0 +1,103 @@
+# train clones only; non-null-label condition not applied
+# a: clones by donor x majority library x size bin
+donor	library	3	4	5	6-9	10+	total
+E60#16-F|E60	L1	4	3	3	5	0	15
+E60#16-F|E60	L2	5	2	0	0	0	7
+E75#14-F|E75	L4	38	27	10	29	28	132
+E80#12-M|E80	L3	57	30	17	42	50	196
+E80#19-M|E80	L5	33	31	22	51	68	205
+
+# b: clones by donor x majority library x target
+donor	library	target	clones	n_sgRNA
+E60#16-F|E60	L1	NT	3	1
+E60#16-F|E60	L1	g01	2	2
+E60#16-F|E60	L1	g02	3	1
+E60#16-F|E60	L1	g04	5	2
+E60#16-F|E60	L1	g05	2	1
+E60#16-F|E60	L2	NT	1	1
+E60#16-F|E60	L2	g01	1	1
+E60#16-F|E60	L2	g02	1	1
+E60#16-F|E60	L2	g04	2	2
+E60#16-F|E60	L2	g05	2	1
+E75#14-F|E75	L4	NT	16	1
+E75#14-F|E75	L4	g01	41	3
+E75#14-F|E75	L4	g02	20	3
+E75#14-F|E75	L4	g03	12	3
+E75#14-F|E75	L4	g04	23	2
+E75#14-F|E75	L4	g05	20	2
+E80#12-M|E80	L3	NT	32	1
+E80#12-M|E80	L3	g01	54	3
+E80#12-M|E80	L3	g02	28	2
+E80#12-M|E80	L3	g03	20	2
+E80#12-M|E80	L3	g04	30	3
+E80#12-M|E80	L3	g05	32	2
+E80#19-M|E80	L5	NT	36	1
+E80#19-M|E80	L5	g01	60	3
+E80#19-M|E80	L5	g02	20	2
+E80#19-M|E80	L5	g03	20	2
+E80#19-M|E80	L5	g04	44	3
+E80#19-M|E80	L5	g05	25	2
+
+# b: target marginals
+target	clones	n_sgRNA	clones_without_sgRNA_value
+NT	88	1	0
+g01	158	3	0
+g02	72	3	0
+g03	52	3	0
+g04	104	3	0
+g05	81	2	0
+
+# c: spanning
+measure	value
+clones_spanning_libraries	0
+share_of_clones	0.0000
+cells_in_spanning_clones	0
+their_cells_outside_majority	0
+share_of_their_cells_outside_majority	0.0000
+share_of_all_cells_outside_majority	0.0000
+majority_ties	0
+libraries_per_clone	{'1': 555}
+clones_spanning_donors_per_cell_column	0
+clones_spanning_stages_per_cell_column	0
+cells_missing_donor_or_stage	0
+
+# d: clone size by donor
+donor	clones	mean	median	p90	max
+E60#16-F|E60	22	4.3636	4.0000	6.0000	9
+E75#14-F|E75	132	7.2652	5.0000	14.0000	37
+E80#12-M|E80	196	7.8469	5.0000	18.0000	62
+E80#19-M|E80	205	9.1220	7.0000	17.6000	73
+
+# e: cells by donor x library
+donor	library	cells
+E60#16-F|E60	L1	73
+E60#16-F|E60	L2	23
+E75#14-F|E75	L4	959
+E80#12-M|E80	L3	1538
+E80#19-M|E80	L5	1870
+
+# e: relation
+basis	relation	populated	possible	n_donors	n_libraries	connected_components
+by_cells	nested: library within donor	5	20	4	5	4
+by_majority_library	nested: library within donor	5	20	4	5	4
+
+# e: design rank
+library_coding	rank	columns	full_rank	library_columns
+majority_library_dummies	11	14	False	4
+library_composition_fractions	11	14	False	4
+
+# f: totals
+donor	clones
+E60#16-F|E60	22
+E75#14-F|E75	132
+E80#12-M|E80	196
+E80#19-M|E80	205
+total	555
+
+# library codes
+library	name
+L1	HM2D_3rd_L1
+L2	HM2D_3rd_L2
+L3	HM2D_L1
+L4	HM2D_L2
+L5	HM2D_L3

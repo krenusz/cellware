@@ -1,0 +1,276 @@
+{
+ "config": {
+  "K0": 6,
+  "lam": 1.0,
+  "folds": 5,
+  "sweeps": 200,
+  "pen_grid": [
+   0.1,
+   1.0,
+   10.0
+  ],
+  "base": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   -3.0,
+   -3.5
+  ],
+  "arms": {
+   "N0": {
+    "h": 0.3,
+    "J": 0.0,
+    "Jp": 0.0,
+    "lib": 0.0,
+    "W": 0.0,
+    "t3": false,
+    "sets": 2000
+   },
+   "N1": {
+    "h": 0.3,
+    "J": 0.3,
+    "Jp": 0.0,
+    "lib": 0.0,
+    "W": 0.0,
+    "t3": false,
+    "sets": 2000
+   },
+   "N2": {
+    "h": 0.3,
+    "J": 0.6,
+    "Jp": 0.0,
+    "lib": 0.0,
+    "W": 0.0,
+    "t3": false,
+    "sets": 2000
+   },
+   "N3": {
+    "h": 0.3,
+    "J": 0.3,
+    "Jp": 0.1,
+    "lib": 0.0,
+    "W": 0.0,
+    "t3": false,
+    "sets": 2000
+   },
+   "N4": {
+    "h": 0.3,
+    "J": 0.3,
+    "Jp": 0.0,
+    "lib": 0.3,
+    "W": 0.0,
+    "t3": false,
+    "sets": 2000
+   },
+   "N5": {
+    "h": 0.6,
+    "J": 0.3,
+    "Jp": 0.0,
+    "lib": 0.0,
+    "W": 0.0,
+    "t3": false,
+    "sets": 2000
+   },
+   "N6": {
+    "h": 0.3,
+    "J": 0.3,
+    "Jp": 0.0,
+    "lib": 0.0,
+    "W": 0.0,
+    "t3": true,
+    "sets": 2000
+   },
+   "P1": {
+    "h": 0.3,
+    "J": 0.3,
+    "Jp": 0.0,
+    "lib": 0.0,
+    "W": 0.5,
+    "t3": false,
+    "sets": 500
+   },
+   "P2": {
+    "h": 0.3,
+    "J": 0.3,
+    "Jp": 0.0,
+    "lib": 0.0,
+    "W": 1.0,
+    "t3": false,
+    "sets": 500
+   }
+  },
+  "seeds": [
+   25261216,
+   26261216,
+   27261216
+  ],
+  "block": 100,
+  "pen_sets": 100,
+  "pilot_sets": 50
+ },
+ "layout_sha256": "70468991cd68485040063bdba2dc4beb96931723402c96981cc825e486a72c8e",
+ "code_sha256": "86321b3104e5f0e2ef62f538d6d4a936df75e97bf6ef649055c61a3eeefe097e",
+ "step": "summarise",
+ "lam_off": 10.0,
+ "arms": {
+  "N0": {
+   "sets": 2000,
+   "planned": 2000,
+   "complete": true,
+   "pilot_pass": true,
+   "common": {
+    "failed": 0,
+    "rejected": 8,
+    "rate": 0.004
+   },
+   "animal": {
+    "failed": 0,
+    "rejected": 11,
+    "rate": 0.0055
+   },
+   "status": "pass"
+  },
+  "N1": {
+   "sets": 2000,
+   "planned": 2000,
+   "complete": true,
+   "pilot_pass": true,
+   "common": {
+    "failed": 0,
+    "rejected": 8,
+    "rate": 0.004
+   },
+   "animal": {
+    "failed": 0,
+    "rejected": 8,
+    "rate": 0.004
+   },
+   "status": "pass"
+  },
+  "N2": {
+   "sets": 0,
+   "planned": 2000,
+   "complete": false,
+   "pilot_pass": false,
+   "common": {
+    "failed": 0,
+    "rejected": 0,
+    "rate": null
+   },
+   "animal": {
+    "failed": 0,
+    "rejected": 0,
+    "rate": null
+   },
+   "status": "fail"
+  },
+  "N3": {
+   "sets": 2000,
+   "planned": 2000,
+   "complete": true,
+   "pilot_pass": true,
+   "common": {
+    "failed": 0,
+    "rejected": 8,
+    "rate": 0.004
+   },
+   "animal": {
+    "failed": 0,
+    "rejected": 6,
+    "rate": 0.003
+   },
+   "status": "pass"
+  },
+  "N4": {
+   "sets": 2000,
+   "planned": 2000,
+   "complete": true,
+   "pilot_pass": true,
+   "common": {
+    "failed": 0,
+    "rejected": 11,
+    "rate": 0.0055
+   },
+   "animal": {
+    "failed": 0,
+    "rejected": 11,
+    "rate": 0.0055
+   },
+   "status": "pass"
+  },
+  "N5": {
+   "sets": 2000,
+   "planned": 2000,
+   "complete": true,
+   "pilot_pass": true,
+   "common": {
+    "failed": 0,
+    "rejected": 8,
+    "rate": 0.004
+   },
+   "animal": {
+    "failed": 0,
+    "rejected": 12,
+    "rate": 0.006
+   },
+   "status": "pass"
+  },
+  "N6": {
+   "sets": 2000,
+   "planned": 2000,
+   "complete": true,
+   "pilot_pass": true,
+   "common": {
+    "failed": 0,
+    "rejected": 15,
+    "rate": 0.0075
+   },
+   "animal": {
+    "failed": 0,
+    "rejected": 11,
+    "rate": 0.0055
+   },
+   "status": "pass"
+  },
+  "P1": {
+   "sets": 500,
+   "planned": 500,
+   "complete": true,
+   "pilot_pass": true,
+   "common": {
+    "failed": 0,
+    "rejected": 51,
+    "rate": 0.102
+   },
+   "animal": {
+    "failed": 0,
+    "rejected": 46,
+    "rate": 0.092
+   },
+   "status": "pass"
+  },
+  "P2": {
+   "sets": 500,
+   "planned": 500,
+   "complete": true,
+   "pilot_pass": true,
+   "common": {
+    "failed": 0,
+    "rejected": 286,
+    "rate": 0.572
+   },
+   "animal": {
+    "failed": 0,
+    "rejected": 277,
+    "rate": 0.554
+   },
+   "status": "pass"
+  }
+ },
+ "power_difference": {
+  "P1": -0.009999999999999995,
+  "P2": -0.017999999999999905
+ },
+ "status": "fail"
+}

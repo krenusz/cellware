@@ -338,4 +338,5 @@ HELDOUT_READERS = {
     "b36_celltypes.py": "excludes held-out shard",
     "s2_action_predictor.py": "excludes held-out shard",
     "r2_skew_sbi.py": "heldout_index (statistic indices only, no data)",
+    "lead1216_s1.py": "LEAD-1216 R1: cortical_clone sealed partitions read only in oracle_counts(part) via test_oracle (count --test lead1216_r1); it reads obs ids and covariates (clone key, library, species, donor batch, stage), no label column, and returns unit counts only; oracle_join_counts(part), via test_oracle (count --test lead1216_a4s1), reads obs ids and covariates the same way and returns counts only; every label column is decoded for train rows only (TrainMask, read_col_rows; read_col refuses non-open columns)",
 }
