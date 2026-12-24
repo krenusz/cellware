@@ -1,0 +1,63 @@
+name: LEAD-1216 A13 diagnostic replay
+
+on:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lead1216-a13-replay
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash --noprofile --norc -eo pipefail {0}
+
+env:
+  LAYOUT: experiments/results_lead1216/a12_layout_2026-12-22.tsv
+  OUT: experiments/results_lead1216/a13_replay
+
+jobs:
+  selftest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - run: |
+          uv run --extra fit --extra dev python -m pytest -q \
+            tests/test_lead1216_a13_replay.py tests/test_lead1216_a13.py
+
+  replay:
+    needs: selftest
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - run: uv sync --extra fit
+      - name: Replay fixed N2 draws
+        timeout-minutes: 110
+        run: |
+          saved=experiments/results_lead1216/a13/pilot_N2.json
+          args=()
+          if [[ -f "$saved" ]]; then args+=("$saved"); fi
+          uv run python experiments/lead1216_a13_replay.py "$LAYOUT" "$OUT" "${args[@]}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: a13-replay
+          path: ${{ env.OUT }}/
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 30

@@ -1,0 +1,3 @@
+# Diagnostic replay of the fixed A13 N2 pilot. No scoring.
+# This path selects lead1216_a13_replay in sweep.yml.
+[experiments/results_lead1216/a13_replay/summary.json] uv run python experiments/lead1216_a13_replay.py experiments/results_lead1216/a12_layout_2026-12-22.tsv experiments/results_lead1216/a13_replay
