@@ -1,0 +1,9 @@
+# Development check of the A14 sampler on used pilot seeds. No verdict, no scoring.
+# This path selects lead1216_a14_devgate in sweep.yml.
+[experiments/results_lead1216/a14_dev/devgate_N0.json] uv run python experiments/lead1216_a14.py devgate N0 experiments/results_lead1216/a12_layout_2026-12-22.tsv experiments/results_lead1216/a14_dev
+[experiments/results_lead1216/a14_dev/devgate_N1.json] uv run python experiments/lead1216_a14.py devgate N1 experiments/results_lead1216/a12_layout_2026-12-22.tsv experiments/results_lead1216/a14_dev
+[experiments/results_lead1216/a14_dev/devgate_N2.json] uv run python experiments/lead1216_a14.py devgate N2 experiments/results_lead1216/a12_layout_2026-12-22.tsv experiments/results_lead1216/a14_dev
+[experiments/results_lead1216/a14_dev/devgate_N3.json] uv run python experiments/lead1216_a14.py devgate N3 experiments/results_lead1216/a12_layout_2026-12-22.tsv experiments/results_lead1216/a14_dev
+[experiments/results_lead1216/a14_dev/devgate_N4.json] uv run python experiments/lead1216_a14.py devgate N4 experiments/results_lead1216/a12_layout_2026-12-22.tsv experiments/results_lead1216/a14_dev
+[experiments/results_lead1216/a14_dev/devgate_N5.json] uv run python experiments/lead1216_a14.py devgate N5 experiments/results_lead1216/a12_layout_2026-12-22.tsv experiments/results_lead1216/a14_dev
+[experiments/results_lead1216/a14_dev/devgate_N6.json] uv run python experiments/lead1216_a14.py devgate N6 experiments/results_lead1216/a12_layout_2026-12-22.tsv experiments/results_lead1216/a14_dev
