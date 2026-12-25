@@ -11,6 +11,7 @@ import json
 import math
 import struct
 import sys
+import tempfile
 import time
 from collections import Counter, defaultdict
 from concurrent.futures import ProcessPoolExecutor
@@ -32,6 +33,9 @@ SPEC = partitions.PARTITIONED[NAME]
 MAP = HERE / SPEC["fixed_file"]
 STRUCT = MAP.with_name("gse341480_structure.json")
 OUT = HERE / "results_gse341480"
+POOL_OUT = HERE / "results_gse341480_pool"
+FIRST_SHA256 = "53e418a41df0d335ece23c537b42041e76c8b81417f9f0825f03b8a7f80ed906"
+POOL_SEED = 20261226
 BENCH = OUT / "bench.json"
 PARTS = ("train", "A", "B", "C")
 SEED, DRAWS = 20261225, 9999
@@ -636,7 +640,9 @@ def choose(data):
     return max(triples, key=exact)
 
 
-def score(data, cap, rng):
+def score(data, cap, rng, *, pooled=False):
+    if pooled:
+        require(all(k[3] == 3 for k in data), "pool requires size three")
     triple = choose(data)
     denominators = Counter()
     blocks = []
@@ -659,10 +665,20 @@ def score(data, cap, rng):
             require(prob[obs] > 0, "missing observed table")
             if len(support) > 1:
                 blocks.append((b, len(block), obs, support, prob[support]))
+    eligible = sum(denominators.values())
     if not blocks:
-        return dict(g=0.0, p=1.0, brains=0, clones=0, influence=False, loo={}, stopped=True)
+        result = dict(g=0.0, p=1.0, brains=0, clones=0, influence=False, loo={}, stopped=True)
+        if pooled:
+            result.update(
+                s=0.0, p_s=1.0, eligible=eligible, s_per_clone=0.0, s_influence=False, s_loo={}
+            )
+        return result
     # Accumulate integer counts by brain before centering, including on ties.
     scores = []
+    if pooled:
+        counts = np.zeros(DRAWS + 1)
+        means = []
+        observed = {}
     for b, denom in sorted(denominators.items()):
         draws = np.zeros(DRAWS + 1)
         mean = 0.0
@@ -673,6 +689,10 @@ def score(data, cap, rng):
             draws[0] += obs
             draws[1:] += x[np.searchsorted(np.cumsum(p)[:-1], rng.random(DRAWS))]
         scores.append((draws - mean) / denom)
+        if pooled:
+            counts += draws
+            means.append(mean)
+            observed[b] = float(draws[0] - mean)
     arr = np.array(scores)
     values = arr.mean(0)
     g = float(values[0])
@@ -682,7 +702,7 @@ def score(data, cap, rng):
         for b, v in zip(sorted(denominators), arr[:, 0], strict=True)
         if len(scores) > 1
     }
-    return dict(
+    result = dict(
         g=g,
         p=p,
         brains=len({x[0] for x in blocks}),
@@ -691,12 +711,35 @@ def score(data, cap, rng):
         loo=loo,
         stopped=False,
     )
+    if pooled:
+        # Center the integer totals once so identical totals always tie.
+        centered = counts - math.fsum(means)
+        s = float(centered[0])
+        p_s = (1 + int(np.count_nonzero(abs(centered[1:]) >= abs(s) - 1e-12))) / (DRAWS + 1)
+        rate = s / eligible
+        s_loo = {
+            str(b): (s - value) / (eligible - denominators[b])
+            for b, value in observed.items()
+            if eligible > denominators[b]
+        }
+        result.update(
+            s=s,
+            p_s=p_s,
+            eligible=eligible,
+            s_per_clone=rate,
+            s_loo=s_loo,
+            s_influence=any(
+                v * rate < 0 or (rate != 0 and abs(v) <= abs(rate) / 2) for v in s_loo.values()
+            ),
+        )
+    return result
 
 
-def simulate(grid, arm, i, designs, bench=False):
+def simulate(grid, arm, i, designs, bench=False, *, pooled=False):
     global DEADLINE
     start = time.perf_counter()
-    streams = np.random.SeedSequence([SEED, ARMS.index(arm) + len(ARMS) * int(bench), i]).spawn(3)
+    seed = POOL_SEED if pooled else SEED
+    streams = np.random.SeedSequence([seed, ARMS.index(arm) + len(ARMS) * int(bench), i]).spawn(3)
     data = generate(np.random.default_rng(streams[0]), arm, grid)
     output = {}
     for s, cap in designs.items():
@@ -707,7 +750,8 @@ def simulate(grid, arm, i, designs, bench=False):
         )
         try:
             sample = {k: v for k, v in data.items() if k[3] <= int(s)}
-            output[s] = score(sample, cap, np.random.default_rng(streams[1 if s == "3" else 2]))
+            rng = np.random.default_rng(streams[1 if s == "3" else 2])
+            output[s] = score(sample, cap, rng, pooled=pooled)
             if DEADLINE and time.perf_counter() > DEADLINE:
                 raise BudgetExceeded
         except BudgetExceeded:
@@ -794,6 +838,7 @@ def inputs():
 
 
 def check_bench(meta):
+    # Commit adc27f2 reproduces the first run. Its benchmark binds the pre-amendment hashes.
     result = read_json(BENCH)
     require(result["meta"] == meta, "benchmark inputs")
     caps = select_caps(result["seconds"])
@@ -801,19 +846,41 @@ def check_bench(meta):
     return dict(**meta, benchmark=digest(canonical(result)), caps=caps)
 
 
-def piece(grid, meta, arm, start, end):
+def pool_meta(meta):
+    raw = (OUT / "summary.json").read_bytes()
+    require(digest(raw) == FIRST_SHA256, "first summary SHA256 mismatch")
+    first = json.loads(raw)
+    caps = {"3": 120}
+    require(first["decision"] == "stop" and first["meta"]["caps"] == caps, "first design")
+    for key in ("map", "structure", "source"):
+        require(first["meta"][key] == meta[key], f"first {key} mismatch")
+    settings = {
+        k: SETTINGS[k]
+        for k in ("arms", "reps", "draws", "salt", "profiles", "alpha", "max_null", "min_power")
+    }
+    settings.update(seed=POOL_SEED, primary="S", max_size=[3], caps=[120])
+    return dict(meta, settings=settings, caps=caps, first_summary_sha256=FIRST_SHA256)
+
+
+def piece(grid, meta, arm, start, end, *, directory=None):
     require(arm in ARMS and 0 <= start < end <= REPS[arm], "arm or range")
-    path = OUT / f"piece_{arm}_{start}_{end}.json"
+    pooled = "first_summary_sha256" in meta
+    root = directory or (POOL_OUT if pooled else OUT)
+    prefix = "pool" if pooled else "piece"
+    path = root / f"{prefix}_{arm}_{start}_{end}.json"
     require(not path.exists(), "existing piece")
     rows = []
     for i in range(start, end):
-        scores, elapsed = simulate(grid, arm, i, meta["caps"])
+        scores, elapsed = simulate(grid, arm, i, meta["caps"], pooled=pooled)
         rows.append([i, scores, elapsed])
     body = dict(meta=meta, arm=arm, start=start, end=end, rows=rows)
     save(path, dict(**body, checksum=digest(canonical(body))))
+    return path
 
 
 def collect(paths, meta):
+    pooled = "first_summary_sha256" in meta
+    prefix = "pool" if pooled else "piece"
     grouped = {arm: {} for arm in ARMS}
     checks = {}
     for path in paths:
@@ -826,7 +893,7 @@ def collect(paths, meta):
             arm in ARMS and 0 <= start < end <= REPS[arm] and len(x["rows"]) == end - start,
             "piece range",
         )
-        require(path.name == f"piece_{arm}_{start}_{end}.json", "piece identity")
+        require(path.name == f"{prefix}_{arm}_{start}_{end}.json", "piece identity")
         for i, (idx, results, elapsed) in enumerate(x["rows"], start):
             require(i == idx and i not in grouped[arm], "duplicate or shifted replicate")
             require(set(results) == set(meta["caps"]) and elapsed >= 0, "piece designs")
@@ -837,18 +904,27 @@ def collect(paths, meta):
                     0 < v["p"] <= 1 and abs(v["g"]) <= 1 and (not v["stopped"] or v["p"] == 1),
                     "invalid score",
                 )
+                if pooled:
+                    require(
+                        0 < v["p_s"] <= 1
+                        and v["eligible"] >= v["clones"] >= 0
+                        and abs(v["s"]) <= v["clones"]
+                        and v["s_per_clone"] == v["s"] / max(1, v["eligible"])
+                        and (not v["stopped"] or (v["p_s"] == 1 and v["s"] == 0)),
+                        "invalid pooled score",
+                    )
             grouped[arm][i] = (results, elapsed)
     require(all(len(group) == REPS[a] for a, group in grouped.items()), "incomplete simulation")
     return grouped, checks
 
 
-def stats(arm, results):
+def stats(arm, results, *, pooled=False):
     from scipy.stats import binomtest
 
     require(len(results) == REPS[arm], "wrong replicate count")
     complete = [r for r in results if r != {"invalid": "timeout"}]
     overruns = len(results) - len(complete)
-    p = np.array([r["p"] for r in complete])
+    p = np.array([r["p_s" if pooled else "p"] for r in complete])
     g = np.array([r["g"] for r in complete])
     # Inverse normal implementations differ by a few ulps at the exact cutoff.
     # A Monte Carlo p of 500/10000 must never become a rejection.
@@ -868,7 +944,7 @@ def stats(arm, results):
     if len(g) > 1:
         half = 1.96 * g.std(ddof=1) / math.sqrt(len(g))
         g_ci = [g.mean() - half, g.mean() + half]
-    return dict(
+    report = dict(
         replicates=REPS[arm],
         overruns=overruns,
         completed=len(complete),
@@ -882,6 +958,19 @@ def stats(arm, results):
             for k in ("brains", "clones", "stopped", "influence")
         },
     )
+    if pooled:
+        for key in ("s", "s_per_clone"):
+            values = np.array([r[key] for r in complete])
+            mean = values.mean()
+            report[f"mean_{key}"] = mean
+            half = 1.96 * values.std(ddof=1) / math.sqrt(len(values)) if len(values) > 1 else None
+            report[f"{key}_ci95"] = None if half is None else [mean - half, mean + half]
+        report.update(
+            g_rate=float(np.mean([r["p"] < 0.05 for r in complete])),
+            s_influence=float(np.mean([r["s_influence"] for r in complete])),
+            eligible=float(np.mean([r["eligible"] for r in complete])),
+        )
+    return report
 
 
 def decision(table):
@@ -897,21 +986,23 @@ def decision(table):
 
 
 def summarize(meta):
-    grouped, checks = collect(sorted(OUT.glob("piece_*")), meta)
+    pooled = "first_summary_sha256" in meta
+    root, pattern = (POOL_OUT, "pool_*") if pooled else (OUT, "piece_*")
+    grouped, checks = collect(sorted(root.glob(pattern)), meta)
     table = {
         s: {
-            arm: stats(arm, [group[i][0][s] for i in range(REPS[arm])])
+            arm: stats(arm, [group[i][0][s] for i in range(REPS[arm])], pooled=pooled)
             for arm, group in grouped.items()
         }
         for s in meta["caps"]
     }
     sensitivity = {}
     for s, arms in table.items():
-        means = [arms[a]["mean_g"] for a in STRESS]
+        means = [arms[a]["mean_s_per_clone" if pooled else "mean_g"] for a in STRESS]
         sensitivity[s] = None if None in means else max(map(abs, means))
     seconds = {a: sum(v[1] for v in g.values()) for a, g in grouped.items()}
     save(
-        OUT / "summary.json",
+        root / "summary.json",
         dict(
             meta=meta,
             pieces=checks,
@@ -954,12 +1045,15 @@ def main():
     seal_cmd = sub.add_parser("seal")
     seal_cmd.add_argument("path", type=Path)
     seal_cmd.add_argument("sha256")
-    for name in ("selftest", "bench", "summarize"):
+    for name in ("selftest", "bench", "summarize", "sumpool"):
         sub.add_parser(name)
-    sim = sub.add_parser("sim")
-    sim.add_argument("arm", choices=(*ARMS, "all", "nulls"))
-    sim.add_argument("start", type=int)
-    sim.add_argument("end", type=int)
+    for name in ("sim", "simpool"):
+        sim = sub.add_parser(name)
+        sim.add_argument("arm", choices=(*ARMS, "all", "nulls"))
+        sim.add_argument("start", type=int)
+        sim.add_argument("end", type=int)
+        if name == "simpool":
+            sim.add_argument("--temporary", action="store_true", help="single-arm smoke only")
     args = parser.parse_args()
     if args.mode == "seal":
         seal(args.path, args.sha256)
@@ -975,10 +1069,18 @@ def main():
             save(BENCH, dict(meta=meta, seconds=times, caps=caps))
             print("selected caps", caps)
             require(caps, "no valid base design")
-        elif args.mode == "summarize":
-            summarize(check_bench(meta))
         else:
-            meta = check_bench(meta)
+            meta = pool_meta(meta) if args.mode in ("sumpool", "simpool") else check_bench(meta)
+            if args.mode in ("summarize", "sumpool"):
+                summarize(meta)
+                return
+            if args.mode == "simpool" and args.temporary:
+                require(args.arm in ARMS, "single arm required")
+                with tempfile.TemporaryDirectory() as folder:
+                    path = piece(grid, meta, args.arm, args.start, args.end, directory=Path(folder))
+                    rows = read_json(path)["rows"]
+                    print(len(rows), "sets, seconds/set", sum(r[2] for r in rows) / len(rows))
+                return
             if args.arm in ("all", "nulls"):
                 arms = ARMS if args.arm == "all" else NULLS
                 require(0 <= args.start < args.end <= min(REPS[a] for a in arms), "group range")

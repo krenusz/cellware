@@ -2,6 +2,7 @@
 
 import gzip
 import itertools
+import math
 import struct
 import sys
 from pathlib import Path
@@ -13,9 +14,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "experiments"))
 import gse341480_test as g  # noqa: E402
 
 
-def test_serialized_structure(tmp_path):
+def test_serialized_structure():
     import pandas as pd
-    import rdata
+    from rdata.conversion import convert_python_to_r_data
+    from rdata.unparser import unparse_data
 
     frame = pd.DataFrame(
         dict(
@@ -28,9 +30,8 @@ def test_serialized_structure(tmp_path):
         ),
         index=pd.Index(["i", "j"], dtype=object),
     )
-    path = tmp_path / "fixture.rds"
-    rdata.write_rds(path, frame)
-    assert list(g.structure_rows(path.read_bytes())) == [
+    raw = gzip.compress(unparse_data(convert_python_to_r_data(frame)))
+    assert list(g.structure_rows(raw)) == [
         ("i", "m", "1", "a", "x"),
         ("j", "m", "1", "a", "y"),
     ]
@@ -352,3 +353,141 @@ def test_sweep_coverage():
             pieces += 1
     assert positions == g.SETTINGS["reps"] == g.REPS
     assert pieces == 780 and sum(positions.values()) == 120000
+    pooled = sweep.with_name("gse341480_simpool.txt").read_text(encoding="utf-8").splitlines()
+    assert pooled == [line.replace(" sim ", " simpool ") for line in lines]
+
+
+def test_pooled_brute_force_and_legacy_replay():
+    low = np.array([[2, 1, 0], [2, 1, 0], [2, 0, 1], [0, 2, 1]])
+    high = np.array([[1, 1, 1], [1, 1, 1], [3, 0, 0], [1, 2, 0]])
+    totals = g.pairs(low).sum(0)
+    np.testing.assert_array_equal(g.pairs(high).sum(0), totals)
+    comp = g.compositions(3)
+    mult = [6 // math.prod(math.factorial(j) for j in x) for x in comp]
+    mass = np.zeros(5)
+    for ids in itertools.product(range(len(comp)), repeat=4):
+        block = comp[list(ids)]
+        if np.array_equal(g.pairs(block).sum(0), totals):
+            mass[(block.min(1) > 0).sum()] += math.prod(mult[i] for i in ids)
+    prob = mass / mass.sum()
+    mu = np.arange(5) @ prob
+    assert 0 < mu < 2
+
+    def sample(left, right):
+        # A filtered clone and a fixed block still count in the structural denominator.
+        extra = np.array([[0, 0, 0, 3]])
+        return {
+            (0, 0, 0, 3): (1, np.array([1, 1, 1, 0]), np.pad(left, ((0, 0), (0, 1)))),
+            (0, 1, 0, 3): (0, np.zeros(4), np.vstack([np.pad(right, ((0, 0), (0, 1))), extra])),
+            (0, 1, 1, 3): (0, np.zeros(4), np.array([[3, 0, 0, 0]] * 3)),
+        }
+
+    data = sample(high, low)
+    old_rng, new_rng, ref = (np.random.default_rng(73) for _ in range(3))
+    old = g.score(data, 120, old_rng)
+    result = g.score(data, 120, new_rng, pooled=True)
+    assert {key: result[key] for key in old} == old
+    assert old_rng.bit_generator.state == new_rng.bit_generator.state
+    a, b = 2 * (ref.random((2, g.DRAWS)) > prob[0]) - mu
+    assert ref.bit_generator.state == new_rng.bit_generator.state
+    expected_g = ((2 - mu) / 4 - mu / 8) / 2
+    expected_s = 2 - 2 * mu
+
+    def tail(draws, obs):
+        return (1 + np.count_nonzero(abs(draws) >= abs(obs) - 1e-12)) / (g.DRAWS + 1)
+
+    assert old["g"] == pytest.approx(expected_g)
+    assert old["p"] == tail((a / 4 + b / 8) / 2, expected_g)
+    assert (old["brains"], old["clones"], old["influence"], old["stopped"]) == (2, 8, True, False)
+    assert old["loo"] == pytest.approx({"0": -mu / 8, "1": (2 - mu) / 4})
+    assert result["s"] == pytest.approx(expected_s)
+    assert result["p_s"] == tail(a + b, expected_s)
+    assert result["eligible"] == 12
+    assert result["s_per_clone"] == pytest.approx(expected_s / 12)
+    assert result["s_loo"] == pytest.approx(old["loo"])
+    assert result["s_influence"]
+
+    # Average S over the complete conditional null on both blocks.
+    mean = 0
+    for i, j in itertools.product((0, 2), repeat=2):
+        data = sample(high if i else low, high if j else low)
+        mean += prob[i] * prob[j] * g.score(data, 120, new_rng, pooled=True)["s"]
+    assert abs(mean) < 1e-12
+
+
+def test_pool_streams_and_stop():
+    grid = [((0, b, 0, 3), 80, 60) for b in range(3)]
+    arm = "skew_down_2"
+    old = g.simulate(grid, arm, 7, {"3": 120})[0]["3"]
+    new = g.simulate(grid, arm, 7, {"3": 120}, pooled=True)[0]["3"]
+    assert old["g"] != new["g"]
+    for seed, result in [(20261225, old), (20261226, new)]:
+        streams = np.random.SeedSequence([seed, g.ARMS.index(arm), 7]).spawn(3)
+        data = g.generate(np.random.default_rng(streams[0]), arm, grid)
+        replay = g.score(data, 120, np.random.default_rng(streams[1]), pooled=seed == 20261226)
+        assert replay == result
+    fixed = {(0, 0, 0, 3): (1, np.ones(3), np.array([[3, 0, 0]]))}
+    stopped = g.score(fixed, 120, np.random.default_rng(1), pooled=True)
+    assert stopped["stopped"] and stopped["p_s"] == stopped["p"] == 1
+    assert stopped["s"] == stopped["s_per_clone"] == 0 and not stopped["s_influence"]
+
+
+def test_pool_collection_and_summary(tmp_path, monkeypatch):
+    monkeypatch.setattr(g, "OUT", tmp_path / "first")
+    monkeypatch.setattr(g, "POOL_OUT", tmp_path / "pool")
+    monkeypatch.setattr(g, "NULLS", ("equal",))
+    monkeypatch.setattr(g, "PLANTS", ("equal_up_2",))
+    monkeypatch.setattr(g, "STRESS", ("batch", "merge_1"))
+    monkeypatch.setattr(g, "ARMS", g.NULLS + g.PLANTS + g.STRESS)
+    monkeypatch.setattr(g, "REPS", {a: 2 for a in g.ARMS})
+    base = dict(map="map", source="source", structure="structure", inputs=g.hashes())
+    first = g.OUT / "summary.json"
+    g.save(first, dict(decision="stop", meta=dict(base, caps={"3": 120})))
+    monkeypatch.setattr(g, "FIRST_SHA256", g.digest(first.read_bytes()))
+    meta = g.pool_meta(base)
+    assert meta["settings"]["seed"] == 20261226 and meta["caps"] == {"3": 120}
+    with pytest.raises(ValueError, match="map mismatch"):
+        g.pool_meta(dict(base, map="other"))
+    first.write_bytes(first.read_bytes() + b" ")
+    with pytest.raises(ValueError, match="SHA256"):
+        g.pool_meta(base)
+    grid = [((0, b, 0, 3), 80, 60) for b in range(2)]
+    paths = [g.piece(grid, meta, a, 0, 2) for a in g.ARMS]
+    groups, checks = g.collect(paths, meta)
+    assert len(checks) == len(g.ARMS) and all(p.parent == g.POOL_OUT for p in paths)
+    with pytest.raises(ValueError, match="incomplete"):
+        g.collect(paths[:-1], meta)
+    with pytest.raises(ValueError, match="duplicate"):
+        g.collect(paths + paths[:1], meta)
+    for key in ("first_summary_sha256", "settings", "map", "structure", "caps", "inputs"):
+        with pytest.raises(ValueError, match="mismatched"):
+            g.collect(paths, {**meta, key: "wrong"})
+    g.summarize(meta)
+    report = g.read_json(g.POOL_OUT / "summary.json")
+    assert report["pieces"] == checks
+    means = [np.mean([r["3"]["s_per_clone"] for r, _ in groups[a].values()]) for a in g.STRESS]
+    assert report["sensitivity"]["3"] == max(map(abs, means))
+
+
+def test_pool_limits(monkeypatch):
+    table = {a: {"rate": 0.06 if a in g.NULLS else 0.8} for a in g.ARMS}
+    assert g.decision({"3": table}) == "3"
+    for a in (*g.NULLS, *(a for a in g.PLANTS if a.endswith("_2"))):
+        bad = {**table, a: {"rate": 0.0601 if a in g.NULLS else 0.7995}}
+        assert g.decision({"3": bad}) == "stop"
+    monkeypatch.setattr(g, "REPS", {"equal": 2})
+    row = dict(
+        g=0.0,
+        p=1.0,
+        s=1,
+        s_per_clone=0.1,
+        eligible=10,
+        brains=1,
+        clones=10,
+        stopped=False,
+        influence=False,
+        s_influence=True,
+    )
+    stats = g.stats("equal", [dict(row, p_s=p) for p in (0.05, 0.0499)], pooled=True)
+    assert stats["rate"] == 0.5 and stats["g_rate"] == 0
+    assert stats["s_influence"] == 1

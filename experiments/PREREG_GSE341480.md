@@ -48,3 +48,31 @@ The benchmark allows a slow tail of about 5% above five seconds. Voiding sizes 3
 2. After committing and pushing the registered inputs, map and receipt, run `./run_sweep.sh sweeps/gse341480_bench.txt`. Use the higher order statistic for the 95th percentile. The benchmark output path enables skipping. Require a valid size-three cap.
 3. Commit and push the returned `experiments/results_gse341480/bench.json`. Its hash and selected caps bind the simulations. Run `./run_sweep.sh sweeps/gse341480_sim.txt --lines 1-20`, then `./run_sweep.sh sweeps/gse341480_sim.txt --lines 21-40`. The first 20 lines each cover 100 sets per arm for all 32 arms (640 pieces). The next 20 lines each cover 400 additional sets per null arm (140 pieces). The 40 lines have no skip markers. Do not rerun completed lines.
 4. After collecting all 780 pieces (120,000 sets) run `uv run --extra fit python -X utf8 experiments/gse341480_test.py summarize`. Reject missing, duplicate or mismatched pieces before applying the locked rules.
+
+## Amendment 1 (2026-12-25)
+
+This amendment is post hoc. It was written after the first synthetic result and before any real type was read. It takes effect once committed under the owner's standing instruction of 2026-12-25 to choose next steps.
+
+The first decision in `results_gse341480/summary.json` remains **stop**. Only size three at cap 120 survived the benchmark. All seven null rates passed (0.047–0.053). Twofold power was 1.000 up and 0.988 down for equal shares and 0.894 up and 0.615 down for skewed shares. The last missed the 0.80 floor. Equal weighting in G gives noisy rates from brains with few informative clones as much weight as those from brains with many.
+
+We chose S from a local exploratory pilot with invented calls, separate seeds, 500 sets per comparison and 3,999 draws. On the same sets the rejection rates were
+
+| Skewed shares | Pooled S | Equal-brain G |
+| --- | ---: | ---: |
+| Twofold down | 0.862 | 0.566 |
+| Twofold up | 0.998 | 0.908 |
+| Null | 0.050 | 0.054 |
+
+The same pilot also tried clones of size four to six, alone and added to size three (100 sets for skewed twofold down, 16 for equal twofold down). Adding them gave 0.89 against 0.84 for size three alone on those 100 sets. They are not used because the benchmark excluded them for speed. While writing the code, 20 sets of the new skewed twofold-down stream were run to time it. Only the time was printed and no rejection was seen.
+
+The sole primary statistic is now `S = Σ_blocks [T − E₀(T | six pair totals)]` over informative size-three blocks. This is the conditional score at the null for the log of one common three-way multiplier. Fixed blocks contribute zero. Larger brains with more recovered clones receive more weight. The question concerns the effect **over recovered clones**, not in the average brain. Independence conditional on the registered strata remains an assumption.
+
+Use the same exact enumeration and 9,999 independent conditional draws. Reject only when the two-sided inclusive `p_S = (1 + count(|S*| ≥ |S|)) / 10000 < 0.05`. Zero conditional variance stops the set without rejection. Report S, its p, S divided by all structurally eligible size-three clones before call filtering, and G with its p from the same draws. G is descriptive only. With the triple fixed, omit each brain from both S and the eligible count. Flag a sign reversal or a loss of at least 50% in absolute S per clone. Any later real result must report both statistics and the influence check.
+
+For sensitivity use the largest absolute arm mean of S per clone across all sensitivity arms. A later absolute S per clone no larger than this may be described at most as a possible recovery artefact. Sensitivity remains descriptive.
+
+Keep the seal, both salts, strata, blind triple selection and block splitting unchanged. Use size three alone at cap 120. No new benchmark is needed because enumeration is unchanged and this cap took at most 0.11 s per set. Key every generation and draw stream by fresh seed 20261226, arm and replicate. Reuse no sets from the first simulation or pilot.
+
+Keep all 32 arms, 10,000 sets per null and 2,000 per other arm. Apply the same `power.sim_power` rule to p_S. Every null rate must be ≤6% and both twofold directions in both profiles must reach ≥80%. No limit changes and no choice of statistic after this run. Failure closes S too. A pass permits only requesting approval 2 as above. No train read or oracle look is authorised. Approval 3 remains necessary for one A look. B and C stay sealed.
+
+Run `sweeps/gse341480_simpool.txt` lines 1–20 then 21–40 with the same ranges and no reruns of completed lines. Collect all 780 pieces under `results_gse341480_pool/` and run `uv run --extra fit python -X utf8 experiments/gse341480_test.py sumpool`. Reject missing, duplicate or mismatched pieces. Bind the run to current input hashes, map, structure, settings, cap and first summary SHA256 `53e418a41df0d335ece23c537b42041e76c8b81417f9f0825f03b8a7f80ed906`.
