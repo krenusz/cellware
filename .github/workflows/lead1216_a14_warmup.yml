@@ -1,0 +1,104 @@
+name: LEAD-1216 A14 development warm-up
+
+on:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lead1216-a14-warmup
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash --noprofile --norc -eo pipefail {0}
+
+env:
+  LAYOUT: experiments/results_lead1216/a12_layout_2026-12-22.tsv
+  OUT: experiments/results_lead1216/a14_warmup
+  OPENBLAS_NUM_THREADS: "1"
+  MKL_NUM_THREADS: "1"
+  OMP_NUM_THREADS: "1"
+
+jobs:
+  selftest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - run: |
+          uv run --extra fit --extra dev python -m pytest -q \
+            tests/test_lead1216_a14.py tests/test_lead1216_a13.py
+
+  warmup:
+    needs: selftest
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        arm: [N0, N1, N2, N3, N4, N5, N6]
+        part: [0, 1]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - name: Run 25 sets on four workers
+        run: |
+          uv run --extra fit python experiments/lead1216_a14.py warmup \
+            "${{ matrix.arm }}" "$LAYOUT" "$OUT" "${{ matrix.part }}" 2
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: a14-warmup-part-${{ matrix.arm }}-${{ matrix.part }}
+          path: ${{ env.OUT }}/warmup_${{ matrix.arm }}_${{ matrix.part }}_of_2.npz
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 30
+
+  summary:
+    needs: warmup
+    if: ${{ !cancelled() && needs.warmup.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      # Stable names keep successful parts available on failed-job reruns.
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: a14-warmup-part-*
+          merge-multiple: true
+          path: ${{ env.OUT }}
+      - name: Require every part and print the development decision
+        run: |
+          for arm in N{0..6}; do
+            for part in 0 1; do
+              file="$OUT/warmup_${arm}_${part}_of_2.npz"
+              test -s "$file" || { echo "::error::Missing warm-up part $file"; exit 1; }
+            done
+          done
+          uv run --extra fit python experiments/lead1216_a14.py warmup-summary "$OUT"
+          cat "$OUT/warmup_summary.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: a14-warmup-summary
+          path: ${{ env.OUT }}/warmup_summary.json
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 30

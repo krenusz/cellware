@@ -1,0 +1,16 @@
+# Development warm-up on used pilot seeds. No registered stage or scoring.
+# This path selects lead1216_a14_warmup in sweep.yml.
+[experiments/results_lead1216/a14_warmup/warmup_N0_0_of_2.npz] uv run --extra fit python experiments/lead1216_a14.py warmup N0 experiments/results_lead1216/a12_layout_2026-12-22.tsv experiments/results_lead1216/a14_warmup 0 2
+[experiments/results_lead1216/a14_warmup/warmup_N0_1_of_2.npz] uv run --extra fit python experiments/lead1216_a14.py warmup N0 experiments/results_lead1216/a12_layout_2026-12-22.tsv experiments/results_lead1216/a14_warmup 1 2
+[experiments/results_lead1216/a14_warmup/warmup_N1_0_of_2.npz] uv run --extra fit python experiments/lead1216_a14.py warmup N1 experiments/results_lead1216/a12_layout_2026-12-22.tsv experiments/results_lead1216/a14_warmup 0 2
+[experiments/results_lead1216/a14_warmup/warmup_N1_1_of_2.npz] uv run --extra fit python experiments/lead1216_a14.py warmup N1 experiments/results_lead1216/a12_layout_2026-12-22.tsv experiments/results_lead1216/a14_warmup 1 2
+[experiments/results_lead1216/a14_warmup/warmup_N2_0_of_2.npz] uv run --extra fit python experiments/lead1216_a14.py warmup N2 experiments/results_lead1216/a12_layout_2026-12-22.tsv experiments/results_lead1216/a14_warmup 0 2
+[experiments/results_lead1216/a14_warmup/warmup_N2_1_of_2.npz] uv run --extra fit python experiments/lead1216_a14.py warmup N2 experiments/results_lead1216/a12_layout_2026-12-22.tsv experiments/results_lead1216/a14_warmup 1 2
+[experiments/results_lead1216/a14_warmup/warmup_N3_0_of_2.npz] uv run --extra fit python experiments/lead1216_a14.py warmup N3 experiments/results_lead1216/a12_layout_2026-12-22.tsv experiments/results_lead1216/a14_warmup 0 2
+[experiments/results_lead1216/a14_warmup/warmup_N3_1_of_2.npz] uv run --extra fit python experiments/lead1216_a14.py warmup N3 experiments/results_lead1216/a12_layout_2026-12-22.tsv experiments/results_lead1216/a14_warmup 1 2
+[experiments/results_lead1216/a14_warmup/warmup_N4_0_of_2.npz] uv run --extra fit python experiments/lead1216_a14.py warmup N4 experiments/results_lead1216/a12_layout_2026-12-22.tsv experiments/results_lead1216/a14_warmup 0 2
+[experiments/results_lead1216/a14_warmup/warmup_N4_1_of_2.npz] uv run --extra fit python experiments/lead1216_a14.py warmup N4 experiments/results_lead1216/a12_layout_2026-12-22.tsv experiments/results_lead1216/a14_warmup 1 2
+[experiments/results_lead1216/a14_warmup/warmup_N5_0_of_2.npz] uv run --extra fit python experiments/lead1216_a14.py warmup N5 experiments/results_lead1216/a12_layout_2026-12-22.tsv experiments/results_lead1216/a14_warmup 0 2
+[experiments/results_lead1216/a14_warmup/warmup_N5_1_of_2.npz] uv run --extra fit python experiments/lead1216_a14.py warmup N5 experiments/results_lead1216/a12_layout_2026-12-22.tsv experiments/results_lead1216/a14_warmup 1 2
+[experiments/results_lead1216/a14_warmup/warmup_N6_0_of_2.npz] uv run --extra fit python experiments/lead1216_a14.py warmup N6 experiments/results_lead1216/a12_layout_2026-12-22.tsv experiments/results_lead1216/a14_warmup 0 2
+[experiments/results_lead1216/a14_warmup/warmup_N6_1_of_2.npz] uv run --extra fit python experiments/lead1216_a14.py warmup N6 experiments/results_lead1216/a12_layout_2026-12-22.tsv experiments/results_lead1216/a14_warmup 1 2

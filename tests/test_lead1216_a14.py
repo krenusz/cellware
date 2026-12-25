@@ -282,3 +282,660 @@ def test_devgate(monkeypatch, arm):
     )
     with pytest.raises(ValueError, match="unused"):
         m._gate_one((lay, arm, expected[-1] + 1))
+
+
+def test_warm_trial():
+    layout = Path(m.__file__).parent / "results_lead1216/a12_layout_2026-12-22.tsv"
+    lay = m.a12.formal(layout)[0]
+    cfg = m._settings(True)
+    start = m.perf_counter()
+    for i in range(2):
+        row = m._warm_one((lay, "N1", i, cfg))
+        assert row["prod"].shape == (4, 3, len(m._mask()))
+        assert np.isfinite(row["mean"]).all()
+    print("seconds per 1000", 1000 * (m.perf_counter() - start) / (2 * (500 + 4 * 20 + 4 * 8)))
+
+
+def test_warm_calibration():
+    result = m._calibrate_one("normal", trials=2, N=2000, B=2519)
+    np.testing.assert_allclose(np.mean(result["trial_rates"], 0) / m.W_ALPHA, result["ratios"])
+    assert np.isfinite(result["se"]).all()
+    assert np.array(result["power"]).shape == (3, 3, 3)
+    assert np.all(np.array(result["power"])[2] > 0.95)
+    assert np.all(np.array(result["ratios"])[2] >= np.array(result["ratios"])[0])
+
+
+def test_rare_null():
+    rng = np.random.default_rng(47)
+    rows = m._synthetic("rare001", rng)
+    for row in rows:
+        row["prod"][:, :, 2] = 0
+    for span in (2, 4):
+        val, null, _, _ = m._bootstrap(rows, np.array([True, True, False]), 100, rng, 5000, span)
+        assert val[0, 1] > 2 and (null[:, 0, 1] >= val[0, 1]).mean() > 0.005
+    rows[0]["prod"][0, 0, 0] = np.nan
+    with pytest.raises(ValueError, match="nonfinite"):
+        m._bootstrap(rows, np.array([True, True, False]), 100, rng, 10)
+
+
+def test_diagnostics(monkeypatch):
+    rng = np.random.default_rng(9)
+    row = m._synthetic("normal", rng)[0]
+    row["mean"][..., 0] = row["square"][..., 0] = 0
+    row["rhat"] = 1.011
+    monkeypatch.setattr(m, "_mask", lambda: np.array([True, True, False]))
+    result = m._arm_report([row], dict(m._settings(True), windows=[2], length=100), "N1")
+    assert result["disagreement"] and result["constant_dense"] == 1
+    assert result["by_block"][200]["n"] == [0, 64, 0]
+    assert set(result["by_block"]) == {200, 400}
+    assert m._decision([200], [False], True)["settled"] is None
+    assert m._status([], ["M"]) == m._status(["D"], []) == "undetermined"
+    assert m._status(["D"], ["D"]) == "flagged"
+
+
+def test_classification_independent(monkeypatch):
+    lay = SimpleNamespace(N=np.full(5, 3), group=np.arange(5), X=np.zeros((5, 14)))
+    cfg = m._settings(True)
+    streams = {}
+    original = m._stream
+
+    def track(arm, i, role, c, test):
+        seed = original(arm, i, role, c, test)
+        streams[seed.spawn_key] = role
+        return seed
+
+    def sample(*args, on_sweep=None):
+        if on_sweep is None:
+            return
+        role = streams[args[5].bit_generator.seed_seq.spawn_key]
+        for t in range(1, args[6] + 1):
+            counts = np.zeros((5, 6))
+            counts[:, int(role == 3)] = 3
+            on_sweep(t, counts)
+
+    monkeypatch.setattr(m, "_stream", track)
+    monkeypatch.setattr(m, "gibbs_block", sample)
+    row = m._warm_one((lay, "N1", 0, cfg))
+    assert list(streams.values()).count(3) == 2
+    assert row["mode"][0] == 0 and np.all(row["mean"][..., 0] == 3)
+    assert np.all(row["totals"] > 0)
+
+
+def test_warm_streams():
+    states = set()
+    for arm in m.W_ARMS:
+        for i, seed in enumerate(m.pilot_seeds(arm)):
+            for role, n in ((0, 4), (1, 64), (3, 2)):
+                for c in range(n):
+                    stream = m._stream(arm, i, role, c)
+                    assert stream.entropy == m.W_TAG and stream.spawn_key
+                    assert stream.entropy != seed and stream.entropy > 38000000
+                    states.add(stream.generate_state(4).tobytes())
+    assert len(states) == 7 * 50 * 70
+
+
+def test_warm_decisions():
+    windows = [200, 400, 800]
+    for flags in product([False, True], repeat=3):
+        result = m._decision(windows, flags)
+        last = max((i for i, f in enumerate(flags) if f), default=-1)
+        assert result["settled"] == (windows + [None])[last + 1]
+        assert result["investigate"] == flags[-1]
+        assert list(result["clean"].values()) == [i > last for i in range(3)]
+
+
+def test_warm_parts(tmp_path, monkeypatch):
+    from contextlib import nullcontext
+
+    lay = SimpleNamespace(N=np.full(5, 3), group=np.arange(5), X=np.zeros((5, 14)))
+    monkeypatch.setattr(m, "ProcessPoolExecutor", lambda n: nullcontext(SimpleNamespace(map=map)))
+    sampler = m.gibbs_block
+
+    def short(*args, **kwargs):
+        if args[6] != 500:
+            return sampler(*args, **kwargs)
+        return None
+
+    monkeypatch.setattr(m, "gibbs_block", short)
+    whole = tmp_path / "whole"
+    split = tmp_path / "split"
+    m._warm_part(lay, "N1", whole, 0, 1, True)
+    for j in range(2):
+        m._warm_part(lay, "N1", split, j, 2, True)
+    files = sorted(split.glob("*.npz"))
+    with np.load(next(whole.glob("*.npz"))) as full:
+        for j, path in enumerate(files):
+            with np.load(path) as piece:
+                for key in full.files:
+                    np.testing.assert_array_equal(
+                        piece[key], full[key][j : j + 1] if full[key].ndim else full[key]
+                    )
+    with pytest.raises(ValueError, match="missing"):
+        m._warm_summary(split, True)
+    for arm in m.W_ARMS:
+        if arm != "N1":
+            m._warm_part(lay, arm, split, 0, 1, True)
+    with pytest.raises(ValueError, match="settings"):
+        m._warm_summary(split, False)
+    extra = split / "extra.npz"
+    extra.write_bytes(files[0].read_bytes())
+    with pytest.raises(ValueError, match="duplicate"):
+        m._warm_summary(split, True)
+    with np.load(files[0]) as f:
+        data = dict(f)
+    data["settings"] = json.dumps(dict(m._settings(True), burn=99))
+    np.savez(extra, **data)
+    with pytest.raises(ValueError, match="settings"):
+        m._warm_summary(split, True)
+    for key, value in (("dep", 1.1), ("dep", -0.1), ("square", -1)):
+        with np.load(files[0]) as f:
+            arrays = dict(f)
+        arrays[key].flat[0] = value
+        with pytest.raises(ValueError):
+            m._validate(arrays)
+    extra.unlink()
+    m._warm_summary(split, True)
+    with pytest.raises(FileExistsError):
+        m._warm_summary(split, True)
+    with pytest.raises(FileExistsError):
+        m._warm_part(lay, "N1", whole, 0, 1, True)
+    assert not (split / "warmup_summary.json").exists()
+    report = json.loads((split / "warmup_test_summary.json").read_text())
+    assert "settled" not in report and "clean" not in report
+    assert report["scope"] == "TEST ONLY" and len(report["arms"]) == 7
+
+
+def test_stage_seeds_and_locks(monkeypatch):
+    with pytest.raises(ValueError, match="unsettled"):
+        monkeypatch.setitem(m.PLAN, "settled", False)
+        m._plan(False)
+    monkeypatch.setitem(m.PLAN, "settled", True)
+    monkeypatch.setitem(m.PLAN, "registration", None)
+    with pytest.raises(ValueError, match="unregistered"):
+        m._plan(False)
+    seen = set()
+    for step, stage in enumerate(m.PHASES):
+        for j, arm in enumerate(m._arms(m.PLAN, stage)):
+            for i in range(m.PLAN["sizes"][stage]):
+                seed = m._seed(m.PLAN, stage, arm, i)
+                assert seed == 33261216 + 1000000 * step + 10000 * j + i
+                assert 32361215 < seed < m.W_TAG
+                seen.add(seed)
+    assert len(seen) == 77700
+    cfg = m._plan(True)
+    for stage in m.PHASES:
+        assert m._seed(cfg, stage, m._arms(cfg, stage)[0], 0) not in seen
+
+
+def test_cutoff14():
+    groups = {
+        a: [dict(failed=False, t=i + j, G=1) for i in range(4000)] for j, a in enumerate(m.W_ARMS)
+    }
+    groups["N6"][0] = {"failed": True}
+    groups["N6"][-1]["G"] = 0
+    result = m._finish(m.PLAN, "calibrate", groups, 0)
+    assert result["passed"] and result["cutoff"] == 3846
+    assert not m.a13.reject(dict(failed=False, G=1, t=3846), 3846)
+    groups["N0"][:41] = [dict(failed=True)] * 41
+    assert not m._finish(m.PLAN, "calibrate", groups, 0)["passed"]
+
+
+def test_score14(monkeypatch):
+    cfg = m._plan(True)
+    cfg["window"].update(prod=7, burn=7)
+    lay = SimpleNamespace(N=np.full(5, 3), group=np.arange(5), X=np.zeros((5, 14)))
+    seen = []
+    original = m.gibbs_block
+
+    def spy(*args):
+        seen.append(args[6])
+        return original(*args)
+
+    def fake(layout, lab):
+        assert layout is lay and lab.shape == (15,)
+        return dict(failed=False, t=1, G=1, p=0.2)
+
+    monkeypatch.setattr(m, "gibbs_block", spy)
+    monkeypatch.setattr(m.lc, "gibbs", lambda *args: pytest.fail("old sampler"))
+    monkeypatch.setattr(m.a13, "analyse", fake)
+    monkeypatch.setattr(m.a12, "analyse", lambda *args: pytest.fail("unexpected fit"))
+    for stage in ("calibrate", "validate", "power"):
+        a = m._arms(cfg, stage)[0]
+        args = [(lay, cfg, stage, a, i) for i in range(2)]
+        rows = [m._score14(x)[0] for x in args]
+        assert rows == [m._score14(x)[0] for x in args[::-1]][::-1]
+    assert seen == [7] * 12
+
+
+def test_stage_smoke(tmp_path, monkeypatch, request):
+    from contextlib import nullcontext
+
+    lay = m.a12.formal(Path(m.__file__).parent / "results_lead1216/a12_layout_2026-12-22.tsv")[0]
+    root = tmp_path / "TEST_ONLY_A14"
+
+    def run(stage, arm=None, job=0):
+        m._stage(lay, tmp_path, stage, True, arm, job)
+
+    for phase in m.PHASES[1:]:
+        with pytest.raises(ValueError, match="missing"):
+            run(phase)
+    pool = m.ProcessPoolExecutor(4)
+    request.addfinalizer(pool.shutdown)
+    monkeypatch.setattr(m, "ProcessPoolExecutor", lambda n: nullcontext(pool))
+    for stage in m.PHASES:
+        arm = m._arms(m._plan(True), stage)[0]
+        with pytest.raises(ValueError, match="missing"):
+            run(stage)
+        if stage == "validate":
+            with pytest.raises(ValueError, match="prefix"):
+                run(stage, arm, 1)
+        run(stage, arm)
+        with pytest.raises(ValueError, match="already complete"):
+            run(stage, arm)
+        part = next((root / stage).glob("*.json"))
+        duplicate = part.with_name("copy.json")
+        duplicate.write_bytes(part.read_bytes())
+        with pytest.raises(ValueError, match="duplicate"):
+            run(stage)
+        duplicate.unlink()
+        with monkeypatch.context() as mp:
+            mp.setitem(m.PLAN, "offset", 99)
+            with pytest.raises(ValueError, match="mismatched"):
+                run(stage)
+        if "pilot" not in stage:
+            run(stage, arm, 1)
+            fits = [json.loads(p.read_text())["fit_seconds"] for p in (root / stage).glob("*.json")]
+            print(stage, "fit", np.mean(fits))
+        run(stage)
+        with pytest.raises(ValueError, match="already closed"):
+            run(stage)
+    assert not (tmp_path / "A14").exists()
+
+
+def test_validation14():
+    assert m._status(["D"], ["M"]) == "flagged"
+    for key, value in (("totals", 0.1), ("rhat", -1)):
+        data = dict(totals=np.zeros(1), rhat=np.ones(1))
+        data[key][0] = value
+        with pytest.raises(ValueError):
+            m._validate(data)
+
+
+def test_stage_split(tmp_path, monkeypatch):
+    from contextlib import nullcontext
+
+    lay = m.a12.formal(Path(m.__file__).parent / "results_lead1216/a12_layout_2026-12-22.tsv")[0]
+    cfg = m._plan(True)
+    monkeypatch.setattr(m, "_plan", lambda test: cfg)
+    monkeypatch.setattr(m, "_context", lambda root, head, stage: (head, ["N1"], 0))
+    monkeypatch.setattr(m, "ProcessPoolExecutor", lambda n: nullcontext(SimpleNamespace(map=map)))
+
+    def run(place, job):
+        m._stage(lay, tmp_path / place, "calibrate", True, "N1", job)
+
+    run("split", 1)
+    run("split", 0)
+    cfg["job"] = 2
+    run("whole", 0)
+    first = tmp_path / "resume" / "TEST_ONLY_A14" / "calibrate"
+    first.mkdir(parents=True)
+    name = "TEST_N1_0000.json"
+    (first / name).write_bytes(
+        (tmp_path / "whole" / "TEST_ONLY_A14" / "calibrate" / name).read_bytes()
+    )
+    run("resume", 0)
+
+    def collect(place):
+        return [
+            json.loads(p.read_text())["rows"]
+            for p in sorted((tmp_path / place / "TEST_ONLY_A14" / "calibrate").glob("*.json"))
+        ]
+
+    assert collect("split") == collect("whole") == collect("resume")
+
+
+def test_phase_failure(tmp_path):
+    cfg = m._plan(True)
+    head = dict(settings=cfg)
+    path = m._summary_path(tmp_path, cfg, "pilot")
+    m.a13.save(path, head, passed=False, stage="pilot", parents={})
+    with pytest.raises(ValueError, match="pilot failed"):
+        m._context(tmp_path, head, "calibrate")
+    result = m._finish(m.PLAN, "power", {}, 0)
+    assert result["s80"] == "unresolved" and not result["complete"]
+    assert result["status"] == "terminal"
+
+
+@pytest.mark.parametrize("b", [200, 400, 800])
+def test_window14(tmp_path, b):
+    w = m._window(b)
+    assert w["burn"] == w["prod"] == b and w["sweeps"] == b + 4000
+    assert w["pseudo"] == list(range(b + 201, b + 1000, 10)) and w["ref0"] == b + 3501
+    if b == 200:
+        assert w == m.a13.WINDOW
+    path = tmp_path / "warm.json"
+    valid = dict(
+        scope="development only",
+        settings=dict(test=False),
+        settled=b,
+        investigate=False,
+        arms=dict.fromkeys(m.W_ARMS),
+        clean={str(b): True},
+    )
+    for change in (
+        {},
+        {"investigate": True},
+        {"settled": 600},
+        {"settled": 400 if b != 400 else 800},
+        {"settings": {"test": True}},
+        {"arms": {}},
+    ):
+        path.write_text(json.dumps(dict(valid, **change)))
+        cfg = dict(window=w, warmup_sha256=m.a13.file_sha(path))
+        if change:
+            with pytest.raises(ValueError):
+                m._warm_lock(path, cfg)
+        else:
+            m._warm_lock(path, cfg)
+            path.write_text("{}")
+            with pytest.raises(ValueError):
+                m._warm_lock(path, cfg)
+
+
+def test_record14(tmp_path, monkeypatch):
+    monkeypatch.setenv("GITHUB_RUN_ID", "55")
+    monkeypatch.setenv("GITHUB_RUN_ATTEMPT", "1")
+    head = m._header(SimpleNamespace(sha=m.a12.LAYOUT_SHA256), m.PLAN)
+    stages = {}
+    record = dict(
+        attempt_id="fixture",
+        registration=m.PLAN["registration"],
+        code_sha256=head["code_sha256"],
+        settings=m.PLAN,
+        stages=stages,
+    )
+
+    def check(stage="validate", r=record):
+        return m._authorize(r, head, tmp_path, stage, "one")
+
+    for phase in ("selftest", "pilot", "calibrate"):
+        with pytest.raises(ValueError):
+            check()
+        p = tmp_path / (phase + ".json")
+        p.write_text(phase)
+        stages[phase] = dict(status="passed", sha256=m.a13.file_sha(p))
+    stages["validate"] = dict(status="open", runs=[dict(token="one")])
+    assert check()["attempt_id"] == "fixture"
+    for key, invalid in (
+        ("GITHUB_RUN_ID", (None, "", "abc", "1.5")),
+        ("GITHUB_RUN_ATTEMPT", (None, "", "0", "2", "01")),
+    ):
+        for value in invalid:
+            with monkeypatch.context() as env:
+                if value is None:
+                    env.delenv(key)
+                else:
+                    env.setenv(key, value)
+                with pytest.raises(ValueError, match=key):
+                    check()
+    with pytest.raises(ValueError):
+        check("pilot")
+    for key in ("attempt_id", "settings", "registration", "code_sha256"):
+        with pytest.raises(ValueError):
+            check(r=dict(record, **{key: ""}))
+    monkeypatch.setenv("GITHUB_RUN_ATTEMPT", "2")
+    monkeypatch.setenv("GITHUB_RUN_ID", "55")
+    with pytest.raises(ValueError):
+        check()
+    stages["validate"]["runs"].append(dict(token="two", old_token="one", reason="interruption"))
+    with pytest.raises(ValueError):
+        m._authorize(record, head, tmp_path, "validate", "two")
+    monkeypatch.setenv("GITHUB_RUN_ATTEMPT", "1")
+    with pytest.raises(ValueError):
+        check()
+    stages["validate"]["runs"].pop()
+    p.write_text("different")
+    with pytest.raises(ValueError, match="digest"):
+        check()
+    stages["calibrate"]["status"] = "stopped"
+    p.unlink()
+    with pytest.raises(ValueError, match="stopped"):
+        check()
+
+
+@pytest.mark.parametrize("edge", [900, 1000, 1100])
+def test_stop14(edge, tmp_path, monkeypatch):
+    from contextlib import nullcontext
+
+    cfg = dict(m._plan(True), block=100, job=1000, nulls=m.a13.NULLS)
+    cfg["sizes"]["validate"] = 6000
+    monkeypatch.setattr(m, "_plan", lambda test: cfg)
+    monkeypatch.setattr(m, "_context", lambda root, head, stage: (head, m.a13.NULLS, 0))
+    monkeypatch.setattr(m, "ProcessPoolExecutor", lambda n: nullcontext(SimpleNamespace(map=map)))
+
+    def score(args):
+        _, cfg, stage, a, i = args
+        return dict(
+            set=i,
+            seed=m._seed(cfg, stage, a, i),
+            failed=a == "N1" and i >= edge - 100,
+            G=0,
+            t=0,
+            p=0.5,
+        ), 0
+
+    monkeypatch.setattr(m, "_score14", score)
+
+    def run(a=None, j=0):
+        m._stage(SimpleNamespace(sha=m.a12.LAYOUT_SHA256), tmp_path, "validate", True, a, j)
+
+    run("N0")
+    if edge > 1000:
+        run("N1")
+    with pytest.raises(ValueError, match="validation stopped"):
+        run("N1", int(edge > 1000))
+    with pytest.raises(ValueError, match="summary saved"):
+        run()
+    arms = json.loads((tmp_path / "TEST_ONLY_A14" / "TEST_validate.json").read_text())["arms"]
+    assert arms["N1"]["n"] == edge and arms["N1"]["status"] == "failed"
+    assert arms["N0"]["status"] == "incomplete" and arms["N2"]["status"] == "not run"
+
+
+def test_stored_gate14(monkeypatch):
+    cfg = m._plan(True)
+    lay = m.a12.formal(Path(m.__file__).parent / "results_lead1216/a12_layout_2026-12-22.tsv")[0]
+    live = []
+    original = m.pilot_set
+
+    def capture(*args):
+        live.append(original(*args))
+        return live[-1]
+
+    monkeypatch.setattr(m, "pilot_set", capture)
+    row = m._pilot14((lay, cfg, "pilot", "N1", 0))
+    assert m.clean(m.lc.pilot_gate(live, m._mask())) == m.clean(
+        m.lc.pilot_gate([m._StoredPilot(row)], m._mask())
+    )
+
+
+@pytest.mark.parametrize("case", ["complete", "stop", "retry", "race"])
+def test_registered_dispatch(tmp_path, monkeypatch, case):
+    import subprocess
+    from contextlib import nullcontext
+
+    registration = tmp_path / "fixture.md"
+    registration.write_bytes(b"### Amendment 14: fixture in force\r\n")
+    monkeypatch.setattr(m, "PREREG14", registration)
+    warm = tmp_path / "warmup_summary.json"
+    warm.write_text(
+        json.dumps(
+            dict(
+                scope="development only",
+                settings=dict(test=False),
+                settled=200,
+                investigate=False,
+                arms=dict.fromkeys(m.W_ARMS),
+                clean={"200": True},
+            )
+        )
+    )
+    cfg = dict(
+        m.PLAN,
+        settled=True,
+        window=m._window(200),
+        warmup_sha256=m.a13.file_sha(warm),
+        registration=m.a12.hashlib.sha256(registration.read_text().encode()).hexdigest(),
+        sizes={p: 1 if "pilot" in p else 200 for p in m.PHASES},
+        nulls=["N0", "N1"] if case == "race" else ["N1"],
+        grid=[0.5],
+        job=100,
+    )
+    monkeypatch.setattr(m, "PLAN", cfg)
+    lay = SimpleNamespace(sha=m.a12.LAYOUT_SHA256)
+    stages = {}
+    record = dict(
+        attempt_id="fixture",
+        registration=cfg["registration"],
+        code_sha256=m._header(lay, cfg)["code_sha256"],
+        settings=cfg,
+        stages=stages,
+    )
+    fixture = tmp_path / "record.json"
+    monkeypatch.setattr(m, "_record", lambda: json.loads(fixture.read_text()))
+    monkeypatch.setenv("GITHUB_RUN_ATTEMPT", "1")
+    monkeypatch.setattr(subprocess, "run", lambda *args, **kwargs: SimpleNamespace(returncode=0))
+    monkeypatch.setattr(m, "ProcessPoolExecutor", lambda n: nullcontext(SimpleNamespace(map=map)))
+
+    # Exercise real manifests, stage gates and stop handling with fixture rows.
+    def score(args):
+        _, plan, phase, a, i = args
+        if case == "race" and phase == "validate" and a == "N0" and i == 99:
+            # Finish the other arm while this block is still being scored.
+            with pytest.raises(ValueError, match="validation stopped"):
+                dispatch("validate", "validate-1", "N1")
+        return dict(
+            seed=m._seed(plan, phase, a, i),
+            set=i,
+            G=1,
+            t=0,
+            p=0.5,
+            failed=case in ("stop", "race") and phase == "validate" and a == "N1",
+        ), 0
+
+    monkeypatch.setattr(m, "_score14", score)
+    monkeypatch.setattr(
+        m, "_pilot14", lambda args: dict(seed=m._seed(*args[1:]), set=args[-1], rhat=1)
+    )
+    monkeypatch.setattr(m, "_StoredPilot", lambda row: row)
+    monkeypatch.setattr(m.lc, "pilot_gate", lambda *args: {"pass": True})
+    monkeypatch.setattr(m.a13, "freeze", lambda groups: dict(passed=True, cutoff=1.0))
+    report = m.a13.report
+
+    def tiny_report(rows, c, power=False):
+        result = report(rows, c, power)
+        if not power:
+            result["passed"] = len(rows) == 200 and not result["failed"]
+        return result
+
+    monkeypatch.setattr(m.a13, "report", tiny_report)
+    root = tmp_path / "A14"
+
+    def dispatch(phase, token, a=None, j=0):
+        m._stage(lay, tmp_path, phase, False, a, j, token)
+
+    for phase in ("selftest", *m.PHASES):
+        token = phase + "-1"
+        runs = [dict(token=token)]
+        entry = stages[phase] = dict(status="open", runs=runs)
+        fixture.write_text(json.dumps(record))
+        monkeypatch.setenv("GITHUB_RUN_ID", str(len(stages)))
+        with pytest.raises(ValueError, match="token"):
+            dispatch(phase, "unknown")
+        if phase != "selftest":
+            a = "0" if phase.startswith("power") else "N1"
+            if case == "race" and phase in ("pilot", "calibrate"):
+                dispatch(phase, token, "N0")
+                if phase == "calibrate":
+                    dispatch(phase, token, "N0", 1)
+            if phase == "validate" and case in ("stop", "race"):
+                with pytest.raises(ValueError, match="validation stopped"):
+                    dispatch(phase, token, "N0" if case == "race" else a)
+                assert not list((root / phase).glob("N0*.json"))
+                part = next((root / phase).glob("*.json"))
+                original = part.read_bytes()
+                part.write_bytes(original + b" ")
+                with pytest.raises(ValueError, match="manifest"):
+                    dispatch(phase, token)
+                part.write_bytes(original)
+                with pytest.raises(ValueError, match="summary saved"):
+                    dispatch(phase, token)
+                summary = root / "validate.json"
+                assert json.loads(summary.read_text())["arms"]["N1"]["status"] == "failed"
+                entry.update(status="stopped", sha256=m.a13.file_sha(summary))
+                fixture.write_text(json.dumps(record))
+                with pytest.raises(ValueError, match="stopped"):
+                    dispatch(phase, token, a)
+                return
+            dispatch(phase, token, a)
+            if case == "retry" and phase == "calibrate":
+                part = next((root / phase).glob("*.json"))
+                pin = m.a13.file_sha(part)
+                monkeypatch.setenv("GITHUB_RUN_ID", "999")
+                with pytest.raises(ValueError, match="github_run_id"):
+                    dispatch(phase, token, a, 1)
+                runs.append(dict(old_token=token, token="retry", reason="worker interruption"))
+                fixture.write_text(json.dumps(record))
+                with pytest.raises(ValueError, match="token"):
+                    dispatch(phase, token, a, 1)
+                token = "retry"
+                original = part.read_bytes()
+                forged = m.a13.read(part, {})
+                forged.pop("sha256")
+                forged["github_run_id"] = "999"
+                part.write_text(json.dumps(dict(forged, sha256=m.a13.digest(forged))))
+                with pytest.raises(ValueError, match="receipt mismatch"):
+                    dispatch(phase, token, a, 1)
+                part.write_bytes(original)
+                with pytest.raises(ValueError, match="already complete"):
+                    dispatch(phase, token, a)
+                assert m.a13.file_sha(part) == pin
+            if "pilot" not in phase:
+                dispatch(phase, token, a, 1)
+        dispatch(phase, token)
+        summary = root / (phase + ".json")
+        data = json.loads(summary.read_text())
+        assert data["dispatch_token"] == token
+        entry.update(status="passed", sha256=m.a13.file_sha(summary))
+    assert data["status"] == "terminal" and not data["complete"] and data["s80"] == "unresolved"
+
+
+def test_warmup_workflow():
+    import yaml
+
+    root = Path(m.__file__).resolve().parents[1]
+    workflows = root / ".github/workflows"
+    route = "sweeps/lead1216_a14_warmup_2026_12_25.txt"
+
+    # BaseLoader keeps the Actions key "on" and all scalar values as strings.
+    def workflow(name):
+        return yaml.load((workflows / name).read_text(encoding="utf8"), Loader=yaml.BaseLoader)
+
+    jobs = workflow("sweep.yml")["jobs"]
+    call = jobs["lead1216_a14_warmup"]
+    assert call["uses"] == "./.github/workflows/lead1216_a14_warmup.yml"
+    assert f"inputs.sweep == '{route}'" in call["if"]
+    for name in ("run", "collect"):
+        assert f"inputs.sweep != '{route}'" in jobs[name]["if"]
+    config = workflow("lead1216_a14_warmup.yml")
+    assert set(config["on"]) == {"workflow_dispatch", "workflow_call"}
+    jobs = config["jobs"]
+    assert jobs["summary"]["needs"] == "warmup" and jobs["warmup"]["needs"] == "selftest"
+    matrix = jobs["warmup"]["strategy"]["matrix"]
+    assert matrix == {"arm": list(m.W_ARMS), "part": ["0", "1"]}
+    out, layout = config["env"]["OUT"], config["env"]["LAYOUT"]
+    commands = (root / route).read_text(encoding="utf8").splitlines()
+    assert [line for line in commands if line and not line.startswith("#")] == [
+        f"[{out}/warmup_{arm}_{part}_of_2.npz] uv run --extra fit python "
+        f"experiments/lead1216_a14.py warmup {arm} {layout} {out} {part} 2"
+        for arm, part in product(matrix["arm"], matrix["part"])
+    ]
