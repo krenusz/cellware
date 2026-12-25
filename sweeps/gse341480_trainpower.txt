@@ -1,0 +1,16 @@
+[experiments/results_gse341480_train/power_A_0.json] python -X utf8 experiments/gse341480_test.py trainpower A 0
+[experiments/results_gse341480_train/power_A_1.json] python -X utf8 experiments/gse341480_test.py trainpower A 1
+[experiments/results_gse341480_train/power_A_2.json] python -X utf8 experiments/gse341480_test.py trainpower A 2
+[experiments/results_gse341480_train/power_A_3.json] python -X utf8 experiments/gse341480_test.py trainpower A 3
+[experiments/results_gse341480_train/power_A_4.json] python -X utf8 experiments/gse341480_test.py trainpower A 4
+[experiments/results_gse341480_train/power_A_5.json] python -X utf8 experiments/gse341480_test.py trainpower A 5
+[experiments/results_gse341480_train/power_A_6.json] python -X utf8 experiments/gse341480_test.py trainpower A 6
+[experiments/results_gse341480_train/power_A_7.json] python -X utf8 experiments/gse341480_test.py trainpower A 7
+[experiments/results_gse341480_train/power_AB_0.json] python -X utf8 experiments/gse341480_test.py trainpower AB 0
+[experiments/results_gse341480_train/power_AB_1.json] python -X utf8 experiments/gse341480_test.py trainpower AB 1
+[experiments/results_gse341480_train/power_AB_2.json] python -X utf8 experiments/gse341480_test.py trainpower AB 2
+[experiments/results_gse341480_train/power_AB_3.json] python -X utf8 experiments/gse341480_test.py trainpower AB 3
+[experiments/results_gse341480_train/power_AB_4.json] python -X utf8 experiments/gse341480_test.py trainpower AB 4
+[experiments/results_gse341480_train/power_AB_5.json] python -X utf8 experiments/gse341480_test.py trainpower AB 5
+[experiments/results_gse341480_train/power_AB_6.json] python -X utf8 experiments/gse341480_test.py trainpower AB 6
+[experiments/results_gse341480_train/power_AB_7.json] python -X utf8 experiments/gse341480_test.py trainpower AB 7

@@ -313,7 +313,8 @@ SEALED_FILES = {
 # modules allowed to contain held-out access patterns (each reviewed; reason stated)
 HELDOUT_READERS = {
     "gse341480_test.py": "One-time seal from row names, mouse, clone_index, injection_date and region only. "
-                         "No outcome access or oracle look. Synthetic simulation from anonymous structure only.",
+                         "Synthetic simulation from anonymous structure only. Amendment 2: celltype_broad decoded for "
+                         "train_only rows only, other rows skipped as bytes. No oracle look at A, B or C.",
     "test_oracle.py": "the oracle",
     "c14s2_confirm.py": "C14-S2: petracer_embryo sealed partition read only in test_A (sealed_rows, sealed_A_matrices) via test_oracle; counts_A uses public embryo names only; fit() via train_only",
     "canda3_look.py": "CAND-A-L1: dtt_founder sealed founders read only in test_AB (sealed_rows per letter) via test_oracle; counts_AB counts founder units in the committed partition map (structure only); fit() via load_train (train_only)",

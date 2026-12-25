@@ -1,4 +1,4 @@
-"""GSE341480. One blind seal and synthetic calibration only. See PREREG_GSE341480.md."""
+"""GSE341480. Seal, synthetic calibration and train-only analysis. See PREREG_GSE341480.md."""
 
 from __future__ import annotations
 
@@ -36,6 +36,12 @@ OUT = HERE / "results_gse341480"
 POOL_OUT = HERE / "results_gse341480_pool"
 FIRST_SHA256 = "53e418a41df0d335ece23c537b42041e76c8b81417f9f0825f03b8a7f80ed906"
 POOL_SEED = 20261226
+TRAIN_OUT = HERE / "results_gse341480_train"
+POOL_SHA256 = "9a346cd5c947b2077eea4fe993a506f91656461634e4a1320a7fd0430e16a6a2"
+REG_SHA256 = "97bb53e8d637932ae0e7a4b086a49b739f74233e7de348e139c8654f72b17c1d"
+TRAIN_SEED = 20261227
+FRACTIONS = (0, 0.125, 0.25, 0.375, 0.5, 0.75, 1, 2)
+POWER_REPS = 2000
 BENCH = OUT / "bench.json"
 PARTS = ("train", "A", "B", "C")
 SEED, DRAWS = 20261225, 9999
@@ -318,10 +324,11 @@ def identifier(v):
     return str(int(v)) if int(v) == v else repr(v)
 
 
-def structure_rows(raw):
+def structure_rows(raw, schema=None):
     # Reuse immutable verified compressed bytes. No uncompressed frame is retained.
-    with gzip.GzipFile(fileobj=io.BytesIO(raw)) as stream:
-        schema = XDR(stream).frame()
+    if schema is None:
+        with gzip.GzipFile(fileobj=io.BytesIO(raw)) as stream:
+            schema = XDR(stream).frame()
     with gzip.GzipFile(fileobj=io.BytesIO(raw)) as stream:
         rows, columns = XDR(stream).frame(schema)
     for record in zip(rows, *(columns[k] for k in FIELDS), strict=True):
@@ -640,22 +647,21 @@ def choose(data):
     return max(triples, key=exact)
 
 
-def score(data, cap, rng, *, pooled=False):
-    if pooled:
-        require(all(k[3] == 3 for k in data), "pool requires size three")
-    triple = choose(data)
+def condition(data, cap, triple, *, ordered=False):
     denominators = Counter()
     blocks = []
     for (_, b, _, n), (_, _, calls) in data.items():
         if not len(calls):
             continue
         denominators[b] += len(calls)
-        if calls.shape[1] > 3:
+        if ordered or calls.shape[1] > 3:
             calls = calls[:, triple]
             calls = calls[calls.sum(1) == n]
         if len(calls) < 2:
             continue
-        for block in np.array_split(calls[order(len(calls))], math.ceil(len(calls) / cap)):
+        if not ordered:
+            calls = calls[order(len(calls))]
+        for block in np.array_split(calls, math.ceil(len(calls) / cap)):
             totals = tuple(map(int, pairs(block).sum(0)))
             if min(totals[3:]) == 0:
                 continue
@@ -665,6 +671,17 @@ def score(data, cap, rng, *, pooled=False):
             require(prob[obs] > 0, "missing observed table")
             if len(support) > 1:
                 blocks.append((b, len(block), obs, support, prob[support]))
+    return denominators, blocks
+
+
+def score(data, cap, rng, *, pooled=False):
+    if pooled:
+        require(all(k[3] == 3 for k in data), "pool requires size three")
+    denominators, blocks = condition(data, cap, choose(data))
+    return score_blocks(denominators, blocks, rng, pooled)
+
+
+def score_blocks(denominators, blocks, rng, pooled):
     eligible = sum(denominators.values())
     if not blocks:
         result = dict(g=0.0, p=1.0, brains=0, clones=0, influence=False, loo={}, stopped=True)
@@ -1039,14 +1056,498 @@ def selftest():
     print("synthetic selftest passed", canonical(dict(settings=SETTINGS, inputs=hashes())).decode())
 
 
+class TrainProjection(XDR):
+    """Read selected rows only, including sparse references into a factor dictionary."""
+
+    def project(self, schema, keep):
+        self.keep = keep
+        self.used = None
+        self.row_count = len(keep)
+        flags = self.word()
+        require(flags & 255 == 19 and flags & 512 and self.length() == len(schema))
+        for name in schema:
+            if name == "celltype_broad":
+                values = self.vector("calls")
+                require(self.used is None and len(values) == sum(keep), "unresolved factor")
+                return values
+            self.vector(None)
+        raise ValueError("missing frozen column")
+
+    def vector(self, field, flags=None):
+        if field not in ("calls", "dictionary"):
+            return super().vector(field, flags)
+        flags = self.word() if flags is None else flags
+        kind = flags & 255
+        dictionary = field == "dictionary"
+        if kind == 238 and not dictionary:
+            # Only identity wrappers can preserve row positions.
+            require(self.word() & 255 == 2 and self.symbol() in (b"wrap_integer", b"wrap_string"))
+            self.rest()
+            state = self.word()
+            require(state & 255 == 2 and not state & 1536)
+            values = self.vector(field)
+            self.rest()
+        else:
+            n = self.length()
+            require(dictionary or n == self.row_count, "row alignment")
+            if kind == 13 and not dictionary:
+                values = []
+                for selected in self.keep:
+                    if selected:
+                        code = self.word()
+                        require(code == -2147483648 or code > 0, "invalid factor")
+                        values.append(None if code == -2147483648 else code)
+                    else:
+                        self.skip(4)
+                self.used = set(values) - {None}
+            else:
+                require(kind == 16, "unsupported type encoding")
+                values = {}
+                for i in range(n):
+                    if (i + 1 in self.used) if dictionary else self.keep[i]:
+                        require(self.word() & 255 == 9, "invalid string")
+                        size = self.word()
+                        require(size >= -1)
+                        values[i + 1] = self.read(size).decode("utf8") if size >= 0 else None
+                    else:
+                        self.char()
+                if dictionary:
+                    require(values.keys() == self.used, "unresolved factor")
+                else:
+                    values = list(values.values())
+        if kind == 238 or flags & 512:
+            wanted = {b"levels": "dictionary"} if not dictionary and self.used is not None else {}
+            attrs = self.attrs(wanted)
+            if b"levels" in attrs:
+                values = [attrs[b"levels"].get(code) for code in values]
+                self.used = None
+        return values
+
+
+def train_meta():
+    _, meta = inputs()
+    require(meta["inputs"]["PREREG_GSE341480.md"] == REG_SHA256, "registration mismatch")
+    raw = (POOL_OUT / "summary.json").read_bytes()
+    require(digest(raw) == POOL_SHA256, "pooled summary mismatch")
+    archived = json.loads(raw)
+    require(archived["decision"] == "3" and archived["meta"]["caps"] == {"3": 120})
+    for key in ("source", "map", "structure"):
+        require(archived["meta"][key] == meta[key], "seal mismatch")
+    meta["settings"] = dict(
+        seed=TRAIN_SEED,
+        draws=DRAWS,
+        cap=120,
+        reps=POWER_REPS,
+        fractions=list(FRACTIONS),
+        salt=SPEC["salt"],
+    )
+    meta["pool_sha256"] = POOL_SHA256
+    meta["inputs"].update({k: hashes(sealing=True)[k] for k in ("partitions.py", "sealed.py")})
+    return meta
+
+
+def structural_counts(rows, parts):
+    counts = Counter()
+    for age, brain, region, n, part, count in rows:
+        if n == 3 and region is not None and part in parts:
+            counts[age, brain, region] += count
+    return counts
+
+
+def oracle_counts(part):
+    require(part in ("A", "B", "AB"), "unsupported structure")
+    meta = train_meta()
+    rows = read_json(STRUCT)["rows"]
+    require(digest(canonical(rows)) == meta["structure"])
+    counts = structural_counts(rows, tuple(part))
+    return {"brains": len({b for _, b, _ in counts})}
+
+
+def project_train(raw, meta):
+    import pandas as pd
+
+    require(digest(raw) == SOURCE_SHA256, "source SHA256 mismatch")
+    with gzip.GzipFile(fileobj=io.BytesIO(raw)) as stream:
+        schema = XDR(stream).frame()
+    rows = list(structure_rows(raw, schema))
+    blob, counts = split(rows)
+    require(
+        digest(blob) == meta["map"] and digest(canonical(counts)) == meta["structure"],
+        "reconstructed seal mismatch",
+    )
+    keys = [partitions.gse341480_key(b, c) for _, b, c, _, _ in rows]
+    selected = partitions.train_only(NAME, pd.DataFrame({"unit": keys}), "unit")
+    expected = {blob[i : i + 12] for i in range(0, len(blob), 13) if blob[i + 12] == 0}
+    require(
+        {partitions.gse341480_digest(u) for u in selected.unit.unique()} == expected,
+        "training key mismatch",
+    )
+    keep = np.zeros(len(rows), dtype=bool)
+    keep[selected.index] = True
+    with gzip.GzipFile(fileobj=io.BytesIO(raw)) as stream:
+        values = TrainProjection(stream).project(schema, keep)
+    anon = {
+        b: i for i, b in enumerate(sorted({r[1] for r in rows}, key=partitions.gse341480_digest))
+    }
+    clones = defaultdict(list)
+    for i, value in zip(selected.index, values, strict=True):
+        _, brain, _, age, region = rows[i]
+        clones[keys[i]].append((age, anon[brain], region, value))
+    return clones
+
+
+def train_data(clones):
+    groups = defaultdict(list)
+    all_calls, eligible_calls = Counter(), Counter()
+    missing_cells = missing_clones = missing_eligible = missing_eligible_cells = 0
+    for unit, cells in clones.items():
+        missing = sum(c[3] is None for c in cells)
+        missing_cells += missing
+        missing_clones += int(missing > 0)
+        calls = [] if missing else [c[3] for c in cells]
+        all_calls.update(calls)
+        if len(cells) == 3 and len({c[2] for c in cells}) == 1:
+            missing_eligible += int(missing > 0)
+            missing_eligible_cells += missing
+            eligible_calls.update(calls)
+            groups[cells[0][:3]].append((partitions.gse341480_digest(unit), calls))
+
+    def profile(counter):
+        return {k: dict(count=v, share=v / sum(counter.values())) for k, v in counter.items()}
+
+    labels = sorted(eligible_calls)
+    report = dict(
+        cells=sum(map(len, clones.values())),
+        clones=len(clones),
+        missing_cells=missing_cells,
+        missing_clones=missing_clones,
+        types=len(all_calls),
+        calls=profile(all_calls),
+        eligible=sum(map(len, groups.values())),
+        missing_eligible=missing_eligible,
+        missing_eligible_cells=missing_eligible_cells,
+        eligible_types=len(labels),
+        eligible_calls=profile(eligible_calls),
+    )
+    data = {}
+    index = {label: i for i, label in enumerate(labels)}
+    for key, items in sorted(groups.items()):
+        calls = np.zeros((len(items), len(labels)), dtype=int)
+        for i, (_, values) in enumerate(sorted(items)):
+            for label in values:
+                calls[i, index[label]] += 1
+        data[(*key, 3)] = (len(items), calls.sum(0), calls)
+    return labels, data, report
+
+
+def tilted(block, beta):
+    _, _, obs, x, p = block
+    w = np.log(p) + beta * x
+    norm = logsumexp(w)
+    prob = np.exp(w - norm)
+    mean = x @ prob
+    return obs - mean, ((x - mean) ** 2) @ prob, beta * obs - norm
+
+
+def fit_beta(blocks):
+    from scipy.optimize import brentq
+
+    def gradient(beta):
+        return math.fsum(tilted(block, beta)[0] for block in blocks)
+
+    if not blocks or gradient(-4) <= 0 or gradient(4) >= 0:
+        return None
+    return brentq(gradient, -4, 4)
+
+
+def cross_validate(data, triple):
+    gains = []
+    different = empty = 0
+    for brain in sorted({key[1] for key in data}):
+        fit = {k: v for k, v in data.items() if k[1] != brain}
+        test = {k: v for k, v in data.items() if k[1] == brain}
+        if not fit or np.count_nonzero(sum(v[1] for v in fit.values())) < 3:
+            return dict(pass_cv=False, reason="insufficient fold types")
+        chosen = choose(fit)
+        different += int(chosen != triple)
+        beta = fit_beta(condition(fit, 120, chosen, ordered=True)[1])
+        if beta is None:
+            return dict(pass_cv=False, reason="no interior fold fit")
+        blocks = condition(test, 120, chosen, ordered=True)[1]
+        empty += int(not blocks)
+        gains.append(math.fsum(tilted(block, beta)[2] for block in blocks))
+    total = math.fsum(gains)
+    return dict(
+        pass_cv=total > 0,
+        gain=total,
+        folds=len(gains),
+        empty=empty,
+        changed=different,
+        improved=sum(v > 0 for v in gains),
+    )
+
+
+def support_stop(types, clones, brains):
+    if types < 3:
+        return "fewer than three eligible types"
+    if clones < 400 or brains < 10:
+        return "insufficient informative support"
+    return None
+
+
+def retained(value, triple):
+    selected = value[2][:, triple]
+    return selected[selected.sum(1) == 3]
+
+
+def pair_model(data, triple, beta):
+    from scipy.optimize import minimize
+
+    x = compositions(3)
+    design = pairs(x)[:, :5].astype(float)  # Sixth coordinate fixed by the total.
+    offset = -gammaln(x + 1).sum(1)
+    base = offset + beta * (x.min(1) > 0)
+    counts = {k: retained(v, triple) for k, v in data.items()}
+    total = np.vstack(list(counts.values()))
+    prior = (pairs(total)[:, :5].sum(0) + design.mean(0)) / (len(total) + 1)
+    model = []
+    for key, rows in counts.items():
+        if not len(rows):
+            continue
+        target = (pairs(rows)[:, :5].sum(0) + prior) / (len(rows) + 1)
+
+        def objective(w, target=target):
+            logits = base + design @ w
+            return logsumexp(logits) - target @ w, softmax(logits) @ design - target
+
+        fit = minimize(objective, np.zeros(5), jac=True, method="BFGS", options={"gtol": 1e-8})
+        require(np.max(abs(fit.jac)) < 1e-6, "pair fit failed")
+        model.append(
+            dict(
+                stratum=list(key[:3]),
+                retention=len(rows) / data[key][0],
+                logits=(offset + design @ fit.x).tolist(),
+            )
+        )
+    return model
+
+
+def analyse_train(clones):
+    labels, data, report = train_data(clones)
+    if len(labels) < 3:
+        return dict(report, stop=support_stop(len(labels), 0, 0))
+    triple = choose(data)
+    denom, blocks = condition(data, 120, triple, ordered=True)
+    score_train = score_blocks(denom, blocks, np.random.default_rng([TRAIN_SEED, 0]), True)
+    histogram = Counter(tuple(map(int, row)) for v in data.values() for row in retained(v, triple))
+    mixture = math.fsum(tilted(block, math.log(3 * math.sqrt(10) / 8))[0] for block in blocks)
+    report.update(
+        triple=[labels[i] for i in triple],
+        blocks=len(blocks),
+        score=score_train,
+        composition={str(k): histogram[tuple(k)] for k in compositions(3).tolist()},
+        mixture_residual=mixture,
+        compatible_positive=score_train["s"] > 0 and mixture <= 0,
+    )
+    stop = support_stop(len(labels), score_train["clones"], score_train["brains"])
+    if stop:
+        return dict(report, stop=stop)
+    beta = fit_beta(blocks)
+    if beta is None or beta == 0:
+        return dict(report, stop="no nonzero interior fit")
+    cv = cross_validate(data, triple)
+    scores, residuals, information = Counter(), Counter(), Counter()
+    for block in blocks:
+        b = block[0]
+        scores[b] += tilted(block, 0)[0]
+        u, info, _ = tilted(block, beta)
+        residuals[b] += u
+        information[b] += info
+    # E[U_b²] approximately I_b + tau² I_b² under small independent brain shifts.
+    variance = max(
+        0.0,
+        (sum(v * v for v in residuals.values()) - sum(information.values()))
+        / sum(v * v for v in information.values()),
+    )
+    scaled = [scores[b] * len(denom) / sum(denom.values()) for b in denom]
+    report.update(
+        beta=beta,
+        multiplier=math.exp(beta),
+        cv=cv,
+        brain_sd=float(np.std(scaled, ddof=1)),
+        shift_sd=math.sqrt(variance),
+        model=pair_model(data, triple, beta),
+    )
+    return report
+
+
+def train_read(meta):
+    target = TRAIN_OUT / "train.json"
+    require(not target.exists(), "train report exists")
+    folder = HERE.parent / "data" / "ext_gse341480" / "raw"
+    files = list(folder.glob("*.rds"))
+    require(
+        len(files) == 1 and files[0].resolve(strict=True).parent == folder, "expected one raw file"
+    )
+    try:
+        clones = project_train(files[0].read_bytes(), meta)
+        report = analyse_train(clones)
+    except Exception:
+        raise ValueError("train projection or analysis failed") from None
+    save(target, dict(meta=meta, report=report))
+    print("train aggregate saved", report.get("stop", "ready for power"))
+
+
+def power_grid(report, counts):
+    by_key = {tuple(row["stratum"]): row for row in report["model"]}
+    keys = sorted(counts)
+    brains = {b: i for i, b in enumerate(sorted({k[1] for k in keys}))}
+    n = np.array([counts[k] for k in keys])
+    retain = np.array([by_key.get(k, {}).get("retention", 0) for k in keys])
+    logits = np.array([by_key.get(k, {}).get("logits", [0.0] * 10) for k in keys])
+    index = np.array([brains[k[1]] for k in keys])
+    return keys, n, retain, logits, index
+
+
+def simulate_power(report, grid, target, level, i):
+    keys, n, retain, logits, index = grid
+    seed = np.random.SeedSequence([TRAIN_SEED, 1 if target == "A" else 2, level, i])
+    generation, draws = map(np.random.default_rng, seed.spawn(2))
+    shift = generation.normal(0, report["shift_sd"], int(index.max() + 1))
+    x = compositions(3)
+    beta = report["beta"] * FRACTIONS[level] + shift[index]
+    cdf = softmax(logits + beta[:, None] * (x.min(1) > 0), axis=1).cumsum(1)
+    sizes = generation.binomial(n, retain)
+    data = {}
+    for j, key in enumerate(keys):
+        calls = np.zeros((int(n[j]), 3), dtype=int)
+        calls[: sizes[j]] = x[np.searchsorted(cdf[j, :-1], generation.random(sizes[j]))]
+        data[(*key, 3)] = (0, None, calls)
+    # Exchangeable simulated rows already occupy random digest order.
+    denom, blocks = condition(data, 120, (0, 1, 2), ordered=True)
+    result = score_blocks(denom, blocks, draws, True)
+    return result["p_s"], result["s"], result["clones"], result["brains"]
+
+
+def power_point(report, counts, target, level):
+    grid = power_grid(report, counts)
+    p, s, clones, brains = np.array(
+        [simulate_power(report, grid, target, level, i) for i in range(POWER_REPS)]
+    ).T
+    z = np.where(p == 0.05, power.z_crit(0.05, True), -ndtri(p))
+    rate = power.sim_power(z, 1.0, alpha=0.05, one_sided=True)
+    require(round(rate * len(p)) == int(np.count_nonzero(p < 0.05)), "power conversion")
+    return dict(
+        fraction=FRACTIONS[level],
+        beta=report["beta"] * FRACTIONS[level],
+        power=rate,
+        mean_s=s.mean(),
+        se_s=s.std(ddof=1) / math.sqrt(len(s)),
+        mean_clones=clones.mean(),
+        mean_brains=brains.mean(),
+        stopped=int(np.count_nonzero(clones == 0)),
+    )
+
+
+def assess_power(report, points, counts):
+    null, half = points[0], points[FRACTIONS.index(0.5)]
+    mde = next((abs(row["beta"]) for row in points[1:] if row["power"] >= 0.8), None)
+    varies = bool(
+        math.copysign(1, report["beta"]) * (half["mean_s"] - null["mean_s"])
+        > 2 * math.hypot(null["se_s"], half["se_s"])
+    )
+    selection = dict(
+        power=dict(
+            effect=abs(report["score"]["s_per_clone"]) / 2,
+            sd=report["brain_sd"],
+            alpha=0.05,
+            one_sided=False,
+            min_power=0.8,
+            sources=dict(
+                effect="train.json score.s_per_clone, absolute half",
+                sd="train.json brain_sd, scaled brain contributions",
+            ),
+        ),
+        readout_gate={
+            "pass": varies,
+            "binary_split": False,
+            "why_not_binary": "Conditional total given six pair counts",
+        },
+    )
+    h14, refusal = power.gate(selection, counts, strict=True)
+    passed = (
+        report["cv"]["pass_cv"]
+        and not refusal
+        and null["power"] <= 0.06
+        and half["power"] >= 0.8
+        and mde is not None
+        and mde <= abs(half["beta"])
+    )
+    return dict(
+        points=points,
+        mde80=mde,
+        counts=counts,
+        h14=h14,
+        refusal=refusal,
+        selection=selection,
+        passed=bool(passed),
+    )
+
+
+def train_power(meta, args):
+    raw = (TRAIN_OUT / "train.json").read_bytes()
+    saved = json.loads(raw)
+    require(saved["meta"] == meta and "stop" not in saved["report"], "stale or stopped train scan")
+    report = saved["report"]
+    bound = dict(meta, train_sha256=digest(raw))
+    rows = read_json(STRUCT)["rows"]
+    require(digest(canonical(rows)) == meta["structure"])
+    summary = {}
+    for target in ("A", "AB"):
+        counts = structural_counts(rows, tuple(target))
+        if args.mode == "trainpower" and args.target != target:
+            continue
+        points = []
+        for level, fraction in enumerate(FRACTIONS):
+            path = TRAIN_OUT / f"power_{target}_{level}.json"
+            identity = dict(meta=bound, target=target, level=level)
+            if args.mode == "trainpower":
+                if args.level == level:
+                    require(not path.exists(), "existing power point")
+                    point = power_point(report, counts, target, level)
+                    body = dict(identity, point=point)
+                    save(path, dict(body, checksum=digest(canonical(body))))
+                    return
+            else:
+                body = read_json(path)
+                checksum = body.pop("checksum")
+                require(checksum == digest(canonical(body)), "power checksum")
+                point = body.pop("point")
+                require(
+                    body == identity
+                    and point["fraction"] == fraction
+                    and point["beta"] == report["beta"] * fraction,
+                    "mismatched power point",
+                )
+                points.append(point)
+        summary[target] = assess_power(report, points, oracle_counts(target))
+        summary[target]["eligible"] = sum(counts.values())
+    decision = "request A approval" if summary["A"]["passed"] else "open, no look"
+    save(TRAIN_OUT / "summary.json", dict(meta=bound, targets=summary, decision=decision))
+    print(decision)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="mode", required=True)
     seal_cmd = sub.add_parser("seal")
     seal_cmd.add_argument("path", type=Path)
     seal_cmd.add_argument("sha256")
-    for name in ("selftest", "bench", "summarize", "sumpool"):
+    for name in ("selftest", "bench", "summarize", "sumpool", "train", "sumtrain"):
         sub.add_parser(name)
+    train_cmd = sub.add_parser("trainpower")
+    train_cmd.add_argument("target", choices=("A", "AB"))
+    train_cmd.add_argument("level", type=int, choices=range(len(FRACTIONS)))
     for name in ("sim", "simpool"):
         sim = sub.add_parser(name)
         sim.add_argument("arm", choices=(*ARMS, "all", "nulls"))
@@ -1059,6 +1560,10 @@ def main():
         seal(args.path, args.sha256)
     elif args.mode == "selftest":
         selftest()
+    elif args.mode == "train":
+        train_read(train_meta())
+    elif args.mode in ("trainpower", "sumtrain"):
+        train_power(train_meta(), args)
     else:
         grid, meta = inputs()
         if args.mode == "bench":

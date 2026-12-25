@@ -491,3 +491,176 @@ def test_pool_limits(monkeypatch):
     stats = g.stats("equal", [dict(row, p_s=p) for p in (0.05, 0.0499)], pooled=True)
     assert stats["rate"] == 0.5 and stats["g_rate"] == 0
     assert stats["s_influence"] == 1
+
+
+@pytest.mark.parametrize("encoding", ["factor", "string", "wrapped"])
+def test_train_projection(encoding, monkeypatch, capsys):
+    # Five whole triples, with calls interleaved across all partitions.
+    parts = ["train", "A", "B", "C", "train"]
+    ids = list(range(5)) * 3
+    n = len(ids)
+    markers = [b"private-A", b"private-B", b"private-C"]
+    levels = [b"x", *markers, b"y", b"z"]
+    codes = [1, 2, 3, 4, 5, 5, 2, 3, 4, 1, 6, 2, 3, 4, None]
+    call = (
+        word(16)
+        + word(n)
+        + b"".join(char(levels[c - 1]) if c else word(9) + word(-1) for c in codes)
+    )
+    if encoding == "factor":
+        call = (
+            word(525)
+            + word(n)
+            + b"".join(word(c or -2147483648) for c in codes)
+            + attrs(levels=strings(*levels))
+        )
+    if encoding == "wrapped":
+        call = alt(b"wrap_string", word(2) + call + ints(0, 0))
+    columns = [
+        strings(*([b"m"] * n)),
+        ints(*ids),
+        strings(*([b"a"] * n)),
+        strings(*([b"r"] * n)),
+        call,
+    ]
+    names = strings(*(s.encode() for s in (*g.FIELDS, "celltype_broad")))
+    frame = b"X\n" + word(2) + word(0) * 2 + word(531) + word(5) + b"".join(columns)
+    frame += attrs(names=names, **{"row.names": ints(-2147483648, -n)})
+    raw = gzip.compress(frame)
+    mapping = {g.partitions.gse341480_key("m", i): part for i, part in enumerate(parts)}
+    monkeypatch.setattr(g.partitions, "balanced_split", lambda *a, **k: mapping)
+    monkeypatch.setattr(g.partitions, "partition_of", lambda name, u: mapping[u])
+    monkeypatch.setattr(g, "SOURCE_SHA256", g.digest(raw))
+    spans = [(i, i + len(m)) for m in markers for i in range(len(frame)) if frame.startswith(m, i)]
+    if encoding == "factor":
+        start = frame.index(call) + 8
+        spans.extend(
+            (start + 4 * i, start + 4 * i + 4) for i, j in enumerate(ids) if parts[j] != "train"
+        )
+    read = g.XDR.read
+
+    def guarded(self, size):
+        i = self.stream.tell()
+        assert all(i + size <= a or i >= b for a, b in spans)
+        return read(self, size)
+
+    monkeypatch.setattr(g.XDR, "read", guarded)
+    blob, rows = g.split(g.structure_rows(raw))
+    meta = dict(map=g.digest(blob), structure=g.digest(g.canonical(rows)))
+    clones = g.project_train(raw, meta)
+    assert len(clones) == 2
+    report = g.analyse_train(clones)
+    assert report["missing_cells"] == report["missing_clones"] == report["missing_eligible"] == 1
+    assert report["eligible"] == 2 and report["types"] == 3
+    assert {k: v["count"] for k, v in report["calls"].items()} == {"x": 1, "y": 1, "z": 1}
+    assert report["stop"] == "insufficient informative support"
+    for bad, info in [(raw + b"!", meta), (raw, dict(meta, map="other"))]:
+        with pytest.raises(ValueError) as error:
+            g.project_train(bad, info)
+        output = repr((clones, report, error.value, capsys.readouterr())).encode()
+        assert all(marker not in output for marker in markers)
+
+
+def test_train_pins(monkeypatch, tmp_path):
+    hashes = g.hashes()
+    assert hashes["PREREG_GSE341480.md"] == g.REG_SHA256
+    monkeypatch.setattr(g, "POOL_OUT", tmp_path)
+    base = dict(map="fake", source="fake", structure="fake", inputs=hashes)
+    monkeypatch.setattr(g, "inputs", lambda: ([], dict(base)))
+    path = tmp_path / "summary.json"
+    g.save(path, dict(meta=dict(base, caps={"3": 120}), decision="3"))
+    monkeypatch.setattr(g, "POOL_SHA256", g.digest(path.read_bytes()))
+    assert g.train_meta()["pool_sha256"] == g.POOL_SHA256
+    path.write_bytes(path.read_bytes() + b" ")
+    with pytest.raises(ValueError, match="pooled"):
+        g.train_meta()
+    hashes["PREREG_GSE341480.md"] = "changed"
+    with pytest.raises(ValueError, match="registration"):
+        g.train_meta()
+
+
+def test_train_score_and_support():
+    # Two possible tables. Relative null masses 12*81 and 12*108.
+    clones = {
+        str(i): [("a", 0, "r", k) for k in s] for i, s in enumerate(("xyz", "xyz", "xxx", "xyy"))
+    }
+    report = g.analyse_train(clones)
+    assert report["score"]["s"] == pytest.approx(2 - 2 * 4 / 7)
+    assert report["score"]["s_per_clone"] == pytest.approx(3 / 14)
+    odds = (4 / 3) * (3 * math.sqrt(10) / 8) ** 2
+    assert report["mixture_residual"] == pytest.approx(2 / (1 + odds))
+    assert g.analyse_train({"one": clones["2"]})["stop"] == "fewer than three eligible types"
+    assert g.support_stop(3, 400, 10) is None
+    assert g.support_stop(3, 399, 10) and g.support_stop(3, 400, 9)
+    assert g.fit_beta([]) is None
+    assert g.fit_beta([(0, 4, 2, np.array([0, 2]), np.array([0.5, 0.5]))]) is None
+
+
+def test_train_reselection(monkeypatch):
+    data = {}
+    for b, j in enumerate((2, 2, 3)):
+        calls = np.zeros((8, 4), dtype=int)
+        calls[:, [0, 1, j]] = np.array(
+            [[2, 1, 0], [2, 1, 0], [2, 0, 1], [0, 2, 1], [1, 1, 1], [1, 1, 1], [3, 0, 0], [1, 2, 0]]
+        )
+        data[(0, b, 0, 3)] = (8, calls.sum(0), calls)
+    # A more abundant fourth label in the third brain changes the first two folds.
+    k = (0, 2, 0, 3)
+    n, f, calls = data[k]
+    data[k] = (12, f + np.array([4, 4, 0, 4]), np.vstack([calls, [[1, 1, 0, 1]] * 4]))
+    choose = g.choose
+    seen = []
+
+    def track(fit):
+        seen.append({k[1] for k in fit})
+        return choose(fit)
+
+    monkeypatch.setattr(g, "choose", track)
+    cv = g.cross_validate(data, choose(data))
+    assert seen == [{1, 2}, {0, 2}, {0, 1}]
+    assert cv["changed"] == 2 and cv["empty"] == 3 and not cv["pass_cv"]
+
+
+def test_train_fit_and_power_replay(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    rng = np.random.default_rng(311)
+    clones = {}
+    x, p = g.model(3, (1 / 3,) * 3, like=1.5, theta=2)
+    for b in range(11):
+        for i, counts in enumerate(x[rng.choice(len(x), 50, p=p)]):
+            clones[f"{b}-{i}"] = [
+                ("a", b, "r", s) for s, n in zip("xyz", counts, strict=True) for _ in range(n)
+            ]
+    report = g.analyse_train(clones)
+    assert report == g.analyse_train(clones)
+    assert 0 < report["beta"] < 4 and report["cv"]["pass_cv"]
+    assert report["score"]["clones"] == 550
+    monkeypatch.setattr(g, "TRAIN_OUT", tmp_path)
+    monkeypatch.setattr(g, "POWER_REPS", 3)
+    monkeypatch.setattr(g, "DRAWS", 99)
+    monkeypatch.setattr(g, "STRUCT", tmp_path / "structure.json")
+    rows = [["a", b, "r", 3, part, 12] for b in range(11) for part in ("A", "B")]
+    rows.extend([["a", 99, None, 3, "A", 90], ["a", 98, "r", 4, "A", 200]])
+    meta = dict(structure=g.digest(g.canonical(rows)))
+    monkeypatch.setattr(g, "train_meta", lambda: meta)
+    g.save(g.STRUCT, dict(rows=rows))
+    g.save(tmp_path / "train.json", dict(meta=meta, report=report))
+    counts = g.structural_counts(rows, ("A",))
+    assert g.power_point(report, counts, "A", 4) == g.power_point(report, counts, "A", 4)
+    for target in ("A", "AB"):
+        for level in range(len(g.FRACTIONS)):
+            g.train_power(meta, SimpleNamespace(mode="trainpower", target=target, level=level))
+    g.train_power(meta, SimpleNamespace(mode="sumtrain"))
+    result = g.read_json(tmp_path / "summary.json")
+    assert result["targets"]["A"]["counts"] == {"brains": 11}
+    assert result["targets"]["A"]["eligible"] == 132
+    assert result["targets"]["AB"]["eligible"] == 264
+    assert len(result["targets"]["A"]["points"]) == 8
+    points = [
+        dict(beta=f, power=0.8 if f >= 0.5 else 0.06, mean_s=f, se_s=0.01) for f in g.FRACTIONS
+    ]
+    report.update(brain_sd=0.01, beta=1.0, score=dict(s_per_clone=0.1))
+    assert g.assess_power(report, points, {"brains": 11})["passed"]
+    points[4]["power"] = 0.7995
+    assert not g.assess_power(report, points, {"brains": 11})["passed"]

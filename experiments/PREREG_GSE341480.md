@@ -76,3 +76,26 @@ Keep the seal, both salts, strata, blind triple selection and block splitting un
 Keep all 32 arms, 10,000 sets per null and 2,000 per other arm. Apply the same `power.sim_power` rule to p_S. Every null rate must be ≤6% and both twofold directions in both profiles must reach ≥80%. No limit changes and no choice of statistic after this run. Failure closes S too. A pass permits only requesting approval 2 as above. No train read or oracle look is authorised. Approval 3 remains necessary for one A look. B and C stay sealed.
 
 Run `sweeps/gse341480_simpool.txt` lines 1–20 then 21–40 with the same ranges and no reruns of completed lines. Collect all 780 pieces under `results_gse341480_pool/` and run `uv run --extra fit python -X utf8 experiments/gse341480_test.py sumpool`. Reject missing, duplicate or mismatched pieces. Bind the run to current input hashes, map, structure, settings, cap and first summary SHA256 `53e418a41df0d335ece23c537b42041e76c8b81417f9f0825f03b8a7f80ed906`.
+
+## Amendment 2 (2026-12-25) — training-group stage
+
+Owner's standing instruction of 2026-12-25 to choose next steps, under the scope reported to the owner the same day: it covers reading TRAIN types after a pass of the registered simulation. It does not cover any look at A, B or C, new downloads or deletion. Approval 3 remains the owner's, asked separately.
+
+Amendment 1 passed (runs 51793166526 and 51794121278). Nulls were 0.0395–0.0455, minimum twofold power 0.874, skewed 1.5-fold power 0.714 up and 0.488 down. Freeze this plan before reading train.
+
+Verify registration, archived pooled summary, raw bytes, map and structural seal by SHA256. Apply `partitions.train_only` to structural keys before projecting `celltype_broad`. Skip every other row's string bytes or integer code, and decode only factor levels referenced by train. Refuse unsupported shared tables. Save aggregates only. Report missing cells and affected clones, type counts and shares among complete train clones, and the eligible subset separately. Drop the entire clone for any missing call. Keep all structurally eligible single-region size-three clones in denominators.
+
+Stop below three complete eligible types. Select by the registered marginal rule among complete clones with structural weights. Order retained clones by sealed key digest, cap 120. Report the retained composition histogram, informative blocks, clones and brains. Require ≥400 informative clones and ≥10 informative brains, roughly half the four-type synthetic mean of 852 clones and two thirds of the skewed mean of 14.55 brains. These floors guard against sparse support. This conditional count has no binary group split.
+
+Report Amendment 1 S, S per eligible clone, G, both p-values and fixed-triple deletion influence. Train p-values are exploratory after same-row selection. Fit one common log multiplier β by conditional maximum likelihood on [−4,4]. Leave each eligible brain out, reselect and refit on the remainder. Score that fold's triple on the omitted brain. Sum log probability gains over null across blocks and folds even when triples differ. Empty test support contributes zero. Require strictly positive total, estimable interior fits and adequate full support. Freeze the full-train triple.
+
+Hidden heterogeneity inflated batch rejection to 0.100 and shifted S upward. Compare S with a mixture of three pair-only classes, each doubling one type's like-pair weight. Weight classes by their normalizers. Summed factors for pure, two-type and all-three clones are 10, 4 and 3. Fixing six pair totals makes this exactly a multiplier 3√10/8 per T. If positive S disappears after this recentering, call it compatible with this mixture. Even persistence cannot exclude other mixtures. Retain the 0.0030359 recovery caveat.
+
+Use oracle structural counts for A and separately A+B. Fit stratum pair weights at β by matching train pair means with one pooled pseudo-clone (pool adds one uniform clone). Replay empirical retention, zero without support. Simulate independent normal brain shifts with variance from excess brain score dispersion over conditional information. Observed calls include measurement noise. Reliability beyond these data is unknown.
+
+Use seed 20261227, 2,000 sets per target at 0, ⅛, ¼, ⅜, ½, ¾, 1 and 2 times β. Half log effect shrinks the fitted parameter directly. Repeat the exact S test and Amendment 1 power.sim_power conversion. Report first nonzero grid magnitude reaching 80% as grid MDE80 or unresolved. Require A null ≤6%, directional half-effect mean S shift exceeding two independent standard errors, half-effect power ≥80%, MDE80 ≤ half |β| and H14 power ≥80% at two-sided 0.05.
+
+Power sd: train brain S contributions scaled by brains/eligible clones, sample SD, effect half absolute train S per clone.
+Novelty verdict: experiments/lit/novelty/GSE341480.md "Verdict: partly published"
+
+On pass register the selection and pre-flight, require oracle count recheck and ask for one A look quoting verdict, power and cost. A+B is descriptive only. On any miss leave the chapter open, report detectable and unresolved ranges without claiming exclusion from train, and try no replacement primary on train.
