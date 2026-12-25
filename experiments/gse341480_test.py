@@ -1385,7 +1385,7 @@ def train_read(meta):
     target = TRAIN_OUT / "train.json"
     require(not target.exists(), "train report exists")
     folder = HERE.parent / "data" / "ext_gse341480" / "raw"
-    files = list(folder.glob("*.rds"))
+    files = list(folder.glob("*_metadata.rds"))
     require(
         len(files) == 1 and files[0].resolve(strict=True).parent == folder, "expected one raw file"
     )
