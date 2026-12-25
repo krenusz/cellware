@@ -17303,3 +17303,9 @@ Within a brain, cells belong to one clone when their detected barcode sets are i
 Only column names have been seen. Freeze `celltype_broad` as the coarsest major-type level, winning the name tie with `region_celltype_broad`. This mapping is inferred from the name. No data dictionary was found. Leave the latter and `celltype_cluster`, `celltype_sub`, `region_celltype_cluster`, `region_celltype_sub` unread. Stop if a later authorised train read yields fewer than three types.
 
 H20 screened 2026-12-25. None of the five highest-ranked relevant unread papers tested triples conditional on all pairs. See lit/novelty/GSE341480.md for the ranking and sources.
+
+
+### GSE341480 benchmark (2026-12-25, run 51787720955, commit 6ffddbf): size-three design kept at cap 120, sizes 3-6 dropped
+Run: https://github.com/krenusz/cellware/actions/runs/51787720955. Made-up types only. Under the owner's standing instruction of 2026-12-25 to choose the next steps.
+Size three: all 100 sets per profile took at most 0.11 s at cap 120 (limit 5 s at the 95th percentile), so cap 120 is used. Sizes 3-6: the equal profile passed 5 s at both caps, so this extension is discarded, as registered. The limit is not relaxed.
+Consequence: only clones of exactly three cells are tested. Next: simulation lines 1-20, then 21-40 of sweeps/gse341480_sim.txt.
