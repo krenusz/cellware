@@ -17335,3 +17335,18 @@ False rejections: all seven null arms pass (0.040 to 0.046, limit 0.06).
 All four checks clear 0.80. G would fail again on the same sets, as in the first run.
 Limits: 1.5-fold effects with 60/30/10 types reach only 0.714 (more) and 0.488 (less), so a null result would not exclude them. Hidden batches with shared type shifts within a brain give 0.100 false rejections; the other sensitivity arms give 0.040 to 0.054. The largest sensitivity shift is 0.0030 in S per clone, so a real shift no larger than that may only be called a possible recovery artefact.
 Self-challenge: the statistic was chosen after the first stop. Calibration and power here are for made-up types on the train and A structure and say nothing about real types. Train, A, B and C are unread and unspent.
+
+### GSE341480 Amendment 2 training stage (2026-12-25, code at fbbc680): MISS, held-out brain gain is negative
+Data step run once by the Sonnet lane, train rows only. Output: experiments/results_gse341480_train/train.json, sha256 28a5d6e947e6b71ad6a67a9ab8a778d714592f446d5d930dffedcded7500cd5d.
+Support: 4,089 eligible size-three clones, 1,100 informative, 12 brains with informative blocks (floors 400 and 10). Selected triple: Astrocytes, Inhibitory neurons, OPC.
+Score: S -3.97, S per clone -0.00097, exploratory p 0.58; G p 0.48; common log multiplier -0.138 (multiplier 0.87). S per clone is inside the 0.0030 recovery caveat.
+Leave one brain out: total gain -0.63 log units, 8 of 27 folds improved, 15 had no informative test block, 4 changed triple. The rule needs a strictly positive total, so the stage misses and no A look is requested.
+Next: the registered power grid (sweeps/gse341480_trainpower.txt) only to report detectable and unresolved ranges. It cannot turn this miss into a pass. The chapter stays open and no replacement primary is tried on train.
+Before the read, the raw file selection was narrowed to the metadata file by name (fbbc680); the source checksum rule was unchanged and nothing had been decoded.
+Self-challenge: this is no evidence that three-type sharing is absent. The triple was chosen on the same rows, most folds were empty, and the label "UN" was treated as a type, so zero missing calls does not mean every cell has a clear type. A, B and C are unread and unspent.
+
+### LEAD-1216 (macaque) Amendment 14 selftest (2026-12-25, run 51796085846, commit c9222df): STOPPED, test packaging fault
+Run: https://github.com/krenusz/cellware/actions/runs/51796085846. 131 tests passed and 1 failed. test_registered_plan reads the uncommitted draft DRAFT_LEAD1216_A14_2026-12-24.md, which is absent on the runner. It passed locally because the draft was there; the orchestrator missed this in review.
+No pilot, calibration or power set was run, so none of the registered seeds was used. The sampler tests passed.
+The summary was written with passed false, so the attempt record is closed as stopped. The amendment forbids further execution after a stopped record. No rerun was made; a fresh attempt needs the owner's decision.
+Self-challenge: this says nothing for or against the sampler's convergence. Real labels were not used; A, B and C are unspent.

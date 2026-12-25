@@ -135,12 +135,13 @@
   },
   "stages": {
     "selftest": {
-      "status": "open",
+      "status": "stopped",
       "runs": [
         {
           "token": "a14-selftest-1"
         }
-      ]
+      ],
+      "sha256": "ac490475d57ee1574b6ef8400a9afe1955a582693d75818ab85e644c077e4a19"
     }
   }
 }
