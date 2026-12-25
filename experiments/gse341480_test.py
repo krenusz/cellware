@@ -1,0 +1,994 @@
+"""GSE341480. One blind seal and synthetic calibration only. See PREREG_GSE341480.md."""
+
+from __future__ import annotations
+
+import argparse
+import gzip
+import hashlib
+import io
+import itertools
+import json
+import math
+import struct
+import sys
+import time
+from collections import Counter, defaultdict
+from concurrent.futures import ProcessPoolExecutor
+from fractions import Fraction
+from functools import lru_cache
+from pathlib import Path
+
+import numpy as np
+from scipy.special import gammaln, logsumexp, ndtri, softmax
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import partitions  # noqa: E402
+import power  # noqa: E402
+
+NAME = "gse341480"
+SOURCE_SHA256 = "4590b81794b9f2f178bef89c153560b547349d0ce13ea974a95fc8153be1996d"
+SPEC = partitions.PARTITIONED[NAME]
+MAP = HERE / SPEC["fixed_file"]
+STRUCT = MAP.with_name("gse341480_structure.json")
+OUT = HERE / "results_gse341480"
+BENCH = OUT / "bench.json"
+PARTS = ("train", "A", "B", "C")
+SEED, DRAWS = 20261225, 9999
+PROFILES = ("equal", "skew")
+NULLS = ("iid_equal", "iid_skew", "equal", "skew", "ages", "brain_region", "four")
+PLANTS = tuple(f"{p}_{d}_{v}" for p in PROFILES for d in ("up", "down") for v in ("1.5", "2", "3"))
+STRESS = (
+    tuple(f"capture_{q}_{odds}" for q in (5, 10, 20) for odds in (1, 2))
+    + tuple(f"{kind}_{rate}" for kind in ("collision", "merge", "error") for rate in (1, 5))
+    + ("batch",)
+)
+ARMS = NULLS + PLANTS + STRESS
+REPS = {arm: 10000 if arm in NULLS else 2000 for arm in ARMS}
+FIELDS = ("mouse", "clone_index", "injection_date", "region")
+SETTINGS = dict(
+    seed=SEED,
+    reps=REPS,
+    draws=DRAWS,
+    arms=list(ARMS),
+    salt=SPEC["salt"],
+    profiles=list(PROFILES),
+    caps=[120, 60],
+    seconds=5,
+    extension_seconds=60,
+    quantile_method="higher",
+    bench=100,
+    max_size=[3, 6],
+    alpha=0.05,
+    max_null=0.06,
+    min_power=0.8,
+)
+
+
+def require(condition, message="invalid input"):
+    if not condition:
+        raise ValueError(message)
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def canonical(obj):
+    return json.dumps(obj, sort_keys=True, allow_nan=False, separators=(",", ":")).encode()
+
+
+def hashes(*, sealing=False):
+    # Git on Windows may change checkout line endings.
+    return {
+        name: digest((HERE / name).read_bytes().replace(b"\r\n", b"\n"))
+        for name in (
+            "gse341480_test.py",
+            *(("partitions.py", "sealed.py") if sealing else ()),
+            "lit/novelty/GSE341480.md",
+            "power.py",
+            "PREREG_GSE341480.md",
+            "DRAFT_GSE341480_TEST_2026-12-25.md",
+        )
+    }
+
+
+def save(path, obj):
+    body = canonical(obj)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("xb") as f:
+        f.write(body)
+
+
+class XDR:
+    """Restricted R serialization v2/v3. Symbols are structural references.
+    Column names follow the vectors, so first scan for the schema, then project.
+    R sources: src/main/serialize.c WriteItem and src/main/altclasses.c.
+    """
+
+    def __init__(self, stream):
+        self.stream = stream
+        self.symbols = []
+        require(self.read(2) == b"X\n", "expected XDR")
+        version = self.word()
+        require(version in (2, 3), "unsupported R version")
+        self.skip(8)
+        if version == 3:
+            self.skip(self.length())
+
+    def read(self, n):
+        raw = self.stream.read(n)
+        require(len(raw) == n, "truncated XDR")
+        return raw
+
+    def word(self):
+        return struct.unpack(">i", self.read(4))[0]
+
+    def length(self):
+        n = self.word()
+        require(0 <= n <= 100_000_000, "invalid vector length")
+        return n
+
+    def skip(self, n):
+        end = self.stream.tell() + n
+        require(self.stream.seek(n, 1) == end, "truncated payload")
+
+    def payload(self, field, n):
+        # Only this method reads selected values. Framing and symbol names use read().
+        require(field in (*FIELDS, "row.names", "names"), "forbidden column")
+        return self.read(n)
+
+    def char(self, field=None, symbol=False):
+        require(self.word() & 255 == 9, "not a character element")
+        n = self.word()
+        if n == -1:
+            require(not field and not symbol, "missing string")
+            return None
+        require(n >= 0, "bad string length")
+        if symbol:
+            return self.read(n)
+        if field:
+            return self.payload(field, n).decode("utf8")
+        self.skip(n)
+        return None
+
+    def symbol(self, flags=None):
+        if flags is None:
+            flags = self.word()
+        if flags & 255 == 255:
+            ref = (flags >> 8) or self.word()
+            require(1 <= ref <= len(self.symbols), "invalid symbol reference")
+            return self.symbols[ref - 1]
+        require(flags & 255 == 1, "expected symbol")
+        name = self.char(symbol=True)
+        self.symbols.append(name)
+        return name
+
+    def attrs(self, wanted):
+        found = {}
+        flags = self.word()
+        while flags & 255 == 2:
+            require(flags & 1024 and not flags & 512, "bad attribute list")
+            key = self.symbol()
+            field = wanted.get(key)
+            value = self.vector(field)
+            if field:
+                require(key not in found, "duplicate attribute")
+                found[key] = value
+            flags = self.word()
+        require(flags & 255 in (0, 254), "unterminated attributes")
+        return found
+
+    def rest(self):
+        # Remaining elements of an ALTREP descriptor or wrapper state.
+        flags = self.word()
+        while flags & 255 == 2:
+            require(not flags & 1536, "unsupported tagged state")
+            flags = self.word()
+            if flags & 255 in (1, 255):
+                # Package symbol in a class descriptor.
+                self.symbol(flags)
+            else:
+                self.vector(None, flags)
+            flags = self.word()
+        if flags & 255 not in (0, 254):
+            self.vector(None, flags)
+
+    def altrep(self, field):
+        require(self.word() & 255 == 2, "bad ALTREP class")
+        kind = self.symbol()
+        self.rest()
+        if kind in (b"compact_intseq", b"compact_realseq"):
+            seq = self.vector(field)
+            if field:
+                require(len(seq) == 3, "invalid compact sequence")
+                n, start, step = seq
+                require(int(n) == n and 0 <= n <= 10_000_000 and step in (-1, 1), "bad sequence")
+                return [start + i * step for i in range(int(n))]
+            return None
+        require(
+            kind
+            in (
+                b"deferred_string",
+                b"wrap_integer",
+                b"wrap_real",
+                b"wrap_string",
+                b"wrap_logical",
+                b"wrap_raw",
+                b"wrap_complex",
+            ),
+            "unsupported ALTREP",
+        )
+        flags = self.word()
+        require(flags & 255 == 2 and not flags & 1536, "bad ALTREP state")
+        values = self.vector(field)
+        if kind == b"deferred_string" and field:
+            options = self.vector(field)
+            require(len(options) >= 1, "missing scipen")
+            return [deferred(v, int(options[0])) for v in values]
+        self.rest()
+        return values
+
+    def vector(self, field, flags=None):
+        if flags is None:
+            flags = self.word()
+        kind = flags & 255
+        if kind == 238:
+            values = self.altrep(field)
+        elif kind in (10, 13, 14, 15, 24):
+            n = self.length()
+            width = {10: 4, 13: 4, 14: 8, 15: 16, 24: 1}[kind]
+            if field:
+                require(kind in (13, 14), "not a structural numeric vector")
+                dtype = ">i4" if kind == 13 else ">f8"
+                values = np.frombuffer(self.payload(field, n * width), dtype=dtype).tolist()
+            else:
+                self.skip(n * width)
+                values = None
+        elif kind == 16:
+            n = self.length()
+            if field:
+                values = [self.char(field) for _ in range(n)]
+            else:
+                for _ in range(n):
+                    self.char()
+                values = None
+        elif kind == 19 and not field:
+            for _ in range(self.length()):
+                self.vector(None)
+            values = None
+        elif kind in (0, 254) and not field:
+            return None
+        else:
+            raise ValueError("unsupported R object")
+        if kind == 238 or flags & 512:
+            attrs = self.attrs({b"levels": field} if field in FIELDS else {})
+            if b"levels" in attrs:
+                levels = attrs[b"levels"]
+                require(
+                    all(isinstance(i, int) and 1 <= i <= len(levels) for i in values), "factor code"
+                )
+                values = [levels[i - 1] for i in values]
+        return values
+
+    def frame(self, names=None):
+        flags = self.word()
+        require(flags & 255 == 19 and flags & 512, "expected attributed frame")
+        n = self.length()
+        require(names is None or n == len(names), "schema changed")
+        columns = {}
+        for i in range(n):
+            key = names[i] if names and names[i] in FIELDS else None
+            v = self.vector(key)
+            if key:
+                columns[key] = v
+        attrs = self.attrs({b"names": "names"} if names is None else {b"row.names": "row.names"})
+        require(not self.stream.read(1), "trailing XDR")
+        if names is None:
+            schema = attrs[b"names"]
+            require(
+                n == len(schema) == len(set(schema)) and set(FIELDS) <= set(schema), "bad names"
+            )
+            return schema
+        rows = attrs[b"row.names"]
+        if len(rows) == 2 and rows[0] == -2147483648:
+            require(isinstance(rows[1], int) and abs(rows[1]) == len(columns["mouse"]), "row count")
+            rows = range(1, abs(rows[1]) + 1)
+        return rows, columns
+
+
+def deferred(v, scipen):
+    if isinstance(v, int):
+        return identifier(v)
+    require(math.isfinite(v), "missing deferred key")
+    fixed = np.format_float_positional(v, trim="-")
+    sci = np.format_float_scientific(v, trim="-")
+    return sci if len(fixed) > len(sci) + scipen else fixed
+
+
+def identifier(v):
+    if isinstance(v, str):
+        require(bool(v), "empty key")
+        return v
+    require(math.isfinite(v) and not (isinstance(v, int) and v == -2147483648), "missing key")
+    return str(int(v)) if int(v) == v else repr(v)
+
+
+def structure_rows(raw):
+    # Reuse immutable verified compressed bytes. No uncompressed frame is retained.
+    with gzip.GzipFile(fileobj=io.BytesIO(raw)) as stream:
+        schema = XDR(stream).frame()
+    with gzip.GzipFile(fileobj=io.BytesIO(raw)) as stream:
+        rows, columns = XDR(stream).frame(schema)
+    for record in zip(rows, *(columns[k] for k in FIELDS), strict=True):
+        yield tuple(map(identifier, record))
+
+
+def split(rows):
+    sizes = Counter()
+    ages = {}
+    regions = {}
+    brains = {}
+    seen = set()
+    for cell, mouse, clone, age, region in rows:
+        require((mouse, cell) not in seen, "duplicate cell key")
+        seen.add((mouse, cell))
+        require(ages.setdefault(mouse, age) == age, "multiple labelling ages")
+        u = partitions.gse341480_key(mouse, clone)
+        brains[u] = mouse
+        sizes[u] += 1
+        if regions.setdefault(u, region) != region:
+            regions[u] = None
+    strata = {u: (ages[b], b, regions[u]) for u, b in brains.items()}
+    assignment = partitions.balanced_split(sizes, salt=SPEC["salt"], strata=strata)
+    records = {partitions.gse341480_digest(u): PARTS.index(p) for u, p in assignment.items()}
+    require(len(records) == len(sizes), "unit digest collision")
+    blob = b"".join(key + bytes([records[key]]) for key in sorted(records))
+    anon = {b: i for i, b in enumerate(sorted(ages, key=partitions.gse341480_digest))}
+    counts = Counter(
+        (ages[b], anon[b], regions[u], sizes[u], assignment[u]) for u, b in brains.items()
+    )
+    return blob, [list(k) + [v] for k, v in sorted(counts.items(), key=lambda kv: str(kv[0]))]
+
+
+def validate(rows):
+    require(
+        all(
+            p in PARTS and isinstance(n, int) and n > 0 and isinstance(c, int) and c > 0
+            for a, b, r, n, p, c in rows
+        ),
+        "bad structural counts",
+    )
+    require(len(set(tuple(x[:-1]) for x in rows)) == len(rows), "duplicate structural bin")
+    require(
+        len({b for a, b, *_ in rows}) == len({(a, b) for a, b, *_ in rows}) == 27, "brain count"
+    )
+    require(
+        sum(n * c for a, b, r, n, p, c in rows) == 416390 and sum(x[-1] for x in rows) == 288826,
+        "source totals",
+    )
+    expected = [2308, 9593, 727, 6171, 423, 5212, 515, 1212]
+    totals = Counter()
+    sizes = Counter()
+    mixed = 0
+    for a, _b, r, n, _p, c in rows:
+        if n >= 3:
+            totals[a] += c
+            sizes[min(n, 6)] += c
+            if r is None:
+                mixed += c
+    require(
+        sorted(totals.values()) == sorted(expected)
+        and mixed == 6500
+        and sizes == {3: 12477, 4: 5705, 5: 3007, 6: 4972},
+        "eligibility mismatch",
+    )
+
+
+def seal(path, expected):
+    require(expected.lower() == SOURCE_SHA256, "wrong registered SHA256")
+    require(not MAP.exists() and not STRUCT.exists(), "existing seal")
+    path = path.resolve(strict=True)
+    require(
+        path.suffix.lower() == ".rds"
+        and path.parent == HERE.parent / "data" / "ext_gse341480" / "raw",
+        "unexpected metadata location",
+    )
+    raw = path.read_bytes()
+    require(digest(raw) == SOURCE_SHA256, "source SHA256 mismatch")
+    try:
+        blob, rows = split(structure_rows(raw))
+    except Exception:
+        raise ValueError("structure parsing failed, no seal written") from None
+    validate(rows)
+    receipt = dict(
+        settings=SETTINGS,
+        inputs=hashes(sealing=True),
+        source_sha256=SOURCE_SHA256,
+        map_sha256=digest(blob),
+        rows=rows,
+    )
+    MAP.parent.mkdir(parents=True, exist_ok=True)
+    with MAP.open("xb") as f:
+        f.write(blob)
+    save(STRUCT, receipt)
+    print("map bytes", len(blob), "structure SHA256", digest(canonical(receipt)))
+
+
+# Pair coordinates are 00,11,22,01,02,12.
+def pairs(x):
+    a, b, c = x.T
+    return np.column_stack((x * (x - 1) // 2, a * b, a * c, b * c))
+
+
+@lru_cache(None)
+def compositions(n, k=3):
+    if k == 1:
+        return np.array([[n]])
+    return np.array([(i, *tail) for i in range(n + 1) for tail in compositions(n - i, k - 1)])
+
+
+LOGFACT = gammaln(np.arange(121) + 1)
+
+
+def enumerate_three(totals):
+    aa, bb, cc, ab, ac, bc = totals
+    mass = np.full(min(ab, ac, bc) + 1, -np.inf)
+    for t in range(ab % 2, len(mass), 2):
+        if (ac - t) % 2 or (bc - t) % 2:
+            continue
+        d, e, f = (ab - t) // 2, (ac - t) // 2, (bc - t) // 2
+        # x, y, z count AAB, AAC, BBC. Pure triples use three like pairs each.
+        x, y, z = np.ogrid[: d + 1, : e + 1, : f + 1]
+        a, b, c = aa - x - y, bb - d + x - z, cc - e + y - f + z
+        mask = (a >= 0) & (a % 3 == 0) & (b >= 0) & (b % 3 == 0) & (c >= 0) & (c % 3 == 0)
+        if not mask.any():
+            continue
+        i, j, k = np.nonzero(mask)
+        cols = (
+            i,
+            d - i,
+            j,
+            e - j,
+            k,
+            f - k,
+            (aa - i - j) // 3,
+            (bb - d + i - k) // 3,
+            (cc - e + j - f + k) // 3,
+        )
+        mass[t] = (
+            t * math.log(6)
+            + (d + e + f) * math.log(3)
+            - LOGFACT[t]
+            + logsumexp(-sum(LOGFACT[v] for v in cols))
+        )
+    require(np.isfinite(mass).any(), "empty fiber")
+    return softmax(mass)
+
+
+@lru_cache(None)
+def transitions(n):
+    comp = compositions(n)
+    rows = []
+    for x, v in zip(comp, pairs(comp), strict=True):
+        mult = math.factorial(n) // math.prod(math.factorial(i) for i in x)
+        rows.append((tuple(map(int, v)), mult, int(min(x) > 0)))
+    return tuple(tuple(row for row in rows if row[0][j]) for j in range(6))
+
+
+class BudgetExceeded(Exception):
+    pass
+
+
+def dynamic(n, totals, deadline=None):
+    # Select one distinguished occurrence of a scarce pair. For each possible
+    # containing clone j its relative multiplicity is orderings_j * pairs_j.
+    # Divide by the remaining total of that pair (ordered sequences up to m!).
+    choices = transitions(n)
+    memo = {(0,) * 6: np.ones(1)}
+
+    def visit(target):
+        if target in memo:
+            return memo[target]
+        if deadline and time.perf_counter() > deadline:
+            raise BudgetExceeded
+        m = sum(target) // math.comb(n, 2)
+        j = min((j for j, t in enumerate(target) if t), key=lambda j: target[j])
+        out = np.zeros(m + 1)
+        for v, w, hit in choices[j]:
+            if any(a > b for a, b in zip(v, target, strict=True)):
+                continue
+            rest = tuple(b - a for a, b in zip(v, target, strict=True))
+            out[hit : hit + m] += w * v[j] * visit(rest)
+        out /= target[j]
+        memo[target] = out
+        return out
+
+    try:
+        weight = visit(totals)
+        require(weight.sum() > 0 and np.isfinite(weight).all(), "bad DP mass")
+        return weight / weight.sum()
+    finally:
+        memo.clear()
+
+
+@lru_cache(32768)
+def distribution(n, totals):
+    return enumerate_three(totals) if n == 3 else dynamic(n, totals, DEADLINE)
+
+
+DEADLINE = None
+
+
+@lru_cache(None)
+def model(n, shares, like=2.0, theta=1.0, fav=-1):
+    x = compositions(n, len(shares))
+    w = x @ np.log(shares) - gammaln(x + 1).sum(1)
+    w += math.log(like) * (x * (x - 1) // 2).sum(1)
+    if fav >= 0:
+        w += math.log(2) * (x[:, fav] * (x[:, fav] - 1) // 2)
+    w += math.log(theta) * (x.min(1) > 0)
+    return x, softmax(w)
+
+
+@lru_cache(None)
+def capture(n, percent, odds):
+    # Marginalize parent compositions. Given m recovered cells and a parent,
+    # weights are products of binomial coefficients times capture odds.
+    size = round(n * 100 / percent)
+    parent, pr = model(size, (1 / 3,) * 3, 2 ** (2 / (size - 1)))
+    observed = compositions(n)
+    kernel = np.ones((len(parent), len(observed)))
+    for j in range(3):
+        from scipy.special import comb
+
+        kernel *= comb(parent[:, None, j], observed[:, j])
+    kernel *= odds ** observed[:, 0]
+    return observed, pr @ (kernel / kernel.sum(axis=1, keepdims=True))
+
+
+@lru_cache(256)
+def order(n):
+    # Keep synthetic order pinned to this code and the seal salt alone.
+    salt = SPEC["salt"]
+    return np.argsort([hashlib.sha256(f"{salt}:{i}".encode()).digest()[:12] for i in range(n)])
+
+
+def layout(rows):
+    bins = defaultdict(lambda: [0, 0])
+    ages = {a: i for i, a in enumerate(sorted({x[0] for x in rows}))}
+    regions = {r: i for i, r in enumerate(sorted({x[2] for x in rows if x[2] is not None}))}
+    for age, b, r, n, p, c in rows:
+        if r is not None and 3 <= n <= 6 and p in ("train", "A"):
+            bins[ages[age], b, regions[r], n][int(p == "A")] += c
+    return [(key, *v) for key, v in sorted(bins.items())]
+
+
+def generate(rng, arm, grid):
+    groups = defaultdict(list)
+    data = {}
+    shift = {}
+    for key, nt, na in grid:
+        age, b, r, n = key
+        shares = (0.6, 0.3, 0.1) if "skew" in arm or arm == "ages" else (1 / 3,) * 3
+        if arm == "four":
+            shares = (0.25,) * 4
+        if arm == "ages" and age % 2:
+            shares = shares[::-1]
+        fav = (b + r) % 3 if arm == "brain_region" else -1
+        if arm == "batch":
+            if b not in shift:
+                shift[b] = int(rng.integers(3))
+            fav = shift[b]
+        groups[n, shares, fav].append((key, nt, na))
+    for (n, shares, fav), items in groups.items():
+        count = sum(t + a for _, t, a in items)
+        if arm.startswith("capture"):
+            _, q, o = arm.split("_")
+            x, pr = capture(n, int(q), int(o))
+        else:
+            theta = 1.0
+            if arm in PLANTS:
+                _, direction, value = arm.split("_")
+                theta = float(value) ** (1 if direction == "up" else -1)
+            x, pr = model(n, shares, 1 if arm.startswith("iid") else 2, theta, fav)
+        calls = x[rng.choice(len(x), count, p=pr)]
+        if arm.startswith(("collision", "error", "merge")):
+            kind, rate = arm.split("_")
+            idx = np.flatnonzero(rng.random(count) < int(rate) / 100)
+            if kind == "merge":
+                # One extra unrelated cell in a merged slot, one constituent called.
+                idx = idx[rng.random(len(idx)) < 0.5]
+            old = (rng.integers(n, size=(len(idx), 1)) >= calls[idx].cumsum(1)).sum(1)
+            new = (
+                (old + rng.integers(1, 3, len(idx))) % 3
+                if kind == "error"
+                else rng.integers(3, size=len(idx))
+            )
+            calls[idx, old] -= 1
+            calls[idx, new] += 1
+        if arm == "batch":
+            # A hidden shared shift affects only a subset inside each stratum.
+            idx = np.flatnonzero(rng.random(count) < 0.5)
+            base, prob = model(n, shares)
+            calls[idx] = base[rng.choice(len(base), len(idx), p=prob)]
+        i = 0
+        for key, nt, na in items:
+            data[key] = (nt, calls[i : i + nt].sum(0), calls[i + nt : i + nt + na])
+            i += nt + na
+    return data
+
+
+def choose(data):
+    k = len(next(iter(data.values()))[1])
+    triples = list(itertools.combinations(range(k), 3))
+    if k == 3:
+        return triples[0]
+    require(k >= 3, "too few types")
+
+    def exact(t):
+        return sum(
+            Fraction(int(n) * math.prod(int(freq[j]) for j in t), int(freq.sum()) ** 3)
+            for n, freq, _ in data.values()
+            if freq.sum()
+        )
+
+    return max(triples, key=exact)
+
+
+def score(data, cap, rng):
+    triple = choose(data)
+    denominators = Counter()
+    blocks = []
+    for (_, b, _, n), (_, _, calls) in data.items():
+        if not len(calls):
+            continue
+        denominators[b] += len(calls)
+        if calls.shape[1] > 3:
+            calls = calls[:, triple]
+            calls = calls[calls.sum(1) == n]
+        if len(calls) < 2:
+            continue
+        for block in np.array_split(calls[order(len(calls))], math.ceil(len(calls) / cap)):
+            totals = tuple(map(int, pairs(block).sum(0)))
+            if min(totals[3:]) == 0:
+                continue
+            prob = distribution(n, totals)
+            support = np.flatnonzero(prob)
+            obs = int((block.min(1) > 0).sum())
+            require(prob[obs] > 0, "missing observed table")
+            if len(support) > 1:
+                blocks.append((b, len(block), obs, support, prob[support]))
+    if not blocks:
+        return dict(g=0.0, p=1.0, brains=0, clones=0, influence=False, loo={}, stopped=True)
+    # Accumulate integer counts by brain before centering, including on ties.
+    scores = []
+    for b, denom in sorted(denominators.items()):
+        draws = np.zeros(DRAWS + 1)
+        mean = 0.0
+        for brain, _, obs, x, p in blocks:
+            if b != brain:
+                continue
+            mean += x @ p
+            draws[0] += obs
+            draws[1:] += x[np.searchsorted(np.cumsum(p)[:-1], rng.random(DRAWS))]
+        scores.append((draws - mean) / denom)
+    arr = np.array(scores)
+    values = arr.mean(0)
+    g = float(values[0])
+    p = (1 + int(np.count_nonzero(abs(values[1:]) >= abs(g) - 1e-14))) / (DRAWS + 1)
+    loo = {
+        str(b): float((arr[:, 0].sum() - v) / (len(scores) - 1))
+        for b, v in zip(sorted(denominators), arr[:, 0], strict=True)
+        if len(scores) > 1
+    }
+    return dict(
+        g=g,
+        p=p,
+        brains=len({x[0] for x in blocks}),
+        clones=sum(x[1] for x in blocks),
+        influence=any(v * g < 0 or (g != 0 and abs(v) <= abs(g) / 2) for v in loo.values()),
+        loo=loo,
+        stopped=False,
+    )
+
+
+def simulate(grid, arm, i, designs, bench=False):
+    global DEADLINE
+    start = time.perf_counter()
+    streams = np.random.SeedSequence([SEED, ARMS.index(arm) + len(ARMS) * int(bench), i]).spawn(3)
+    data = generate(np.random.default_rng(streams[0]), arm, grid)
+    output = {}
+    for s, cap in designs.items():
+        DEADLINE = (
+            start + 5
+            if bench
+            else (time.perf_counter() + SETTINGS["extension_seconds"] if s == "6" else None)
+        )
+        try:
+            sample = {k: v for k, v in data.items() if k[3] <= int(s)}
+            output[s] = score(sample, cap, np.random.default_rng(streams[1 if s == "3" else 2]))
+            if DEADLINE and time.perf_counter() > DEADLINE:
+                raise BudgetExceeded
+        except BudgetExceeded:
+            if bench or s != "6":
+                raise
+            output[s] = {"invalid": "timeout"}
+        finally:
+            DEADLINE = None
+    return output, time.perf_counter() - start
+
+
+def select_caps(times):
+    selected = {}
+    require(set(times) == {"3", "6"}, "benchmark designs")
+    for s, options in times.items():
+        require(set(options) == {"120", "60"}, "benchmark caps")
+        for cap in ("120", "60"):
+            by_profile = options[cap]
+            require(set(by_profile) == set(PROFILES), "benchmark profiles")
+            passes = True
+            for values in by_profile.values():
+                require(
+                    len(values) == 100 and all(math.isfinite(t) and t >= 0 for t in values),
+                    "benchmark runs",
+                )
+                passes &= np.percentile(values, 95, method="higher") <= 5
+            if passes:
+                selected.setdefault(s, int(cap))
+    if "3" not in selected:
+        return {}
+    return selected
+
+
+def benchmark(grid):
+    times = {}
+    for s in ("3", "6"):
+        times[s] = {}
+        for cap in (120, 60):
+            distribution.cache_clear()
+            profiles = {}
+            for arm in PROFILES:
+                values = []
+                for i in range(100):
+                    try:
+                        _, elapsed = simulate(grid, arm, i, {s: cap}, True)
+                    except BudgetExceeded:
+                        elapsed = 5.001  # right-censored after violating the threshold
+                    values.append(elapsed)
+                profiles[arm] = values
+                print(
+                    s,
+                    cap,
+                    arm,
+                    "95th percentile",
+                    np.percentile(values, 95, method="higher"),
+                    flush=True,
+                )
+            times[s][str(cap)] = profiles
+    return times
+
+
+def read_json(path):
+    def unique(items):
+        require(len(dict(items)) == len(items), "duplicate JSON key")
+        return dict(items)
+
+    return json.loads(path.read_bytes(), object_pairs_hook=unique)
+
+
+def inputs():
+    receipt = read_json(STRUCT)
+    # The old settings and file hashes describe seal creation, not the current analysis.
+    require(receipt["settings"]["salt"] == SPEC["salt"], "seal salt mismatch")
+    require(receipt["source_sha256"] == SOURCE_SHA256, "source SHA256 mismatch")
+    require(digest(MAP.read_bytes()) == receipt["map_sha256"], "map SHA256 mismatch")
+    validate(receipt["rows"])
+    return layout(receipt["rows"]), dict(
+        settings=SETTINGS,
+        inputs=hashes(),
+        structure=digest(canonical(receipt["rows"])),
+        source=receipt["source_sha256"],
+        map=receipt["map_sha256"],
+    )
+
+
+def check_bench(meta):
+    result = read_json(BENCH)
+    require(result["meta"] == meta, "benchmark inputs")
+    caps = select_caps(result["seconds"])
+    require(caps == result["caps"] and caps, "failed or inconsistent benchmark")
+    return dict(**meta, benchmark=digest(canonical(result)), caps=caps)
+
+
+def piece(grid, meta, arm, start, end):
+    require(arm in ARMS and 0 <= start < end <= REPS[arm], "arm or range")
+    path = OUT / f"piece_{arm}_{start}_{end}.json"
+    require(not path.exists(), "existing piece")
+    rows = []
+    for i in range(start, end):
+        scores, elapsed = simulate(grid, arm, i, meta["caps"])
+        rows.append([i, scores, elapsed])
+    body = dict(meta=meta, arm=arm, start=start, end=end, rows=rows)
+    save(path, dict(**body, checksum=digest(canonical(body))))
+
+
+def collect(paths, meta):
+    grouped = {arm: {} for arm in ARMS}
+    checks = {}
+    for path in paths:
+        x = read_json(path)
+        checksum = x.pop("checksum")
+        require(digest(canonical(x)) == checksum and x["meta"] == meta, "mismatched piece")
+        checks[path.name] = checksum
+        arm, start, end = x["arm"], x["start"], x["end"]
+        require(
+            arm in ARMS and 0 <= start < end <= REPS[arm] and len(x["rows"]) == end - start,
+            "piece range",
+        )
+        require(path.name == f"piece_{arm}_{start}_{end}.json", "piece identity")
+        for i, (idx, results, elapsed) in enumerate(x["rows"], start):
+            require(i == idx and i not in grouped[arm], "duplicate or shifted replicate")
+            require(set(results) == set(meta["caps"]) and elapsed >= 0, "piece designs")
+            for design, v in results.items():
+                if design == "6" and v == {"invalid": "timeout"}:
+                    continue
+                require(
+                    0 < v["p"] <= 1 and abs(v["g"]) <= 1 and (not v["stopped"] or v["p"] == 1),
+                    "invalid score",
+                )
+            grouped[arm][i] = (results, elapsed)
+    require(all(len(group) == REPS[a] for a, group in grouped.items()), "incomplete simulation")
+    return grouped, checks
+
+
+def stats(arm, results):
+    from scipy.stats import binomtest
+
+    require(len(results) == REPS[arm], "wrong replicate count")
+    complete = [r for r in results if r != {"invalid": "timeout"}]
+    overruns = len(results) - len(complete)
+    p = np.array([r["p"] for r in complete])
+    g = np.array([r["g"] for r in complete])
+    # Inverse normal implementations differ by a few ulps at the exact cutoff.
+    # A Monte Carlo p of 500/10000 must never become a rejection.
+    z = np.where(p == 0.05, power.z_crit(0.05, True), -ndtri(p))
+    # Include conservative decisions in the gate only. No imputed G or sensitivity scores.
+    rejected = int(np.count_nonzero(p < 0.05))
+    if arm in NULLS:
+        z = np.append(z, np.full(overruns, np.inf))
+        rejected += overruns
+    elif arm in PLANTS:
+        z = np.append(z, np.full(overruns, -np.inf))
+    rate = ci = g_ci = None
+    if len(z):
+        rate = power.sim_power(z, 1.0, alpha=0.05, one_sided=True)
+        require(rejected == round(rate * len(z)), "power conversion")
+        ci = list(binomtest(rejected, len(z)).proportion_ci())
+    if len(g) > 1:
+        half = 1.96 * g.std(ddof=1) / math.sqrt(len(g))
+        g_ci = [g.mean() - half, g.mean() + half]
+    return dict(
+        replicates=REPS[arm],
+        overruns=overruns,
+        completed=len(complete),
+        rate_denominator=len(z),
+        rate=rate,
+        ci95=ci,
+        mean_g=g.mean() if len(g) else None,
+        g_ci95=g_ci,
+        **{
+            k: float(np.mean([r[k] for r in complete])) if complete else None
+            for k in ("brains", "clones", "stopped", "influence")
+        },
+    )
+
+
+def decision(table):
+    minimum = {}
+    passed = {}
+    for s, arms in table.items():
+        require(set(arms) == set(ARMS), "missing arm")
+        minimum[s] = min(arms[a]["rate"] for a in PLANTS if a.endswith("_2"))
+        passed[s] = minimum[s] >= 0.8 and all(arms[a]["rate"] <= 0.06 for a in NULLS)
+    if passed.get("6") and minimum["6"] > minimum["3"]:
+        return "3-6"
+    return "3" if passed["3"] else "stop"
+
+
+def summarize(meta):
+    grouped, checks = collect(sorted(OUT.glob("piece_*")), meta)
+    table = {
+        s: {
+            arm: stats(arm, [group[i][0][s] for i in range(REPS[arm])])
+            for arm, group in grouped.items()
+        }
+        for s in meta["caps"]
+    }
+    sensitivity = {}
+    for s, arms in table.items():
+        means = [arms[a]["mean_g"] for a in STRESS]
+        sensitivity[s] = None if None in means else max(map(abs, means))
+    seconds = {a: sum(v[1] for v in g.values()) for a, g in grouped.items()}
+    save(
+        OUT / "summary.json",
+        dict(
+            meta=meta,
+            pieces=checks,
+            stats=table,
+            seconds=seconds,
+            decision=decision(table),
+            sensitivity=sensitivity,
+        ),
+    )
+    print("synthetic decision", decision(table))
+
+
+def selftest():
+    # Exhaust all ordered pairs of compositions and check an informative size-three fiber.
+    for n in range(3, 7):
+        comp = compositions(n)
+        mult = [math.factorial(n) // math.prod(math.factorial(j) for j in x) for x in comp]
+        vectors = pairs(comp)
+        m = 4 if n == 3 else 2
+        refs = defaultdict(lambda m=m: np.zeros(m + 1))
+        for ids in itertools.product(range(len(comp)), repeat=m):
+            key = tuple(map(int, vectors[list(ids)].sum(0)))
+            t = int((comp[list(ids)].min(1) > 0).sum())
+            refs[key][t] += math.prod(mult[i] for i in ids)
+        for key, ref in refs.items():
+            got = distribution(n, key)
+            np.testing.assert_allclose(
+                np.pad(got, (0, m + 1 - len(got))), ref / ref.sum(), atol=1e-12
+            )
+    grid = [((i % 2, i, 0, 3), 100, 50) for i in range(4)]
+    a = simulate(grid, "equal", 0, {"3": 60})[0]
+    require(a == simulate(grid, "equal", 0, {"3": 60})[0], "replay")
+    require(a["3"]["brains"] > 0, "known signal path")
+    print("synthetic selftest passed", canonical(dict(settings=SETTINGS, inputs=hashes())).decode())
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest="mode", required=True)
+    seal_cmd = sub.add_parser("seal")
+    seal_cmd.add_argument("path", type=Path)
+    seal_cmd.add_argument("sha256")
+    for name in ("selftest", "bench", "summarize"):
+        sub.add_parser(name)
+    sim = sub.add_parser("sim")
+    sim.add_argument("arm", choices=(*ARMS, "all", "nulls"))
+    sim.add_argument("start", type=int)
+    sim.add_argument("end", type=int)
+    args = parser.parse_args()
+    if args.mode == "seal":
+        seal(args.path, args.sha256)
+    elif args.mode == "selftest":
+        selftest()
+    else:
+        grid, meta = inputs()
+        if args.mode == "bench":
+            require(not BENCH.exists(), "existing benchmark")
+            selftest()
+            times = benchmark(grid)
+            caps = select_caps(times)
+            save(BENCH, dict(meta=meta, seconds=times, caps=caps))
+            print("selected caps", caps)
+            require(caps, "no valid base design")
+        elif args.mode == "summarize":
+            summarize(check_bench(meta))
+        else:
+            meta = check_bench(meta)
+            if args.arm in ("all", "nulls"):
+                arms = ARMS if args.arm == "all" else NULLS
+                require(0 <= args.start < args.end <= min(REPS[a] for a in arms), "group range")
+                with ProcessPoolExecutor(max_workers=4) as pool:
+                    jobs = [pool.submit(piece, grid, meta, a, args.start, args.end) for a in arms]
+                    for job in jobs:
+                        job.result()
+            else:
+                piece(grid, meta, args.arm, args.start, args.end)
+
+
+if __name__ == "__main__":
+    main()

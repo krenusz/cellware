@@ -15,6 +15,14 @@ import functools
 import hashlib
 
 PARTITIONED = {
+    "gse341480": {
+        "salt": "GSE341480:20261225",
+        "unit": "gse341480_key(mouse, clone_index), size balanced by age, brain and region",
+        "fixed_file": "partition_maps/partition_gse341480.bin",
+        "files": [],
+        "sealed_on": "2026-12-25, receipt partition_maps/gse341480_structure.json",
+        "prior_exposure": "Structural counts and source descriptions only, no type values.",
+    },
     # "gastruloid_gse291244" (sealed 2026-11-07 by RT well / 10x lane) is VOID: the paper pools and
     # dissociates gastruloids before RT, so an RT well or lane is not a gastruloid and every gastruloid
     # fell into every partition. No statistic was ever computed on it. Replaced by the entries below.
@@ -347,17 +355,39 @@ def bucket(dataset, unit):
     return int(hashlib.sha256(f"{salt}:{unit}".encode()).hexdigest(), 16) % PARTITIONED[dataset].get("buckets", BUCKETS)
 
 
+def gse341480_key(mouse, clone_index):
+    """Length prefix distinguishes keys even if the components contain delimiters."""
+    return f"{len(str(mouse))}:{mouse}{clone_index}"
+
+
+def gse341480_digest(unit):
+    salt = PARTITIONED["gse341480"]["salt"]
+    return hashlib.sha256(f"{salt}:{unit}".encode()).digest()[:12]
+
+
 @functools.lru_cache(maxsize=None)
 def _fixed_from_file(dataset):
     """H24 balanced map stored as a committed TSV (unit<TAB>partition), for maps too large to inline."""
     import os  # noqa: PLC0415
 
     path = os.path.join(os.path.dirname(os.path.abspath(__file__)), PARTITIONED[dataset]["fixed_file"])
+    if dataset == "gse341480":
+        import json
+        from pathlib import Path
+
+        blob = Path(path).read_bytes()
+        receipt = Path(path).with_name("gse341480_structure.json")
+        expected = json.loads(receipt.read_text(encoding="utf-8"))["map_sha256"]
+        if len(blob) % 13 or hashlib.sha256(blob).hexdigest() != expected:
+            raise ValueError("Invalid GSE341480 seal")
+        return {blob[i:i+12]: ("train", "A", "B", "C")[blob[i+12]] for i in range(0, len(blob), 13)}
     with open(path, encoding="utf-8") as fh:
         return dict(line.rstrip("\n").split("\t") for line in fh if line.strip() and not line.startswith("#"))
 
 
 def partition_of(dataset, unit):
+    if dataset == "gse341480":
+        return _fixed_from_file(dataset)[gse341480_digest(unit)]
     fixed = PARTITIONED[dataset].get("fixed")
     if fixed is None and "fixed_file" in PARTITIONED[dataset]:
         fixed = _fixed_from_file(dataset)

@@ -17283,3 +17283,23 @@ Practice: one repeat, at most 5 MB, no change of limits; registered script uncha
 - **Serves:** C12 CLOSED (LEAD-1216, independent validation of the reference classifier, PREREG_LEAD1216.md Amendment 8).
 - **Compute:** Actions run (job lead1216_stageb_blocks_synth; real-library runs also on Actions).
 - **Practice:** no real-library run before Amendment 11 is in force and Bence approves it; the synthetic run reads no real data.
+
+
+## GSE341480: observed clone composition (pre-registered 2026-12-25)
+Serves: GSE341480 (script gse341480_test.py). Bence OK: "Approve" (2026-12-25), initial registration, seal, script allowance and implementation, commit and push to modernize and synthetic Actions run only.
+Pre-flight: PREREG_GSE341480.md. Whole clones within brains, structure and source descriptions seen, no type values. Prior download ordered by owner. Synthetic feasibility first. H21, train and look power pending. No real outcome access.
+Practice: program.md checklist in PREREG_GSE341480.md. Conditional draws, null, sensitivity and power checks on synthetic calls only.
+Compute: local seal, benchmark and simulation via run_sweep.sh on Actions.
+Novelty verdict: experiments/lit/novelty/GSE341480.md "Verdict: partly published"
+
+All later stages require separate approval.
+
+Released units and readout frozen 2026-12-25
+
+The orchestrator checked [GSE341480 sample titles and processing text](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE341480) on 2026-12-25. The 186 libraries comprise 93 transcriptome and 93 barcode libraries. Their prefixes match the 27 metadata mouse keys one for one (ST5–ST18, ST20, ST21, ST23–ST31, ST38, ST39). Two of the 29 brains reported in the [paper](https://doi.org/10.1038/s41586-026-11064-8) are absent from the deposit. Scope is the 27 released brains.
+
+Within a brain, cells belong to one clone when their detected barcode sets are identical (Jaccard similarity 1). Barcode–cell pairs need ≥3 distinct UMIs. Regions were dissected separately before library preparation (rostral and caudal cortex, striatum, thalamus, hippocampus and olfactory bulb, with coarser pieces in early brains). Expression-based shared nearest neighbour clustering, iterative subclustering within glutamatergic neurons, GABAergic neurons and glia, manual marker checks and DoubletFinder removal of doublets use no documented clone input. Calls are independent of clone labels as documented.
+
+Only column names have been seen. Freeze `celltype_broad` as the coarsest major-type level, winning the name tie with `region_celltype_broad`. This mapping is inferred from the name. No data dictionary was found. Leave the latter and `celltype_cluster`, `celltype_sub`, `region_celltype_cluster`, `region_celltype_sub` unread. Stop if a later authorised train read yields fewer than three types.
+
+H20 screened 2026-12-25. None of the five highest-ranked relevant unread papers tested triples conditional on all pairs. See lit/novelty/GSE341480.md for the ranking and sources.

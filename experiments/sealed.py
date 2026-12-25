@@ -8,6 +8,10 @@ listed in SEALED_FILES with their sha256 and the only modules allowed to name th
 
 # data dir -> how its hold-out is defined
 DATASETS = {
+    "ext_gse341480": (
+        "Whole clones, partitions.gse341480, salt GSE341480:20261225, age/brain/region, "
+        "size balanced, train 40%, A/B/C 20% each. Structure counts seen. Types sealed. "
+        "Source and map SHA256 in partition_maps/gse341480_structure.json on sealing."),
     "larry_cytokine": "hash shards via test_oracle.shard_of (epo_scf_pooled; B37 shard 1 of 2) - spent",
     "larry": "hash shard e55:<clone> 0 of 3 (larry_fm_heldout) - spent",
     "larry_invivo": "exploratory only (no confirmation claims without a new sealed shard)",
@@ -308,6 +312,8 @@ SEALED_FILES = {
 
 # modules allowed to contain held-out access patterns (each reviewed; reason stated)
 HELDOUT_READERS = {
+    "gse341480_test.py": "One-time seal from row names, mouse, clone_index, injection_date and region only. "
+                         "No outcome access or oracle look. Synthetic simulation from anonymous structure only.",
     "test_oracle.py": "the oracle",
     "c14s2_confirm.py": "C14-S2: petracer_embryo sealed partition read only in test_A (sealed_rows, sealed_A_matrices) via test_oracle; counts_A uses public embryo names only; fit() via train_only",
     "canda3_look.py": "CAND-A-L1: dtt_founder sealed founders read only in test_AB (sealed_rows per letter) via test_oracle; counts_AB counts founder units in the committed partition map (structure only); fit() via load_train (train_only)",
