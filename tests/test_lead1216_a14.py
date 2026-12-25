@@ -909,6 +909,110 @@ def test_registered_dispatch(tmp_path, monkeypatch, case):
     assert data["status"] == "terminal" and not data["complete"] and data["s80"] == "unresolved"
 
 
+def test_registered_plan():
+    from hashlib import sha256
+
+    cfg = m._plan(False)
+    text = m.PREREG14.read_text(encoding="utf8")
+    amendment = m.PREREG14.with_name("DRAFT_LEAD1216_A14_2026-12-24.md").read_text(encoding="utf8")
+    assert text.count("### Amendment 14:") == 1 and text.endswith(amendment)
+    assert sha256(text.encode()).hexdigest() == cfg["registration"]
+    assert cfg["settled"] is True and cfg["initial"] == 500
+    assert cfg["window"] == dict(
+        burn=200, prod=200, sweeps=4200, pseudo=list(range(401, 1192, 10)), ref0=3701
+    )
+    archive = m.PREREG14.parent / "results_lead1216/a14_warmup/warmup_summary.json"
+    assert (
+        cfg["warmup_sha256"] == "f29f3b49e3b1f19c981bc691ba2cb720401e69139804f1feb049df3f40413969"
+    )
+    m._warm_lock(archive, cfg)
+    warm = json.loads(archive.read_bytes())
+    assert warm["clean"] == dict.fromkeys(("200", "400", "800"), True)
+    assert warm["settings"]["code"] == (
+        "f6be99c3321b2b10a27a7a0653e06c8c2638cb20006cefd0f6bb87478e321d48"
+    )
+
+
+def test_attempt_file(monkeypatch):
+    record = json.loads(m.PREREG14.with_name("lead1216_a14_attempt.json").read_bytes())
+    stages = record["stages"]
+    assert list(stages) == ["selftest", *m.PHASES][: len(stages)]
+    assert stages["selftest"]["runs"][0] == {"token": "a14-selftest-1"}
+    cfg = m._plan(False)
+    head = m._header(SimpleNamespace(sha=m.a12.LAYOUT_SHA256), cfg)
+    assert record["settings"] == cfg and record["registration"] == cfg["registration"]
+    assert record["code_sha256"] == head["code_sha256"]
+    monkeypatch.setenv("GITHUB_RUN_ID", "123")
+    monkeypatch.setenv("GITHUB_RUN_ATTEMPT", "1")
+    root = m.PREREG14.parent / "results_lead1216/a14/A14"
+    for stage, entry in stages.items():
+        if entry["status"] == "open":
+            token = entry["runs"][-1]["token"]
+            assert m._authorize(record, head, root, stage, token)["attempt_id"]
+        else:
+            assert entry["status"] in {"passed", "stopped", "terminal"}
+            assert entry["sha256"] == m.a13.file_sha(root / f"{stage}.json")
+    if len(stages) == 1 and stages["selftest"]["status"] == "open":
+        with pytest.raises(ValueError, match="stage not open"):
+            m._authorize(record, head, root, "pilot", "a14-pilot-1")
+
+
+def test_pilot_job_ranges(tmp_path, monkeypatch):
+    from contextlib import nullcontext
+
+    cfg = m._plan(True)
+    cfg["sizes"]["pilot"] = m.PLAN["sizes"]["pilot"]
+    cfg["job"] = m.PLAN["job"]
+    monkeypatch.setattr(m, "_plan", lambda test: cfg)
+    monkeypatch.setattr(m, "ProcessPoolExecutor", lambda n: nullcontext(SimpleNamespace(map=map)))
+    seen = []
+
+    def pilot(args):
+        i = args[-1]
+        seen.append(i)
+        return dict(set=i, seed=m._seed(*args[1:]))
+
+    monkeypatch.setattr(m, "_pilot14", pilot)
+    lay = SimpleNamespace(sha=m.a12.LAYOUT_SHA256)
+    for part in (1, 0):
+        seen.clear()
+        m._stage(lay, tmp_path, "pilot", True, "N1", part)
+        assert seen == list(range(25 * part, 25 * (part + 1)))
+    with pytest.raises(ValueError, match="ineligible"):
+        m._stage(lay, tmp_path, "pilot", True, "N1", 2)
+
+
+def test_registered_workflow():
+    import yaml
+
+    root = m.PREREG14.parents[1]
+    workflows = root / ".github/workflows"
+    route = "sweeps/lead1216_a14_2026_12_25.txt"
+
+    def workflow(name):
+        return yaml.load((workflows / name).read_text(encoding="utf8"), Loader=yaml.BaseLoader)
+
+    routes = workflow("sweep.yml")["jobs"]
+    call = routes["lead1216_a14"]
+    assert call["uses"] == "./.github/workflows/lead1216_a14.yml"
+    assert f"inputs.sweep == '{route}'" in call["if"]
+    for job in ("run", "collect"):
+        assert f"inputs.sweep != '{route}'" in routes[job]["if"]
+    config = workflow("lead1216_a14.yml")
+    assert config["permissions"] == call["permissions"] == {"contents": "read"}
+    out = config["env"]["OUT"]
+    assert f"[{out}/A14/pilot.json] false" in (root / route).read_text(encoding="utf8")
+    jobs = config["jobs"]
+    assert jobs["pilot"]["strategy"]["matrix"] == {"arm": list(m.W_ARMS), "part": ["0", "1"]}
+    assert jobs["finish"]["needs"] == ["select", "pilot"]
+    for job in ("pilot", "finish"):
+        steps = jobs[job]["steps"]
+        assert "--dispatch-token" in " ".join(step.get("run", "") for step in steps)
+        assert steps[-1]["uses"] == "actions/upload-artifact@v4"
+        assert steps[-1]["if"] == "always()"
+    assert jobs["finish"]["steps"][-1]["with"]["name"] == "results"
+
+
 def test_warmup_workflow():
     import yaml
 

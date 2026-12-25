@@ -741,9 +741,9 @@ def _window(b):
 
 
 PLAN = dict(
-    settled=False,
-    registration=None,
-    warmup_sha256=None,
+    settled=True,
+    registration="f5bb2dd3d141fc673980de4096528b563d44531602228cb28187b7e2a65f62d2",
+    warmup_sha256="f29f3b49e3b1f19c981bc691ba2cb720401e69139804f1feb049df3f40413969",
     window=_window(200),
     bases=dict(zip(PHASES, range(33261216, 38261216, 1000000), strict=True)),
     sizes=dict(zip(PHASES, a13.SIZE.values(), strict=True)),
@@ -1272,9 +1272,10 @@ def _stage(lay, out, stage, test, arm=None, job=0, token=None):
             print(summary.name, a13.file_sha(summary))
             require(result.get("passed", True), stage + " failed; stop")
             return
-    start = job * cfg["job"]
+    job_size = 25 if pilot else cfg["job"]
+    start = job * job_size
     require(arm in eligible and 0 <= start < n, "ineligible arm or job")
-    stop = min(start + cfg["job"], n)
+    stop = min(start + job_size, n)
     todo = [i for i in range(start, stop, stride) if i not in groups[arm]]
     require(todo, "job already complete")
     prior = [row for rows in groups[arm].values() for row in rows]

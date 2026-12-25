@@ -867,3 +867,96 @@ Amendment 12's recorded failure remains. The original train and confirmation rul
 
 1. The calibration report gives, per arm, the t quantiles at 1, 5, 25, 50, 75, 90, 95, 96, 97.5 and 99%, over the n valid (not failed) sets with their raw t. Quantile p is the order statistic min(n, ceil((n + 1) p)), one-based, without interpolation. Median t is the 50% value. The share with positive G also uses the valid sets.
 2. The calibration rejection rate at c* is reported in two forms: valid sets that reject divided by 4,000, and the same count plus failed sets divided by 4,000. The second matches the validation convention. The failure count is reported beside them. Both are descriptive.
+
+### Amendment 14: exact two-label block updates for synthetic calibration (in force once committed, 2026-12-25)
+
+#### 1. Why
+
+Amendment 12 failed its N2 convergence pilot (maximum split-R̂ 1.010224226, limit 1.01). Amendment 13 repeated that pilot with fresh sets and longer chains. It also failed (maximum 1.0589618111108066, run 51432546313). Check 2 passed both times. No N2 scoring followed either failure. Both failures stand.
+
+Diagnostic replay (run 51622576085) reproduced the second maximum exactly. All 12 exceedances occurred in one of 50 sets (seed 28261219), in batch 3. The traces suggest slow switching between two label mixtures involving labels 0 and 3. The worst effective sample size was approximately 56. A development rerun with per-clone records (seed 28261219) found two of the batch's clones above 1.01, index 349 (62 cells, split-R̂ 1.195) and index 347 (27 cells, 1.012).
+
+This change follows inspection of that failure. Seed 28261219 is for development only. Its results cannot qualify the replacement sampler.
+
+#### 2. Replacement sampler
+
+Replace the Gibbs sampler in every synthetic generation step, including pilot initialisation, with `gibbs_block`.
+
+One sweep consists of the existing systematic single-cell scan followed by one round over all 15 unordered pairs of distinct labels, in a fresh uniformly random order independent of the current state.
+
+For each pair \(a,b\), update clones independently conditional on their generating parameters.
+
+1. Hold all other labels fixed. Let \(m=n_a+n_b\).
+2. Enumerate \(r=0,\ldots,m\), assigning \(n_a=r,\ n_b=m-r\).
+3. Draw \(r\) with probabilities proportional to
+   \[
+   {m\choose r}\exp(E(n)),
+   \]
+   where \(E(n)\) is the unchanged registered log weight excluding the multinomial coefficient. Include all baseline, pair, size-dependent pair and triple terms. Subtract the maximum log weight before exponentiating and sample in proportion to the resulting weights.
+4. Update the counts before the next pair. After all 15 pairs, assign the resulting label counts uniformly at random to the clone's cells. One assignment at the end is valid because cells within a clone are exchangeable and the pair updates use counts only.
+
+Each block draws from its exact conditional distribution. Every component preserves the registered joint distribution, so their composition preserves it. Record statistics after the complete sweep.
+
+#### 3. Unchanged choices
+
+Keep Amendment 12's generating distributions, animal-specific models and 555-clone layout (SHA256 `70468991cd68485040063bdba2dc4beb96931723402c96981cc825e486a72c8e`). Keep offset penalty 10 and both model penalties 1. Do not repeat penalty selection.
+
+Retain Amendment 13 sections 4, 5 and 7 and its reporting clarification for synthetic work, subject to the sampler, seeds, pilots and execution rules here. Section 6 remains subject to separate approval. Earlier numerical results remain historical. No earlier pilot pass carries forward.
+
+#### 4. Correctness before pilots
+
+Require all synthetic selftests to pass before any registered pilot.
+
+- Compare block conditional probabilities with independent enumeration of small clones under both M2 and M3, including repeated labels, unequal baselines, batch offsets and size-dependent interactions.
+- Verify detailed balance for each individual block and stationarity of the complete sweep against enumeration.
+- Test count conservation, cell reassignment, empty pairs, numerical stability, reproducibility and agreement of sampled frequencies with exact probabilities.
+- Freeze test cases and numerical tolerances before running the registered tests.
+
+On the previously failing development set, the old and new samplers gave maximum split-R̂ values of 1.058962 and 1.002474, respectively. Counts above 1.01 were 12 and 0. Minimum effective sample sizes were 56 and 2,374. For clone 349 the maxima were 1.195 and 1.004. Local time per 1,000 sweeps was 7.2 s and 16.3 s.
+
+#### 5. Fresh seeds and convergence
+
+Use `base + 10000*j + i`, with zero-based set number \(i\). Index \(j=0,\ldots,6\) follows N0–N6 or the existing ascending power grid.
+
+| Phase | Base | Sets per arm or point |
+|---|---:|---:|
+| Null pilot | 33261216 | 50 |
+| Calibration | 34261216 | 4,000 |
+| Independent validation | 35261216 | 6,000 |
+| Power pilot | 36261216 | 50 |
+| Power | 37261216 | 1,000 |
+
+These ranges are disjoint from each other and the earlier registered simulation ranges.
+
+Development run 51635794114 reused 50 pilot seeds per arm. All seven passed check 1. N1 alone failed check 2 (Q = 49.65, T = 1/81, cutoff 2/81).
+
+Development warm-up run 51771891861 at bb8625e completed all 14 jobs. The archived `experiments/results_lead1216/a14_warmup/warmup_summary.json` has SHA256 `f29f3b49e3b1f19c981bc691ba2cb720401e69139804f1feb049df3f40413969`. It records the pre-registration script SHA256 `f6be99c3321b2b10a27a7a0653e06c8c2638cb20006cefd0f6bb87478e321d48`. These seeds had already been used. Neither development run can qualify the sampler.
+
+For each of 50 used parameter sets in each of N0–N6, the warm-up used fresh independent streams for two classification, four estimation and 64 production chains. At sweeps 200, 400 and 800, no D, M or Q test flagged at p ≤ 0.05/63 with either 200- or 400-sweep reference blocks and 20,000 centred bootstrap draws per arm and length. The smallest p was 0.010 (N2 Q at 800). N0 Q at 200 gave p = 0.036 with 200-sweep blocks. Maximum estimation split-R̂ was 1.0048 in N2 and ≤1.0021 elsewhere. The lengths agreed and `investigate` was false. The 95% intervals for the largest absolute pooled deviations of individual statistics had half-widths up to about 1.8 SD at sweep 400 and 1.4 SD at sweep 200. This check could exclude only large drift.
+
+The fixed rule selects **B = 200**, the earliest window clear there and at all later windows across all arms. This chooses the length only. Use four pilot starts (the simulated observation after 500 sweeps from a uniform start, one uniform and two marginal). Run 4,200 sweeps per chain with burn 200 and production at sweep 200. Use sweeps 201–4,200 for split-R̂, the 80 pseudo-production sweeps 401, 411, …, 1,191 (step 10), and reference sweeps 3,701–4,200 inclusive. Each scored set uses one draw after 200 sweeps from a uniform start.
+
+Require every split-R̂ ≤1.01 and the unchanged Amendment 1 D/M/Q check. Keep statistics, rounding, sparse classification and zero-variance rules unchanged. For illustration, an independent false-stop chance of 1–3/81 per arm for check 2 gives roughly 8–23% for at least one of seven arms. This is no guaranteed bound. Loosening the check after the N1 failure would let that outcome drive the rule.
+
+For each batch with a split-R̂ above 1.01, report per-clone label-count trajectories and effective sample sizes by label. Count changes between adjacent retained sweeps within chains for the label with the largest count range in that clone. These diagnostics have no eligibility threshold.
+
+#### 6. Order, stops and compute
+
+1. Pass the synthetic selftests and all seven null pilots before scoring.
+2. Repeat all seven calibrations. Freeze and hash the common cutoff and provenance.
+3. Independently validate all seven arms under Amendment 13's limits. Run validation jobs one at a time across **all** arms. Restore the entire verified tree from the preceding job before starting the next. Stop after the first 100-set block that makes passing impossible. Preserve completed prefixes and write the stop summary, including incomplete and unrun arms.
+4. Only after validation passes, repeat all seven power pilots and score qualifying points. Preserve the incomplete-grid reporting rule.
+
+One attempt. Any failed null gate stops this amendment. No replacement seeds, removed arms, relaxed limits or additional sweeps. Return full gate values, failed-set identities, diagnostics, available results, hashes and runner usage to the owner.
+
+Place the pinned warmup_summary.json in OUTDIR. Pin its exact bytes in PLAN along with the chosen window and the SHA256 of the entire UTF-8 PREREG_LEAD1216.md with LF endings. Commit experiments/lead1216_a14_attempt.json before starting. Its fields are attempt_id (nonempty string), registration (text hash), code_sha256 (combined code and test hash), settings (exact PLAN) and stages. Use stage keys selftest, pilot, calibrate, validate, power-pilot and power, in that order. Omit stages until they open.
+
+Before each dispatch commit the current stage with status open and an ordered runs list. Its first entry contains a chosen public token. Pass the latest token with --dispatch-token to every job and summary in that dispatch. Registered jobs require a numeric GITHUB_RUN_ID and explicit GITHUB_RUN_ATTEMPT of 1. Preserve the entire shared run tree including the receipt binding each token to its GitHub run ID. Check restored checkpoint identities against those receipts. For a technical interruption only, commit an appended runs entry with a new token, old_token naming the previous token and a nonempty reason. Start a new dispatch on unchanged code and settings. Keep verified checkpoints and fill only missing parts. No retry after a stop marker.
+
+Jobs sharing one filesystem lock the validation tree before publishing a checkpoint and check for a stop again inside the lock. A failure publishes the stop marker and checkpoint manifest under that same lock. Separate GitHub runners cannot see each other's local locks or stop markers. The dispatcher must enforce global sequencing and transfer the latest tree, including any stop marker, even after a failed job.
+
+Write the summary before closing the record. On validation failure, stop scoring immediately and generate the failure summary in the same dispatch before recording stopped. Require the surviving checkpoint manifest to match the stop marker exactly. Keep the runs list and commit the SHA256 of the exact summary file bytes (distinct from its internal checksum) and status passed or stopped before proceeding. The calibrate entry pins the cutoff through the summary digest. A stopped record forbids further execution. Power ends with status terminal even when complete is false and the estimates remain unresolved. Code cannot prevent someone editing the record or withholding results or receipts. Git history makes committed changes visible.
+
+Maximum workload is 700 pilot sets and 77,000 scored sets. At B = 200 the whole amendment takes about 33 four-core runner-hours at 14.69 seconds per 1,000 sweeps and 0.884 seconds per fitted set. Allow extra time for startup, pilot statistics, diagnostics and contention. Use 14 jobs per pilot phase, two per arm or grid point (sets 0–24 and 25–49), and up to 77 scoring jobs of 1,000 sets.
+
+This amendment is in force once committed under the owner's standing instruction of 2026-12-25 to choose next steps. It covers synthetic stages only. Real-data work, sealed access and any oracle request stay unauthorised.

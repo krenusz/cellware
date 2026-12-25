@@ -1,0 +1,168 @@
+name: LEAD-1216 A14 synthetic selftest and null pilots
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lead1216-a14
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash --noprofile --norc -eo pipefail {0}
+
+env:
+  LAYOUT: experiments/results_lead1216/a12_layout_2026-12-22.tsv
+  ARCHIVE: experiments/results_lead1216/a14_warmup/warmup_summary.json
+  OUT: experiments/results_lead1216/a14
+  RECORD: experiments/lead1216_a14_attempt.json
+  OPENBLAS_NUM_THREADS: "1"
+  MKL_NUM_THREADS: "1"
+  OMP_NUM_THREADS: "1"
+
+jobs:
+  select:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      stage: ${{ steps.open.outputs.stage }}
+      token: ${{ steps.open.outputs.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: open
+        name: Check the committed stage and restored receipts
+        run: |
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          stage=$(jq -er '.stages | to_entries | map(select(.value.status == "open"))
+            | select(length == 1) | .[0].key | select(. == "selftest" or . == "pilot")' "$RECORD")
+          token=$(jq -er --arg s "$stage" '.stages[$s].runs[-1].token' "$RECORD")
+          [[ "$token" =~ ^[A-Za-z0-9._-]+$ ]]
+          root="$OUT/A14"
+          test ! -e "$root/$stage.json"
+          test ! -e "$root/validation-stop.json"
+          if [[ "$stage" == pilot ]]; then
+            # The previous dispatch's tree is committed with the new record.
+            pin=$(jq -er '.stages.selftest | select(.status == "passed") | .sha256' "$RECORD")
+            echo "$pin  $root/selftest.json" | sha256sum --check
+            previous=$(jq -er '.stages.selftest.runs[-1].token' "$RECORD")
+            jq -es --arg token "$previous" '
+              .[0] as $s | $s.passed and $s.dispatch_token == $token and
+              any(.[]; .stage == "selftest" and .dispatch_token == $token and
+                .attempt_id == $s.attempt_id and .github_run_id == $s.github_run_id and
+                .github_run_attempt == 1)' "$root/selftest.json" "$root"/dispatch_*.json
+          fi
+          echo "stage=$stage" >> "$GITHUB_OUTPUT"
+          echo "token=$token" >> "$GITHUB_OUTPUT"
+
+  pilot:
+    needs: select
+    if: needs.select.outputs.stage == 'pilot'
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        arm: [N0, N1, N2, N3, N4, N5, N6]
+        part: [0, 1]
+    env:
+      TOKEN: ${{ needs.select.outputs.token }}
+      ARM: ${{ matrix.arm }}
+      PART: ${{ matrix.part }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - name: Run missing sets on four workers
+        run: |
+          mkdir -p "$OUT"
+          cp "$ARCHIVE" "$OUT/warmup_summary.json"
+          # A technical continuation can have whole parts already complete.
+          for ((i=25*PART; i<25*(PART+1); i++)); do
+            printf -v file '%s/A14/pilot/%s_%04d.json' "$OUT" "$ARM" "$i"
+            if [[ ! -f "$file" ]]; then
+              uv run --extra fit --extra dev python experiments/lead1216_a14.py \
+                stage pilot "$LAYOUT" "$OUT" "$ARM" "$PART" --dispatch-token "$TOKEN"
+              break
+            fi
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: a14-pilot-${{ matrix.arm }}-${{ matrix.part }}
+          path: ${{ env.OUT }}/A14/
+          if-no-files-found: error
+          retention-days: 30
+
+  finish:
+    needs: [select, pilot]
+    if: ${{ !cancelled() && needs.select.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      STAGE: ${{ needs.select.outputs.stage }}
+      TOKEN: ${{ needs.select.outputs.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - uses: actions/download-artifact@v4
+        if: env.STAGE == 'pilot'
+        with:
+          pattern: a14-pilot-*
+          path: parts
+      - name: Merge checkpoints and require identical shared receipts
+        if: env.STAGE == 'pilot'
+        run: |
+          shopt -s nullglob globstar
+          for part in parts/a14-pilot-*; do
+            for file in "$part"/**/*.json; do
+              dest="$OUT/A14/${file#"$part"/}"
+              mkdir -p "$(dirname "$dest")"
+              if [[ -e "$dest" ]]; then cmp "$file" "$dest"; else cp "$file" "$dest"; fi
+            done
+          done
+      - name: Write the selftest or pilot summary
+        run: |
+          mkdir -p "$OUT"
+          cp "$ARCHIVE" "$OUT/warmup_summary.json"
+          args=(stage-selftest)
+          if [[ "$STAGE" == pilot ]]; then args=(stage-summary pilot); fi
+          uv run --extra fit --extra dev python experiments/lead1216_a14.py \
+            "${args[@]}" "$LAYOUT" "$OUT" --dispatch-token "$TOKEN"
+      - name: Preserve the tree and propose closure for the next commit
+        if: always()
+        run: |
+          mkdir -p results
+          cp -R --parents "$OUT/A14" results/
+          summary="$OUT/A14/$STAGE.json"
+          if [[ -f "$summary" ]]; then
+            pin=$(sha256sum "$summary" | cut -d' ' -f1)
+            jq -er --arg t "$TOKEN" --arg id "$GITHUB_RUN_ID" '
+              .dispatch_token == $t and .github_run_id == $id and .github_run_attempt == 1
+              and (.passed | type == "boolean")' "$summary"
+            status=$(jq -r 'if .passed then "passed" else "stopped" end' "$summary")
+            echo "$STAGE $status $pin"
+            jq --arg s "$STAGE" --arg status "$status" --arg pin "$pin" '
+              .stages[$s] += {status: $status, sha256: $pin}
+              | if $s == "selftest" and $status == "passed" then
+                  .stages.pilot = {status: "open", runs: [{token: "a14-pilot-1"}]}
+                else . end' "$RECORD" > "results/$OUT/after-$STAGE.json"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: results
+          path: results/
+          if-no-files-found: error
+          retention-days: 30
