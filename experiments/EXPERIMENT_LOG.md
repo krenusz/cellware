@@ -17350,3 +17350,16 @@ Run: https://github.com/krenusz/cellware/actions/runs/51796085846. 131 tests pas
 No pilot, calibration or power set was run, so none of the registered seeds was used. The sampler tests passed.
 The summary was written with passed false, so the attempt record is closed as stopped. The amendment forbids further execution after a stopped record. No rerun was made; a fresh attempt needs the owner's decision.
 Self-challenge: this says nothing for or against the sampler's convergence. Real labels were not used; A, B and C are unspent.
+
+### GSE341480 Amendment 2 detectable range (2026-12-25, run 51796514644, commit 1705040): nothing on the registered grid is detectable; decision "open, no look"
+Run: https://github.com/krenusz/cellware/actions/runs/51796514644. All 16 points, 2,000 simulated sets each. Output: experiments/results_gse341480_train/summary.json, sha256 edda382a82c1a3667bc7c9c0e883875271670254f2527dcc859282516bc4d308.
+
+| simulated change per three-type factor | power, A | power, A+B |
+|---|---|---|
+| none (false rejections) | 0.033 | 0.042 |
+| 7% lower (half the training estimate) | 0.038 | 0.044 |
+| 13% lower (training estimate) | 0.042 | 0.074 |
+| 24% lower (twice the training estimate) | 0.085 | 0.215 |
+
+H14 power 0.08, needs 0.80. MDE80 is unresolved for A and A+B: it lies beyond the largest tested change. Increases were not on the grid because the training estimate is negative.
+Self-challenge: a non-significant look here would have excluded nothing. The grid is tied to a noisy training estimate for one selected triple, so it does not describe the data set's power for other questions. A, B and C are unread and unspent (structural counts only).
