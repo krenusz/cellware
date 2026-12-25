@@ -17380,3 +17380,19 @@ Selftest: https://github.com/krenusz/cellware/actions/runs/51800733524, 132 pass
 
 The 350 pilot set files (115 MB) are not committed. They are in the results artifact of the pilot run (sha256 33219af1a99e764b3931d12af72ecfa4bc3f4ca699f1d2bfe1430b6d287ed088, expires 2027-01-24) and in the working copy; pilot.json lists the hash of each. The calibration jobs restore them from that artifact and the script checks the list. The workflow now pins Python 3.14.4, the version recorded by the selftest.
 Self-challenge: the pilots qualify the sampler on simulated data only. They say nothing yet about false-positive control or power, and nothing about the real clones. A, B and C are unread and unspent.
+
+### LEAD-1216 Amendment 15 calibration (2026-12-25): passed; common cutoff 0.8245 frozen; validation open
+Run: https://github.com/krenusz/cellware/actions/runs/51807631663, commit ebe40c3, 28 jobs, about 8.9 runner-hours. 7 x 4,000 simulated sets, none failed. calibrate.json sha256 fa01190cfa5a7658e75543ce6c21e6e11740721fdd293c81a7e75163ec16ae79. Cutoff 0.8244862383155391, set by N4 (the largest of the seven).
+
+| arm | own cutoff | rejection rate at the common cutoff | share with positive t |
+|---|---|---|---|
+| N0 | 0.769 | 0.0363 | 0.148 |
+| N1 | 0.728 | 0.0333 | 0.149 |
+| N2 | 0.799 | 0.0383 | 0.158 |
+| N3 | 0.738 | 0.0333 | 0.154 |
+| N4 | 0.824 | 0.0398 | 0.160 |
+| N5 | 0.724 | 0.0348 | 0.149 |
+| N6 | 0.755 | 0.0348 | 0.146 |
+
+The raw calibration and pilot files are in the run's results artifact (30 days) and in the working copy; the summaries list their hashes. Validation runs one arm after another on the previous arm's tree (7 x 6,000 sets, stop rule after every 100).
+Self-challenge: these rates come from the sets that chose the cutoff, so they are not evidence of false-positive control. The median t is about -1.2 with no effect, so the statistic is biased downwards. That does not break the test, but it can cost power; the power stage measures it. A, B and C are unread and unspent.

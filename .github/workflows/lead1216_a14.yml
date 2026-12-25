@@ -1,4 +1,4 @@
-name: LEAD-1216 A14 synthetic selftest, null pilots and calibration
+name: LEAD-1216 A14 synthetic selftest, null pilots, calibration and validation
 
 on:
   workflow_call:
@@ -42,7 +42,7 @@ jobs:
         run: |
           test "$GITHUB_RUN_ATTEMPT" = 1
           stage=$(jq -er '.stages | to_entries | map(select(.value.status == "open"))
-            | select(length == 1) | .[0].key | select(. == "selftest" or . == "pilot" or . == "calibrate")' "$RECORD")
+            | select(length == 1) | .[0].key | select(. == "selftest" or . == "pilot" or . == "calibrate" or . == "validate")' "$RECORD")
           token=$(jq -er --arg s "$stage" '.stages[$s].runs[-1].token' "$RECORD")
           [[ "$token" =~ ^[A-Za-z0-9._-]+$ ]]
           root="$OUT/A14"
@@ -59,11 +59,11 @@ jobs:
                 .attempt_id == $s.attempt_id and .github_run_id == $s.github_run_id and
                 .github_run_attempt == 1)' "$root/selftest.json" "$root"/dispatch_*.json
           fi
-          if [[ "$stage" == calibrate ]]; then
-            pin=$(jq -er '.stages.pilot | select(.status == "passed") | .sha256' "$RECORD")
-            echo "$pin  $root/pilot.json" | sha256sum --check
-            jq -e '.passed and .stage == "pilot"' "$root/pilot.json"
-          fi
+          for prior in $(jq -r '.stages | to_entries[] | select(.value.status == "passed") | .key' "$RECORD"); do
+            pin=$(jq -er --arg p "$prior" '.stages[$p].sha256' "$RECORD")
+            echo "$pin  $root/$prior.json" | sha256sum --check
+            jq -e '.passed' "$root/$prior.json"
+          done
           echo "stage=$stage" >> "$GITHUB_OUTPUT"
           echo "token=$token" >> "$GITHUB_OUTPUT"
 
@@ -131,16 +131,16 @@ jobs:
       - uses: astral-sh/setup-uv@v5
         with:
           enable-cache: true
-      - name: Restore the pilot sets from the run that made them (the script checks every hash)
-        if: env.STAGE == 'calibrate'
+      - name: Restore the earlier sets from the last passed run (the script checks every hash)
+        if: env.STAGE == 'calibrate' || env.STAGE == 'validate'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          run=$(jq -er .github_run_id "$OUT/A14/pilot.json")
+          last=$(jq -er '.stages | to_entries | map(select(.value.status == "passed")) | last | .key' "$RECORD")
+          run=$(jq -er .github_run_id "$OUT/A14/$last.json")
           [[ "$run" =~ ^[0-9]+$ ]]
           gh run download "$run" --repo "$GITHUB_REPOSITORY" --name results --dir restored
-          mkdir -p "$OUT/A14/pilot"
-          cp "restored/$OUT/A14/pilot/"*.json "$OUT/A14/pilot/"
+          for folder in restored/"$OUT"/A14/*/; do cp -R "$folder" "$OUT/A14/"; done
           rm -r restored
       - name: Score 1,000 sets on four workers
         run: |
@@ -161,8 +161,65 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+  # Registered order: one arm at a time. A failed arm skips every later one.
+  validate_n0:
+    needs: select
+    if: needs.select.outputs.stage == 'validate'
+    uses: ./.github/workflows/lead1216_a14_validate_arm.yml
+    with:
+      arm: N0
+      token: ${{ needs.select.outputs.token }}
+
+  validate_n1:
+    needs: [select, validate_n0]
+    uses: ./.github/workflows/lead1216_a14_validate_arm.yml
+    with:
+      arm: N1
+      previous: N0
+      token: ${{ needs.select.outputs.token }}
+
+  validate_n2:
+    needs: [select, validate_n1]
+    uses: ./.github/workflows/lead1216_a14_validate_arm.yml
+    with:
+      arm: N2
+      previous: N1
+      token: ${{ needs.select.outputs.token }}
+
+  validate_n3:
+    needs: [select, validate_n2]
+    uses: ./.github/workflows/lead1216_a14_validate_arm.yml
+    with:
+      arm: N3
+      previous: N2
+      token: ${{ needs.select.outputs.token }}
+
+  validate_n4:
+    needs: [select, validate_n3]
+    uses: ./.github/workflows/lead1216_a14_validate_arm.yml
+    with:
+      arm: N4
+      previous: N3
+      token: ${{ needs.select.outputs.token }}
+
+  validate_n5:
+    needs: [select, validate_n4]
+    uses: ./.github/workflows/lead1216_a14_validate_arm.yml
+    with:
+      arm: N5
+      previous: N4
+      token: ${{ needs.select.outputs.token }}
+
+  validate_n6:
+    needs: [select, validate_n5]
+    uses: ./.github/workflows/lead1216_a14_validate_arm.yml
+    with:
+      arm: N6
+      previous: N5
+      token: ${{ needs.select.outputs.token }}
+
   finish:
-    needs: [select, pilot, calibrate]
+    needs: [select, pilot, calibrate, validate_n0, validate_n1, validate_n2, validate_n3, validate_n4, validate_n5, validate_n6]
     if: ${{ !cancelled() && needs.select.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
@@ -176,16 +233,16 @@ jobs:
       - uses: astral-sh/setup-uv@v5
         with:
           enable-cache: true
-      - name: Restore the pilot sets from the run that made them (the script checks every hash)
-        if: env.STAGE == 'calibrate'
+      - name: Restore the earlier sets from the last passed run (the script checks every hash)
+        if: env.STAGE == 'calibrate' || env.STAGE == 'validate'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          run=$(jq -er .github_run_id "$OUT/A14/pilot.json")
+          last=$(jq -er '.stages | to_entries | map(select(.value.status == "passed")) | last | .key' "$RECORD")
+          run=$(jq -er .github_run_id "$OUT/A14/$last.json")
           [[ "$run" =~ ^[0-9]+$ ]]
           gh run download "$run" --repo "$GITHUB_REPOSITORY" --name results --dir restored
-          mkdir -p "$OUT/A14/pilot"
-          cp "restored/$OUT/A14/pilot/"*.json "$OUT/A14/pilot/"
+          for folder in restored/"$OUT"/A14/*/; do cp -R "$folder" "$OUT/A14/"; done
           rm -r restored
       - uses: actions/download-artifact@v4
         if: env.STAGE != 'selftest'

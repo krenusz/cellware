@@ -1,0 +1,92 @@
+# One null arm of the validation stage: six jobs of 1,000 sets, one after another, on the previous arm's whole tree.
+# Only lead1216_a14.yml may call this. A stop makes the scoring step fail, so later arms are skipped.
+name: LEAD-1216 A14 validation arm
+
+on:
+  workflow_call:
+    inputs:
+      arm:
+        required: true
+        type: string
+      previous:
+        description: The arm that ran just before this one (empty for the first)
+        default: ""
+        type: string
+      token:
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+defaults:
+  run:
+    shell: bash --noprofile --norc -eo pipefail {0}
+
+env:
+  LAYOUT: experiments/results_lead1216/a12_layout_2026-12-22.tsv
+  ARCHIVE: experiments/results_lead1216/a14_warmup/warmup_summary.json
+  OUT: experiments/results_lead1216/a15
+  RECORD: experiments/lead1216_a15_attempt.json
+  OPENBLAS_NUM_THREADS: "1"
+  MKL_NUM_THREADS: "1"
+  OMP_NUM_THREADS: "1"
+  UV_PYTHON: "3.14.4"
+  TOKEN: ${{ inputs.token }}
+  ARM: ${{ inputs.arm }}
+
+jobs:
+  arm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - name: Restore the earlier sets from the last passed run (the script checks every hash)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          last=$(jq -er '.stages | to_entries | map(select(.value.status == "passed")) | last | .key' "$RECORD")
+          run=$(jq -er .github_run_id "$OUT/A14/$last.json")
+          [[ "$run" =~ ^[0-9]+$ ]]
+          gh run download "$run" --repo "$GITHUB_REPOSITORY" --name results --dir restored
+          for folder in restored/"$OUT"/A14/*/; do cp -R "$folder" "$OUT/A14/"; done
+          rm -r restored
+      - uses: actions/download-artifact@v4
+        if: inputs.previous != ''
+        with:
+          name: a14-validate-${{ inputs.previous }}
+          path: previous
+      - name: Continue from the previous arm's tree
+        if: inputs.previous != ''
+        run: |
+          test ! -e previous/validation-stop.json
+          test "$(ls previous/validate/"${{ inputs.previous }}"_*.json | wc -l)" = 60
+          cp -R previous/. "$OUT/A14/"
+      - name: Score 6,000 sets, 1,000 at a time
+        timeout-minutes: 330
+        run: |
+          cp "$ARCHIVE" "$OUT/warmup_summary.json"
+          for part in 0 1 2 3 4 5; do
+            uv run --extra fit --extra dev python experiments/lead1216_a14.py \
+              stage validate "$LAYOUT" "$OUT" "$ARM" "$part" --dispatch-token "$TOKEN"
+          done
+      - name: Tree for the next arm, with any stop marker
+        if: always()
+        run: |
+          mkdir -p part
+          cp "$OUT/A14/"dispatch_*.json part/
+          if [[ -f "$OUT/A14/validation-stop.json" ]]; then cp "$OUT/A14/validation-stop.json" part/; fi
+          cp -R "$OUT/A14/validate" part/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: a14-validate-${{ inputs.arm }}
+          path: part/
+          if-no-files-found: error
+          retention-days: 30
