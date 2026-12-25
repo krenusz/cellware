@@ -742,7 +742,7 @@ def _window(b):
 
 PLAN = dict(
     settled=True,
-    registration="f5bb2dd3d141fc673980de4096528b563d44531602228cb28187b7e2a65f62d2",
+    registration="04e98f45bcdd0df0ab11deced8354d85fc83e8fb65bef7edd49c63e7c6c9692c",
     warmup_sha256="f29f3b49e3b1f19c981bc691ba2cb720401e69139804f1feb049df3f40413969",
     window=_window(200),
     bases=dict(zip(PHASES, range(33261216, 38261216, 1000000), strict=True)),
@@ -781,7 +781,7 @@ def _plan(test):
     text = PREREG14.read_text(encoding="utf8")
     require(
         any(
-            line.startswith("### Amendment 14:")
+            line.startswith("### Amendment 15:")
             and "in force" in line
             and "not in force" not in line
             and "draft" not in line.lower()
@@ -999,7 +999,7 @@ def _context(root, head, stage, finished=None):
 def _record():
     import subprocess
 
-    path = Path(__file__).with_name("lead1216_a14_attempt.json")
+    path = Path(__file__).with_name("lead1216_a15_attempt.json")
     require(path.is_file(), "missing committed attempt record")
     committed = subprocess.check_output(
         ["git", "show", "HEAD:experiments/" + path.name], cwd=path.parent

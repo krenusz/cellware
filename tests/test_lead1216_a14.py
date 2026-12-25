@@ -764,7 +764,7 @@ def test_registered_dispatch(tmp_path, monkeypatch, case):
     from contextlib import nullcontext
 
     registration = tmp_path / "fixture.md"
-    registration.write_bytes(b"### Amendment 14: fixture in force\r\n")
+    registration.write_bytes(b"### Amendment 15: fixture in force\r\n")
     monkeypatch.setattr(m, "PREREG14", registration)
     warm = tmp_path / "warmup_summary.json"
     warm.write_text(
@@ -914,8 +914,12 @@ def test_registered_plan():
 
     cfg = m._plan(False)
     text = m.PREREG14.read_text(encoding="utf8")
-    amendment = m.PREREG14.with_name("DRAFT_LEAD1216_A14_2026-12-24.md").read_text(encoding="utf8")
-    assert text.count("### Amendment 14:") == 1 and text.endswith(amendment)
+    old, new = (text.index(f"### Amendment {n}:") for n in (14, 15))
+    assert old < new and text.count("### Amendment 15:") == 1
+    # The text registered as Amendment 14 is unchanged, and its record stays stopped.
+    stopped = json.loads(m.PREREG14.with_name("lead1216_a14_attempt.json").read_bytes())
+    assert sha256(text[: new - 1].encode()).hexdigest() == stopped["registration"]
+    assert stopped["stages"]["selftest"]["status"] == "stopped" and len(stopped["stages"]) == 1
     assert sha256(text.encode()).hexdigest() == cfg["registration"]
     assert cfg["settled"] is True and cfg["initial"] == 500
     assert cfg["window"] == dict(
@@ -934,17 +938,17 @@ def test_registered_plan():
 
 
 def test_attempt_file(monkeypatch):
-    record = json.loads(m.PREREG14.with_name("lead1216_a14_attempt.json").read_bytes())
+    record = json.loads(m.PREREG14.with_name("lead1216_a15_attempt.json").read_bytes())
     stages = record["stages"]
     assert list(stages) == ["selftest", *m.PHASES][: len(stages)]
-    assert stages["selftest"]["runs"][0] == {"token": "a14-selftest-1"}
+    assert stages["selftest"]["runs"][0] == {"token": "a15-selftest-1"}
     cfg = m._plan(False)
     head = m._header(SimpleNamespace(sha=m.a12.LAYOUT_SHA256), cfg)
     assert record["settings"] == cfg and record["registration"] == cfg["registration"]
     assert record["code_sha256"] == head["code_sha256"]
     monkeypatch.setenv("GITHUB_RUN_ID", "123")
     monkeypatch.setenv("GITHUB_RUN_ATTEMPT", "1")
-    root = m.PREREG14.parent / "results_lead1216/a14/A14"
+    root = m.PREREG14.parent / "results_lead1216/a15/A14"
     for stage, entry in stages.items():
         if entry["status"] == "open":
             token = entry["runs"][-1]["token"]
@@ -954,7 +958,7 @@ def test_attempt_file(monkeypatch):
             assert entry["sha256"] == m.a13.file_sha(root / f"{stage}.json")
     if len(stages) == 1 and stages["selftest"]["status"] == "open":
         with pytest.raises(ValueError, match="stage not open"):
-            m._authorize(record, head, root, "pilot", "a14-pilot-1")
+            m._authorize(record, head, root, "pilot", "a15-pilot-1")
 
 
 def test_pilot_job_ranges(tmp_path, monkeypatch):

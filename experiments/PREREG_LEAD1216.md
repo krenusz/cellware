@@ -960,3 +960,23 @@ Write the summary before closing the record. On validation failure, stop scoring
 Maximum workload is 700 pilot sets and 77,000 scored sets. At B = 200 the whole amendment takes about 33 four-core runner-hours at 14.69 seconds per 1,000 sweeps and 0.884 seconds per fitted set. Allow extra time for startup, pilot statistics, diagnostics and contention. Use 14 jobs per pilot phase, two per arm or grid point (sets 0–24 and 25–49), and up to 77 scoring jobs of 1,000 sets.
 
 This amendment is in force once committed under the owner's standing instruction of 2026-12-25 to choose next steps. It covers synthetic stages only. Real-data work, sealed access and any oracle request stay unauthorised.
+
+### Amendment 15: fresh attempt of the Amendment 14 plan (in force once committed, 2026-12-25)
+
+#### 1. Why
+
+Amendment 14 stopped at its selftest stage (run 51796085846, commit c9222df). Of 132 tests, 131 passed. `test_registered_plan` failed because it read a draft file that was never committed and is therefore absent on the runner. No sampler test failed. No pilot, calibration, validation or power set was run, so no Amendment 14 seed was used and no outcome of the sampler was seen. The stop stands. `experiments/lead1216_a14_attempt.json` stays closed as stopped and its result tree stays unchanged.
+
+The owner approved this fresh attempt on 2026-12-25 after being told of the failure, its cause and the one-attempt rule.
+
+#### 2. What changes
+
+- `test_registered_plan` no longer reads the draft. It checks the committed text, its pinned SHA256 and that the Amendment 14 record remains stopped.
+- The registration hash, the amendment heading checked by the code, the attempt record (`experiments/lead1216_a15_attempt.json`), the output directory (`experiments/results_lead1216/a15`) and the public tokens are new. The script name, the inner directory name `A14` and the sweep selector are kept.
+- Before registration, the complete selftest suite must pass in a clean checkout that contains committed files only.
+
+#### 3. What does not change
+
+Everything else in Amendment 14 applies word for word: the sampler, generating distributions, layout, penalties, warm-up selection B = 200, seeds, set numbers, limits, stage order, stop rules, technical-interruption rule and workload. The Amendment 14 seeds are reused because none was drawn for a registered set.
+
+One attempt. Any failure of a selftest or null gate stops this amendment, whatever its cause. This amendment covers synthetic stages only. Real-data work, sealed access and any oracle request stay unauthorised.

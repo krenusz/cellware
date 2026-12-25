@@ -17,8 +17,8 @@ defaults:
 env:
   LAYOUT: experiments/results_lead1216/a12_layout_2026-12-22.tsv
   ARCHIVE: experiments/results_lead1216/a14_warmup/warmup_summary.json
-  OUT: experiments/results_lead1216/a14
-  RECORD: experiments/lead1216_a14_attempt.json
+  OUT: experiments/results_lead1216/a15
+  RECORD: experiments/lead1216_a15_attempt.json
   OPENBLAS_NUM_THREADS: "1"
   MKL_NUM_THREADS: "1"
   OMP_NUM_THREADS: "1"
@@ -156,7 +156,7 @@ jobs:
             jq --arg s "$STAGE" --arg status "$status" --arg pin "$pin" '
               .stages[$s] += {status: $status, sha256: $pin}
               | if $s == "selftest" and $status == "passed" then
-                  .stages.pilot = {status: "open", runs: [{token: "a14-pilot-1"}]}
+                  .stages.pilot = {status: "open", runs: [{token: "a15-pilot-1"}]}
                 else . end' "$RECORD" > "results/$OUT/after-$STAGE.json"
           fi
       - uses: actions/upload-artifact@v4
