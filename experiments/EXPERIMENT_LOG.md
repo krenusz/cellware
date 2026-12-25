@@ -17309,3 +17309,16 @@ H20 screened 2026-12-25. None of the five highest-ranked relevant unread papers 
 Run: https://github.com/krenusz/cellware/actions/runs/51787720955. Made-up types only. Under the owner's standing instruction of 2026-12-25 to choose the next steps.
 Size three: all 100 sets per profile took at most 0.11 s at cap 120 (limit 5 s at the 95th percentile), so cap 120 is used. Sizes 3-6: the equal profile passed 5 s at both caps, so this extension is discarded, as registered. The limit is not relaxed.
 Consequence: only clones of exactly three cells are tested. Next: simulation lines 1-20, then 21-40 of sweeps/gse341480_sim.txt.
+
+### GSE341480 synthetic power result (2026-12-25, runs 51790461444 and 51791425366, commit adc27f2): STOP, one of four twofold power checks missed
+Runs: https://github.com/krenusz/cellware/actions/runs/51790461444 and https://github.com/krenusz/cellware/actions/runs/51791425366. Made-up types only, all 780 pieces (120,000 sets), no overruns. Output: experiments/results_gse341480/summary.json (piece hashes inside; pieces stay local, 102 MB).
+False rejections: all seven null arms pass (0.047 to 0.053, limit 0.06).
+
+| twofold effect | equal types | 60/30/10 types |
+|---|---|---|
+| three types together more often | 1.000 | 0.894 |
+| less often | 0.988 | **0.615 (needed 0.80)** |
+
+The rule needs all four, so the decision is STOP: this design does not go to real types. Threefold less often with 60/30/10 types reaches 0.893. Sensitivity arms: 0.041 to 0.080, highest for the hidden shared batch (0.080); largest mean |G| 0.0026.
+Diagnosis (exploratory, local, made-up types, other seeds, 500 sets): the statistic gives every brain equal weight, also brains with few informative clones. Summing the same per-block excess over all clones gave 0.86 for the failed case against 0.57 for equal brain weights on the same sets, 0.998 for its more-often counterpart and 0.050 under the null. These numbers chose the next design and are not evidence for it.
+Self-challenge: the stop stands for the registered test. A changed statistic is a post hoc amendment and needs the same limits, new seeds and the full set of arms. No real type was read; train, A, B and C are unread and unspent.
