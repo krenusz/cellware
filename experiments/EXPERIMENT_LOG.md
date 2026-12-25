@@ -17322,3 +17322,16 @@ False rejections: all seven null arms pass (0.047 to 0.053, limit 0.06).
 The rule needs all four, so the decision is STOP: this design does not go to real types. Threefold less often with 60/30/10 types reaches 0.893. Sensitivity arms: 0.041 to 0.080, highest for the hidden shared batch (0.080); largest mean |G| 0.0026.
 Diagnosis (exploratory, local, made-up types, other seeds, 500 sets): the statistic gives every brain equal weight, also brains with few informative clones. Summing the same per-block excess over all clones gave 0.86 for the failed case against 0.57 for equal brain weights on the same sets, 0.998 for its more-often counterpart and 0.050 under the null. These numbers chose the next design and are not evidence for it.
 Self-challenge: the stop stands for the registered test. A changed statistic is a post hoc amendment and needs the same limits, new seeds and the full set of arms. No real type was read; train, A, B and C are unread and unspent.
+
+### GSE341480 Amendment 1 synthetic result (2026-12-25, runs 51793166526 and 51794121278, commit dd586ac): PASS for the pooled statistic, size three, cap 120
+Runs: https://github.com/krenusz/cellware/actions/runs/51793166526 and https://github.com/krenusz/cellware/actions/runs/51794121278. Made-up types only, all 780 pieces (120,000 sets), fresh seeds, no overruns or stops. Output: experiments/results_gse341480_pool/summary.json (piece hashes inside; pieces stay local).
+False rejections: all seven null arms pass (0.040 to 0.046, limit 0.06).
+
+| twofold effect | pooled S, equal types | pooled S, 60/30/10 types | first statistic G, same sets |
+|---|---|---|---|
+| three types together more often | 1.000 | 0.996 | 0.999 / 0.890 |
+| less often | 1.000 | 0.874 (95% CI 0.859 to 0.888) | 0.986 / 0.625 |
+
+All four checks clear 0.80. G would fail again on the same sets, as in the first run.
+Limits: 1.5-fold effects with 60/30/10 types reach only 0.714 (more) and 0.488 (less), so a null result would not exclude them. Hidden batches with shared type shifts within a brain give 0.100 false rejections; the other sensitivity arms give 0.040 to 0.054. The largest sensitivity shift is 0.0030 in S per clone, so a real shift no larger than that may only be called a possible recovery artefact.
+Self-challenge: the statistic was chosen after the first stop. Calibration and power here are for made-up types on the train and A structure and say nothing about real types. Train, A, B and C are unread and unspent.
