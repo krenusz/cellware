@@ -144,10 +144,19 @@
       "sha256": "e1f84915d2ebbfce6dbcaf4bccfb5933122850480a92407ee3b9cbefeb29b5fa"
     },
     "pilot": {
-      "status": "open",
+      "status": "passed",
       "runs": [
         {
           "token": "a15-pilot-1"
+        }
+      ],
+      "sha256": "77593cab5edc5cbe937052443b18017db31004a32e2ca11472785d8a1aec3791"
+    },
+    "calibrate": {
+      "status": "open",
+      "runs": [
+        {
+          "token": "a15-calibrate-1"
         }
       ]
     }

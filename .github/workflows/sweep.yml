@@ -565,6 +565,7 @@ jobs:
     if: needs.plan.outputs.lines != '[]' && inputs.sweep == 'sweeps/lead1216_a14_2026_12_25.txt'
     permissions:
       contents: read
+      actions: read
     uses: ./.github/workflows/lead1216_a14.yml
 
   collect:

@@ -1,10 +1,11 @@
-name: LEAD-1216 A14 synthetic selftest and null pilots
+name: LEAD-1216 A14 synthetic selftest, null pilots and calibration
 
 on:
   workflow_call:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: lead1216-a14
@@ -22,6 +23,8 @@ env:
   OPENBLAS_NUM_THREADS: "1"
   MKL_NUM_THREADS: "1"
   OMP_NUM_THREADS: "1"
+  # Every stage must report the versions recorded by the selftest.
+  UV_PYTHON: "3.14.4"
 
 jobs:
   select:
@@ -39,13 +42,13 @@ jobs:
         run: |
           test "$GITHUB_RUN_ATTEMPT" = 1
           stage=$(jq -er '.stages | to_entries | map(select(.value.status == "open"))
-            | select(length == 1) | .[0].key | select(. == "selftest" or . == "pilot")' "$RECORD")
+            | select(length == 1) | .[0].key | select(. == "selftest" or . == "pilot" or . == "calibrate")' "$RECORD")
           token=$(jq -er --arg s "$stage" '.stages[$s].runs[-1].token' "$RECORD")
           [[ "$token" =~ ^[A-Za-z0-9._-]+$ ]]
           root="$OUT/A14"
           test ! -e "$root/$stage.json"
           test ! -e "$root/validation-stop.json"
-          if [[ "$stage" == pilot ]]; then
+          if [[ "$stage" != selftest ]]; then
             # The previous dispatch's tree is committed with the new record.
             pin=$(jq -er '.stages.selftest | select(.status == "passed") | .sha256' "$RECORD")
             echo "$pin  $root/selftest.json" | sha256sum --check
@@ -55,6 +58,11 @@ jobs:
               any(.[]; .stage == "selftest" and .dispatch_token == $token and
                 .attempt_id == $s.attempt_id and .github_run_id == $s.github_run_id and
                 .github_run_attempt == 1)' "$root/selftest.json" "$root"/dispatch_*.json
+          fi
+          if [[ "$stage" == calibrate ]]; then
+            pin=$(jq -er '.stages.pilot | select(.status == "passed") | .sha256' "$RECORD")
+            echo "$pin  $root/pilot.json" | sha256sum --check
+            jq -e '.passed and .stage == "pilot"' "$root/pilot.json"
           fi
           echo "stage=$stage" >> "$GITHUB_OUTPUT"
           echo "token=$token" >> "$GITHUB_OUTPUT"
@@ -101,8 +109,60 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+  calibrate:
+    needs: select
+    if: needs.select.outputs.stage == 'calibrate'
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        arm: [N0, N1, N2, N3, N4, N5, N6]
+        part: [0, 1, 2, 3]
+    env:
+      STAGE: calibrate
+      TOKEN: ${{ needs.select.outputs.token }}
+      ARM: ${{ matrix.arm }}
+      PART: ${{ matrix.part }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - name: Restore the pilot sets from the run that made them (the script checks every hash)
+        if: env.STAGE == 'calibrate'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          run=$(jq -er .github_run_id "$OUT/A14/pilot.json")
+          [[ "$run" =~ ^[0-9]+$ ]]
+          gh run download "$run" --repo "$GITHUB_REPOSITORY" --name results --dir restored
+          mkdir -p "$OUT/A14/pilot"
+          cp "restored/$OUT/A14/pilot/"*.json "$OUT/A14/pilot/"
+          rm -r restored
+      - name: Score 1,000 sets on four workers
+        run: |
+          cp "$ARCHIVE" "$OUT/warmup_summary.json"
+          uv run --extra fit --extra dev python experiments/lead1216_a14.py \
+            stage calibrate "$LAYOUT" "$OUT" "$ARM" "$PART" --dispatch-token "$TOKEN"
+      - name: Files for the artifact (this stage only)
+        if: always()
+        run: |
+          mkdir -p part/calibrate
+          cp "$OUT/A14/"dispatch_*.json part/
+          cp "$OUT/A14/calibrate/${ARM}_"*.json part/calibrate/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: a14-calibrate-${{ matrix.arm }}-${{ matrix.part }}
+          path: part/
+          if-no-files-found: error
+          retention-days: 30
+
   finish:
-    needs: [select, pilot]
+    needs: [select, pilot, calibrate]
     if: ${{ !cancelled() && needs.select.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
@@ -116,28 +176,39 @@ jobs:
       - uses: astral-sh/setup-uv@v5
         with:
           enable-cache: true
+      - name: Restore the pilot sets from the run that made them (the script checks every hash)
+        if: env.STAGE == 'calibrate'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          run=$(jq -er .github_run_id "$OUT/A14/pilot.json")
+          [[ "$run" =~ ^[0-9]+$ ]]
+          gh run download "$run" --repo "$GITHUB_REPOSITORY" --name results --dir restored
+          mkdir -p "$OUT/A14/pilot"
+          cp "restored/$OUT/A14/pilot/"*.json "$OUT/A14/pilot/"
+          rm -r restored
       - uses: actions/download-artifact@v4
-        if: env.STAGE == 'pilot'
+        if: env.STAGE != 'selftest'
         with:
-          pattern: a14-pilot-*
+          pattern: a14-${{ env.STAGE }}-*
           path: parts
       - name: Merge checkpoints and require identical shared receipts
-        if: env.STAGE == 'pilot'
+        if: env.STAGE != 'selftest'
         run: |
           shopt -s nullglob globstar
-          for part in parts/a14-pilot-*; do
+          for part in parts/a14-"$STAGE"-*; do
             for file in "$part"/**/*.json; do
               dest="$OUT/A14/${file#"$part"/}"
               mkdir -p "$(dirname "$dest")"
               if [[ -e "$dest" ]]; then cmp "$file" "$dest"; else cp "$file" "$dest"; fi
             done
           done
-      - name: Write the selftest or pilot summary
+      - name: Write the stage summary
         run: |
           mkdir -p "$OUT"
           cp "$ARCHIVE" "$OUT/warmup_summary.json"
           args=(stage-selftest)
-          if [[ "$STAGE" == pilot ]]; then args=(stage-summary pilot); fi
+          if [[ "$STAGE" != selftest ]]; then args=(stage-summary "$STAGE"); fi
           uv run --extra fit --extra dev python experiments/lead1216_a14.py \
             "${args[@]}" "$LAYOUT" "$OUT" --dispatch-token "$TOKEN"
       - name: Preserve the tree and propose closure for the next commit

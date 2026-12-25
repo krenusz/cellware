@@ -17363,3 +17363,20 @@ Run: https://github.com/krenusz/cellware/actions/runs/51796514644. All 16 points
 
 H14 power 0.08, needs 0.80. MDE80 is unresolved for A and A+B: it lies beyond the largest tested change. Increases were not on the grid because the training estimate is negative.
 Self-challenge: a non-significant look here would have excluded nothing. The grid is tied to a noisy training estimate for one selected triple, so it does not describe the data set's power for other questions. A, B and C are unread and unspent (structural counts only).
+
+### LEAD-1216 Amendment 15 selftest and null pilots (2026-12-25): both passed; calibration open
+Before registration the clean checkout failed 4 of 132 tests (test_registered_dispatch, all cases): the fixture still carried the Amendment 14 heading. The fixture was corrected and 132 passed before commit 06b9158. The sampler, limits, seeds and settings did not change.
+Selftest: https://github.com/krenusz/cellware/actions/runs/51800733524, 132 passed. Pilots: https://github.com/krenusz/cellware/actions/runs/51801004116, 14 jobs, about 7.4 runner-hours. pilot.json sha256 77593cab5edc5cbe937052443b18017db31004a32e2ca11472785d8a1aec3791.
+
+| arm | max split-R-hat (limit 1.01) | check 2 T (must exceed 2/81 = 0.0247) |
+|---|---|---|
+| N0 | 1.00088 | 0.370 |
+| N1 | 1.00089 | 0.284 |
+| N2 | 1.00088 | 0.284 |
+| N3 | 1.00089 | 0.630 |
+| N4 | 1.00087 | 0.136 |
+| N5 | 1.00103 | 0.247 |
+| N6 | 1.00085 | 0.790 |
+
+The 350 pilot set files (115 MB) are not committed. They are in the results artifact of the pilot run (sha256 33219af1a99e764b3931d12af72ecfa4bc3f4ca699f1d2bfe1430b6d287ed088, expires 2027-01-24) and in the working copy; pilot.json lists the hash of each. The calibration jobs restore them from that artifact and the script checks the list. The workflow now pins Python 3.14.4, the version recorded by the selftest.
+Self-challenge: the pilots qualify the sampler on simulated data only. They say nothing yet about false-positive control or power, and nothing about the real clones. A, B and C are unread and unspent.
