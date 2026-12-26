@@ -1,0 +1,36 @@
+{
+  "mixing": {
+    "passed": true,
+    "failed": 0,
+    "mean1000": -1.0733155188095762,
+    "mean2000": -1.094804244027592,
+    "difference": -0.021488725218015925,
+    "paired_SE": 0.18605160647596192,
+    "mean_passed": true,
+    "pooled_q90": 0.4506854708064501,
+    "share1000": 0.11,
+    "share2000": 0.09,
+    "share_difference": -0.02,
+    "share_paired_SE": 0.04490168834422171,
+    "share_passed": true
+  },
+  "G": 0.0011958088567244876,
+  "t": 0.289930275891771,
+  "p": {
+    "C2": 0.1317365269461078,
+    "C3": 0.15568862275449102,
+    "C4": 0.13373253493013973,
+    "C5": 0.1377245508982036,
+    "C6": 0.16766467065868262,
+    "C7": 0.15568862275449102,
+    "C1": 0.15284715284715283
+  },
+  "largest_p": 0.16766467065868262,
+  "p_value": "approximate",
+  "p_reason": "The generating model was estimated from the scoring clones.",
+  "reading": "no three-way signal detected",
+  "upper95_uncalibrated": 0.009301718427957259,
+  "c95": 1.0582064038779324,
+  "approximate_G80": 0.007837345169878182,
+  "limits": "Exploratory, train only, 4 animals. Label provenance unresolved. Penalties and fitted null come from the same animals."
+}

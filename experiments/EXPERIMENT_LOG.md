@@ -17466,3 +17466,11 @@ Run 51947188844. The training table was reproduced (555 clones, 4 animals) and t
 Section 3 says a failed fit stops the run and is not repaired, so nothing was rerun.
 Diagnosis on simulated labels only (36 sets of the same shape): at penalty 0.001, 7 sets hit the optimiser's limit of 2,000 steps; with a higher limit all 36 converged, with the same objective and tolerance. No failure at 0.01. The log of the real run does not show the reason, so this is the likely cause, not a confirmed one.
 Practice: a step limit is a technical setting; raising it needs a dated amendment and Bence's OK, because the stop rule was registered.
+
+### LEAD-1216 Amendment 16, result on real training clones: no three-way signal detected (2026-12-26)
+Rerun after the step-limit change of section 8 (Bence: "go 1"): run 51956426848. Calibration: run 51956791316.
+Main: G 0.0012, SE 0.0041, t 0.29 on 445 scoring clones; both penalties 1.0, not at the grid edge. Without 3-cell clones G -0.0016. Per animal: 0.036 (18 clones), -0.009, 0.001, 0.004.
+Mixing check passed. No failed fit in 4,000 calibration sets. Approximate p: C1 0.153, range 0.132 to 0.168 over C1 to C7. Registered reading: no three-way signal detected.
+Unit of G: nats per cell, averaged equally over clones. Estimated sensitivity at 80% power: about 0.0078 nats per cell (normal approximation from the observed SE, not shown by simulation). Smaller effects are not excluded.
+Limits: exploratory, train only, 4 animals, label provenance unresolved (S1a stop lifted for this run only). A/B/C sealed and unspent.
+Practice: one failed fit cost a run; the optimiser's own message is now reported, so a failure can be diagnosed from the log.
