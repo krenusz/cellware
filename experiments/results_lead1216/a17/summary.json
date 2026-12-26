@@ -1,0 +1,44 @@
+{
+  "mixing": {
+    "passed": true,
+    "failed": 0,
+    "mean1000": -2.761565770040501,
+    "mean2000": -2.4258505063399802,
+    "difference": 0.3357152637005211,
+    "paired_SE": 0.15606611226828146,
+    "mean_passed": true,
+    "pooled_q90": -1.3476737922513062,
+    "share1000": 0.06,
+    "share2000": 0.14,
+    "share_difference": 0.08,
+    "share_paired_SE": 0.04422166387140533,
+    "share_passed": true
+  },
+  "G": 0.003104431689377048,
+  "t": 1.4035402656733231,
+  "p": {
+    "C1": 0.000999000999000999,
+    "C2": 0.001996007984031936,
+    "C3": 0.001996007984031936,
+    "C4": 0.001996007984031936,
+    "C5": 0.001996007984031936,
+    "C6": 0.003992015968063872,
+    "C7": 0.001996007984031936
+  },
+  "largest_p": 0.003992015968063872,
+  "p_value": "approximate",
+  "p_reason": "The generating model was estimated from the scoring clones.",
+  "reading": "lead",
+  "sets": {
+    "C1": 1000,
+    "C2": 500,
+    "C3": 500,
+    "C4": 500,
+    "C5": 500,
+    "C6": 500,
+    "C7": 500,
+    "mixing": 100
+  },
+  "C6_omitted": false,
+  "limits": "Exploratory, train only, few donors. Whether clone information influenced labels is unresolved. Penalties and fitted null come from the same donors. Second species in the same dataset, not an independent replication of the macaque run."
+}
