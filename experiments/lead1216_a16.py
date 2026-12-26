@@ -182,9 +182,10 @@ def fit_pair(d, lab, tr, lam2, lam3, drop_jp=False, *, merge=True):
         model = design(K, d.X.shape[1], lam, drop_jp)
         start = perf_counter()
         try:
-            th = lc.fit(model, z, labels, lam, bool(three), theta[-1] if three else None, w=w)
+            th = lc.fit(model, z, labels, lam, bool(three), theta[-1] if three else None,
+                        maxiter=20000, w=w)  # prereg section 8
         except (RuntimeError, FloatingPointError) as exc:
-            raise a12.FoldProblem(f"M{2+three} fit failed") from exc
+            raise a12.FoldProblem(f"M{2+three} fit failed at penalty {lam}: {exc}") from exc
         times.append(perf_counter() - start)
         if not np.isfinite(th).all():
             raise a12.FoldProblem("nonfinite fit")

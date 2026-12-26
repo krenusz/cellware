@@ -73,3 +73,10 @@ Train only; 4 animals; label provenance unresolved; the penalties and the fitted
 - Mixing, second condition: the share of sets with t at or above the 90th percentile of the pooled 200 values must also differ by less than 3 paired standard errors (a difference of 0 passes). Both conditions must hold.
 - The p-value is called approximate: the simulating model is itself estimated from the scoring clones.
 - First check to read after G: both models at the penalty of the pair model. If the gain disappears there, the three-way reading is materially weaker, and the report says so.
+
+## 8. Change after the first run stopped (2026-12-26, approved by Bence: "go 1")
+
+- Run 51947188844 read the labels and stopped with "M3 fit failed". No gain, tuning score or p-value was output or seen. Only the label counts in `structure.json` were seen.
+- Likely cause, from simulated labels only: the optimiser's limit of 2,000 steps, at penalty 0.001. The run's log does not confirm it.
+- Change: the step limit is 20,000 for every fit, observed and simulated. scipy's own limit of 15,000 function evaluations still applies and may be reached first. The models, penalties, grid, tolerances, seeds, splits and reading rules do not change.
+- The stop rule of section 3 is lifted for this one rerun with this one change. A failed fit in the rerun again stops the run, and the optimiser's own message is now reported.
