@@ -180,12 +180,13 @@
       "sha256": "1832aa66789fe72fb4d109d9332d80aa472814f2289b412911974fc7b77f6877"
     },
     "power": {
-      "status": "open",
+      "status": "terminal",
       "runs": [
         {
           "token": "a15-power-1"
         }
-      ]
+      ],
+      "sha256": "798dec5bf5e0e37e502ab67fea1e0c3c70bb4bb9ffe7b295884e67230cac2943"
     }
   }
 }

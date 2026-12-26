@@ -17429,3 +17429,21 @@ Run: https://github.com/krenusz/cellware/actions/runs/51931015141, commit f830e9
 
 Power scores 1,000 simulated sets per effect size, seven parallel jobs, at the frozen cutoff. The restore, authorization and earlier-stage checks for power passed in a clean copy. The 350 raw pilot files stay in the results artifact (30 days) and in the working copy.
 Self-challenge: these pilots only qualify the sampler; they say nothing about power. Effect size 2.0 passes close to the convergence limit. A, B and C are unread and unspent.
+
+### LEAD-1216 Amendment 15 power (2026-12-26): 80% power reached at effect size 1.125; attempt complete
+Run: https://github.com/krenusz/cellware/actions/runs/51938843053, commit a3964b9. 1,000 simulated sets per effect size, 0 failed fits, no decreases along the grid. power.json sha256 798dec5bf5e0e37e502ab67fea1e0c3c70bb4bb9ffe7b295884e67230cac2943.
+
+| effect size (W SD) | detected | power | MC SE | exact 95% interval | median G | median t | theoretical cutoff |
+|---|---|---|---|---|---|---|---|
+| 0.5 | 255 | 25.5% | 1.4% | 22.8% to 28.3% | 0.0002 | 0.04 | 8.5% |
+| 0.75 | 547 | 54.7% | 1.6% | 51.6% to 57.8% | 0.0047 | 0.97 | 29.7% |
+| 1.0 | 768 | 76.8% | 1.3% | 74.1% to 79.4% | 0.0103 | 1.85 | 55.8% |
+| 1.125 | 842 | 84.2% | 1.2% | 81.8% to 86.4% | 0.0145 | 2.33 | 66.9% |
+| 1.25 | 915 | 91.5% | 0.9% | 89.6% to 93.2% | 0.0188 | 2.83 | 78.7% |
+| 1.5 | 960 | 96.0% | 0.6% | 94.6% to 97.1% | 0.0282 | 3.70 | 89.4% |
+| 2.0 | 989 | 98.9% | 0.3% | 98.0% to 99.4% | 0.0483 | 5.27 | 97.8% |
+
+Smallest effect size with observed power at least 80%: 1.125. Smallest whose one-sided 95% lower bound reaches 80%: also 1.125. Median G there is 0.0145.
+The calibrated cutoff detects more sets than the theoretical cutoff at every effect size, while Amendment 15 validation kept false alarms below 5% in all seven null cases.
+All six Amendment 15 stages are finished and the record is closed (terminal).
+Self-challenge: all of this is simulated, on the 555-clone made-up layout. The cutoff does not transfer to A, B, A+B or train; each needs its own calibration (section 6). No real effect size is assumed or known, so this is not yet power for the real clones. The registered real-data requirement stays power at least 0.80 at A+B with half the train gain, and there is no valid train gain yet. A, B and C are unread and unspent.
