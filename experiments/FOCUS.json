@@ -128,7 +128,8 @@
   "c17s1pl_pretest.py",
   "lead1216_core.py",
   "lead1216_s1.py",
-  "gse341480_test.py"
+  "gse341480_test.py",
+  "lead1216_a16.py"
  ],
  "parked": [
   "#27 series gain / compression",

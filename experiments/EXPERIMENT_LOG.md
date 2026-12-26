@@ -17447,3 +17447,10 @@ Smallest effect size with observed power at least 80%: 1.125. Smallest whose one
 The calibrated cutoff detects more sets than the theoretical cutoff at every effect size, while Amendment 15 validation kept false alarms below 5% in all seven null cases.
 All six Amendment 15 stages are finished and the record is closed (terminal).
 Self-challenge: all of this is simulated, on the 555-clone made-up layout. The cutoff does not transfer to A, B, A+B or train; each needs its own calibration (section 6). No real effect size is assumed or known, so this is not yet power for the real clones. The registered real-data requirement stays power at least 0.80 at A+B with half the train gain, and there is no valid train gain yet. A, B and C are unread and unspent.
+
+### LEAD-1216 Amendment 16 registered (2026-12-26): one exploratory run on the real macaque training clones
+Bence: "Run macaque". This lifts the S1a stop of 17 December for this one run. Text: PREREG_LEAD1216_A16.md, committed before any label is read.
+Pre-flight: unit = lineage clone, 4 animals; readout = the authors' `predictions` cell types, train rows only; the 555-clone table must be reproduced first; simulated 80% power needs effect size 1.125; A, B and C stay sealed; no download, the public file is read by ranges.
+Serves: the registered LEAD-1216 question (three-way terms beyond the best pairwise model). No new hypothesis; the earlier novelty check for this question stands.
+Practice: report the real gain first, then calibrate its p-value on these clones.
+Self-challenge: it is unresolved whether the labels were made without clone information, so any gain is a lead only.
