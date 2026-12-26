@@ -17396,3 +17396,20 @@ Run: https://github.com/krenusz/cellware/actions/runs/51807631663, commit ebe40c
 
 The raw calibration and pilot files are in the run's results artifact (30 days) and in the working copy; the summaries list their hashes. Validation runs one arm after another on the previous arm's tree (7 x 6,000 sets, stop rule after every 100).
 Self-challenge: these rates come from the sets that chose the cutoff, so they are not evidence of false-positive control. The median t is about -1.2 with no effect, so the statistic is biased downwards. That does not break the test, but it can cost power; the power stage measures it. A, B and C are unread and unspent.
+
+### LEAD-1216 Amendment 15 validation (2026-12-26): passed, all seven null cases; power pilots open
+Run: https://github.com/krenusz/cellware/actions/runs/51813345049, commit fcc2ef2, one arm at a time, 13.2 hours. 7 x 6,000 fresh simulated sets at the frozen cutoff 0.8244862383155391. validate.json sha256 837799b3351f9976c44795fed8224530282096c049ab22e91f10ce36c99bc22e.
+
+| arm | rejections | rate | upper bound | failed sets |
+|---|---|---|---|---|
+| N0 | 196 | 0.0327 | 0.0367 | 0 |
+| N1 | 229 | 0.0382 | 0.0425 | 2 |
+| N2 | 219 | 0.0365 | 0.0407 | 0 |
+| N3 | 176 | 0.0293 | 0.0332 | 0 |
+| N4 | 228 | 0.0380 | 0.0423 | 0 |
+| N5 | 229 | 0.0382 | 0.0425 | 0 |
+| N6 | 216 | 0.0360 | 0.0402 | 0 |
+
+The stop rule never triggered. The local collector lost its connection when the PC slept, so the results artifact was downloaded by hand; the 636 files already held locally were byte-identical. The 420 raw validation files stay in that artifact (30 days) and in the working copy.
+Power runs in parallel, as the plan allows: 14 pilot jobs (7 effect sizes x 2), then one job of 1,000 sets per effect size whose pilot passes. The restore, authorization and earlier-stage checks for the pilots passed in a clean copy.
+Self-challenge: this is fresh evidence of false-positive control, but only under the seven simulated null models. The rates sit below 5%, so the test is somewhat conservative, which can cost power. Power is not yet known. A, B and C are unread and unspent.

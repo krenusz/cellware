@@ -1,3 +1,3 @@
 # Only sweep.yml may route this selector. The committed record supplies the stage and token.
 # Fail closed if a generic sweep runner tries to execute it.
-[experiments/results_lead1216/a15/A14/validate.json] false
+[experiments/results_lead1216/a15/A14/power-pilot.json] false

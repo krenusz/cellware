@@ -162,10 +162,19 @@
       "sha256": "fa01190cfa5a7658e75543ce6c21e6e11740721fdd293c81a7e75163ec16ae79"
     },
     "validate": {
-      "status": "open",
+      "status": "passed",
       "runs": [
         {
           "token": "a15-validate-1"
+        }
+      ],
+      "sha256": "837799b3351f9976c44795fed8224530282096c049ab22e91f10ce36c99bc22e"
+    },
+    "power-pilot": {
+      "status": "open",
+      "runs": [
+        {
+          "token": "a15-power-pilot-1"
         }
       ]
     }

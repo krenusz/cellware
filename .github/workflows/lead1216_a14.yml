@@ -1,4 +1,4 @@
-name: LEAD-1216 A14 synthetic selftest, null pilots, calibration and validation
+name: LEAD-1216 A14 synthetic selftest, null pilots, calibration, validation and power
 
 on:
   workflow_call:
@@ -33,6 +33,7 @@ jobs:
     outputs:
       stage: ${{ steps.open.outputs.stage }}
       token: ${{ steps.open.outputs.token }}
+      points: ${{ steps.open.outputs.points }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -42,7 +43,7 @@ jobs:
         run: |
           test "$GITHUB_RUN_ATTEMPT" = 1
           stage=$(jq -er '.stages | to_entries | map(select(.value.status == "open"))
-            | select(length == 1) | .[0].key | select(. == "selftest" or . == "pilot" or . == "calibrate" or . == "validate")' "$RECORD")
+            | select(length == 1) | .[0].key | select(. == "selftest" or . == "pilot" or . == "calibrate" or . == "validate" or . == "power-pilot" or . == "power")' "$RECORD")
           token=$(jq -er --arg s "$stage" '.stages[$s].runs[-1].token' "$RECORD")
           [[ "$token" =~ ^[A-Za-z0-9._-]+$ ]]
           root="$OUT/A14"
@@ -64,6 +65,12 @@ jobs:
             echo "$pin  $root/$prior.json" | sha256sum --check
             jq -e '.passed' "$root/$prior.json"
           done
+          # Only grid points whose pilot passed are scored.
+          points='[]'
+          if [[ "$stage" == power ]]; then
+            points=$(jq -ec '[.gates | to_entries[] | select(.value.pass) | .key]' "$root/power-pilot.json")
+          fi
+          echo "points=$points" >> "$GITHUB_OUTPUT"
           echo "stage=$stage" >> "$GITHUB_OUTPUT"
           echo "token=$token" >> "$GITHUB_OUTPUT"
 
@@ -132,7 +139,7 @@ jobs:
         with:
           enable-cache: true
       - name: Restore the earlier sets from the last passed run (the script checks every hash)
-        if: env.STAGE == 'calibrate' || env.STAGE == 'validate'
+        if: env.STAGE != 'selftest' && env.STAGE != 'pilot'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -218,8 +225,109 @@ jobs:
       previous: N5
       token: ${{ needs.select.outputs.token }}
 
+  power-pilot:
+    needs: select
+    if: needs.select.outputs.stage == 'power-pilot'
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        point: ["0", "1", "2", "3", "4", "5", "6"]
+        part: [0, 1]
+    env:
+      STAGE: power-pilot
+      TOKEN: ${{ needs.select.outputs.token }}
+      POINT: ${{ matrix.point }}
+      PART: ${{ matrix.part }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - name: Restore the earlier sets from the last passed run (the script checks every hash)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          last=$(jq -er '.stages | to_entries | map(select(.value.status == "passed")) | last | .key' "$RECORD")
+          run=$(jq -er .github_run_id "$OUT/A14/$last.json")
+          [[ "$run" =~ ^[0-9]+$ ]]
+          gh run download "$run" --repo "$GITHUB_REPOSITORY" --name results --dir restored
+          for folder in restored/"$OUT"/A14/*/; do cp -R "$folder" "$OUT/A14/"; done
+          rm -r restored
+      - name: Run 25 pilot sets on four workers
+        run: |
+          cp "$ARCHIVE" "$OUT/warmup_summary.json"
+          uv run --extra fit --extra dev python experiments/lead1216_a14.py \
+            stage "$STAGE" "$LAYOUT" "$OUT" "$POINT" "$PART" --dispatch-token "$TOKEN"
+      - name: Files for the artifact (this stage only)
+        if: always()
+        run: |
+          mkdir -p "part/$STAGE"
+          cp "$OUT/A14/"dispatch_*.json part/
+          cp "$OUT/A14/$STAGE/${POINT}_"*.json "part/$STAGE/"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: a14-power-pilot-${{ matrix.point }}-${{ matrix.part }}
+          path: part/
+          if-no-files-found: error
+          retention-days: 30
+
+  power:
+    needs: select
+    if: needs.select.outputs.stage == 'power' && needs.select.outputs.points != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        point: ${{ fromJSON(needs.select.outputs.points) }}
+    env:
+      STAGE: power
+      TOKEN: ${{ needs.select.outputs.token }}
+      POINT: ${{ matrix.point }}
+      PART: 0
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - name: Restore the earlier sets from the last passed run (the script checks every hash)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          last=$(jq -er '.stages | to_entries | map(select(.value.status == "passed")) | last | .key' "$RECORD")
+          run=$(jq -er .github_run_id "$OUT/A14/$last.json")
+          [[ "$run" =~ ^[0-9]+$ ]]
+          gh run download "$run" --repo "$GITHUB_REPOSITORY" --name results --dir restored
+          for folder in restored/"$OUT"/A14/*/; do cp -R "$folder" "$OUT/A14/"; done
+          rm -r restored
+      - name: Score 1,000 sets on four workers
+        run: |
+          cp "$ARCHIVE" "$OUT/warmup_summary.json"
+          uv run --extra fit --extra dev python experiments/lead1216_a14.py \
+            stage "$STAGE" "$LAYOUT" "$OUT" "$POINT" "$PART" --dispatch-token "$TOKEN"
+      - name: Files for the artifact (this stage only)
+        if: always()
+        run: |
+          mkdir -p "part/$STAGE"
+          cp "$OUT/A14/"dispatch_*.json part/
+          cp "$OUT/A14/$STAGE/${POINT}_"*.json "part/$STAGE/"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: a14-power-${{ matrix.point }}-0
+          path: part/
+          if-no-files-found: error
+          retention-days: 30
+
   finish:
-    needs: [select, pilot, calibrate, validate_n0, validate_n1, validate_n2, validate_n3, validate_n4, validate_n5, validate_n6]
+    needs: [select, pilot, calibrate, validate_n0, validate_n1, validate_n2, validate_n3, validate_n4, validate_n5, validate_n6, power-pilot, power]
     if: ${{ !cancelled() && needs.select.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
@@ -234,7 +342,7 @@ jobs:
         with:
           enable-cache: true
       - name: Restore the earlier sets from the last passed run (the script checks every hash)
-        if: env.STAGE == 'calibrate' || env.STAGE == 'validate'
+        if: env.STAGE != 'selftest' && env.STAGE != 'pilot'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -278,8 +386,8 @@ jobs:
             pin=$(sha256sum "$summary" | cut -d' ' -f1)
             jq -er --arg t "$TOKEN" --arg id "$GITHUB_RUN_ID" '
               .dispatch_token == $t and .github_run_id == $id and .github_run_attempt == 1
-              and (.passed | type == "boolean")' "$summary"
-            status=$(jq -r 'if .passed then "passed" else "stopped" end' "$summary")
+              and (.status == "terminal" or (.passed | type == "boolean"))' "$summary"
+            status=$(jq -r 'if .status == "terminal" then "terminal" elif .passed then "passed" else "stopped" end' "$summary")
             echo "$STAGE $status $pin"
             jq --arg s "$STAGE" --arg status "$status" --arg pin "$pin" '
               .stages[$s] += {status: $status, sha256: $pin}
