@@ -17413,3 +17413,19 @@ Run: https://github.com/krenusz/cellware/actions/runs/51813345049, commit fcc2ef
 The stop rule never triggered. The local collector lost its connection when the PC slept, so the results artifact was downloaded by hand; the 636 files already held locally were byte-identical. The 420 raw validation files stay in that artifact (30 days) and in the working copy.
 Power runs in parallel, as the plan allows: 14 pilot jobs (7 effect sizes x 2), then one job of 1,000 sets per effect size whose pilot passes. The restore, authorization and earlier-stage checks for the pilots passed in a clean copy.
 Self-challenge: this is fresh evidence of false-positive control, but only under the seven simulated null models. The rates sit below 5%, so the test is somewhat conservative, which can cost power. Power is not yet known. A, B and C are unread and unspent.
+
+### LEAD-1216 Amendment 15 power pilots (2026-12-26): all seven effect sizes pass; power open
+Run: https://github.com/krenusz/cellware/actions/runs/51931015141, commit f830e9c, 14 parallel jobs. 50 simulated sets per effect size. power-pilot.json sha256 1832aa66789fe72fb4d109d9332d80aa472814f2289b412911974fc7b77f6877.
+
+| effect size | max split-R-hat (limit 1.01) | check 2 T (must exceed 0.0247) |
+|---|---|---|
+| 0.5 | 1.0009 | 0.198 |
+| 0.75 | 1.0008 | 0.259 |
+| 1.0 | 1.0009 | 0.198 |
+| 1.125 | 1.0013 | 0.284 |
+| 1.25 | 1.0013 | 0.123 |
+| 1.5 | 1.0022 | 0.259 |
+| 2.0 | 1.0091 | 0.457 |
+
+Power scores 1,000 simulated sets per effect size, seven parallel jobs, at the frozen cutoff. The restore, authorization and earlier-stage checks for power passed in a clean copy. The 350 raw pilot files stay in the results artifact (30 days) and in the working copy.
+Self-challenge: these pilots only qualify the sampler; they say nothing about power. Effect size 2.0 passes close to the convergence limit. A, B and C are unread and unspent.

@@ -171,10 +171,19 @@
       "sha256": "837799b3351f9976c44795fed8224530282096c049ab22e91f10ce36c99bc22e"
     },
     "power-pilot": {
-      "status": "open",
+      "status": "passed",
       "runs": [
         {
           "token": "a15-power-pilot-1"
+        }
+      ],
+      "sha256": "1832aa66789fe72fb4d109d9332d80aa472814f2289b412911974fc7b77f6877"
+    },
+    "power": {
+      "status": "open",
+      "runs": [
+        {
+          "token": "a15-power-1"
         }
       ]
     }
