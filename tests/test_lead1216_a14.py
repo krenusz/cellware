@@ -1003,17 +1003,13 @@ def test_registered_workflow():
     for job in ("run", "collect"):
         assert f"inputs.sweep != '{route}'" in routes[job]["if"]
     config = workflow("lead1216_a14.yml")
-    assert config["permissions"] == call["permissions"] == {"contents": "read", "actions": "read"}
+    assert config["permissions"] == call["permissions"] == {"contents": "read"}
     out = config["env"]["OUT"]
-    # The selector names the last registered stage.
-    assert f"[{out}/A14/power.json] false" in (root / route).read_text(encoding="utf8")
+    assert f"[{out}/A14/pilot.json] false" in (root / route).read_text(encoding="utf8")
     jobs = config["jobs"]
     assert jobs["pilot"]["strategy"]["matrix"] == {"arm": list(m.W_ARMS), "part": ["0", "1"]}
-    arms = [f"validate_n{i}" for i in range(7)]
-    stages = ["pilot", "calibrate", *arms, "power-pilot", "power"]
-    assert jobs["finish"]["needs"] == ["select", *stages]
-    assert set(jobs) == {"select", "finish", *stages}
-    for job in ("pilot", "calibrate", "power-pilot", "power", "finish"):
+    assert jobs["finish"]["needs"] == ["select", "pilot"]
+    for job in ("pilot", "finish"):
         steps = jobs[job]["steps"]
         assert "--dispatch-token" in " ".join(step.get("run", "") for step in steps)
         assert steps[-1]["uses"] == "actions/upload-artifact@v4"

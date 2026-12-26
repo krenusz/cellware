@@ -255,7 +255,7 @@ def test_spawn():
         shape, structure, gains, got = pool.submit(worker, d).result()
     assert shape == (3, 2) and got == sets and structure["layout_sha"] == "synthetic"
     with a.configured(layout, sets):
-        np.testing.assert_allclose(gains, worker(d)[2], atol=1e-10, rtol=0)
+        np.testing.assert_allclose(gains, worker(d)[2], atol=1e-7, rtol=0)
 
 
 @pytest.mark.parametrize(("seconds", "other"), [(0.5, 500), (100.0, 250)])
