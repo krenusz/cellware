@@ -1,0 +1,2 @@
+# LEAD-1216 A17 main: human training clones, authors' labels, pair vs three-way models (PREREG_LEAD1216_A17.md)
+[experiments/results_lead1216/a17/main.json] export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1; L=experiments/results_lead1216/a17/layout.json; python -X utf8 experiments/lead1216_a17.py structure $L experiments/results_lead1216/a17/structure.json && cat experiments/results_lead1216/a17/structure.json && python -X utf8 experiments/lead1216_a17.py main $L experiments/results_lead1216/a17/main.json
