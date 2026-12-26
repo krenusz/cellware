@@ -1,0 +1,31 @@
+{
+  "N": 4463,
+  "K0": 10,
+  "n_clones": 555,
+  "n_score": 445,
+  "N_sha256": "0362f90a9fabc5421fae8ef0000652e7f51abbb7206da2e810558f2bb9a96d10",
+  "null_share": 0.0,
+  "layout_sha": "70468991cd68485040063bdba2dc4beb96931723402c96981cc825e486a72c8e",
+  "animals": {
+    "E60": 22,
+    "E75": 132,
+    "E80-12": 196,
+    "E80-19": 205
+  },
+  "cells": {
+    "L01": 1829,
+    "L02": 920,
+    "L03": 824,
+    "L04": 370,
+    "L05": 369,
+    "L06": 44,
+    "L07": 41,
+    "L08": 32,
+    "L09": 24,
+    "L10": 10
+  },
+  "K": 6,
+  "seconds_M2": 0.035902736000004154,
+  "seconds_M3": 0.025089197999996316,
+  "limits": "Exploratory, train only, 4 animals. Label provenance unresolved. Penalties and fitted null come from the same animals."
+}

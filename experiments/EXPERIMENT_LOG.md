@@ -17460,3 +17460,9 @@ Script `lead1216_a16.py`, sweep `sweeps/lead1216_a16_2026_12_26.txt`. PREREG_LEA
 Astra check before the run: label rows outside the training mask are now never fetched (they were fetched as codes and dropped); no group value is reported for fewer than 2 clones. Not adopted: the block sampler of Amendment 15, since the registered text names the plain Gibbs sampler and its mixing check decides.
 Text labels such as "nan" or "none" count as missing.
 Practice: report the real gain first; the p-value waits for the mixing check and the calibration.
+
+### LEAD-1216 Amendment 16, first run stopped by a failed fit (2026-12-26)
+Run 51947188844. The training table was reproduced (555 clones, 4 animals) and the labels read: 4,463 cells, 10 levels, none missing, 6 levels after the rare rule. The main step then stopped with "M3 fit failed". No gain, tuning score or p-value was output or seen.
+Section 3 says a failed fit stops the run and is not repaired, so nothing was rerun.
+Diagnosis on simulated labels only (36 sets of the same shape): at penalty 0.001, 7 sets hit the optimiser's limit of 2,000 steps; with a higher limit all 36 converged, with the same objective and tolerance. No failure at 0.01. The log of the real run does not show the reason, so this is the likely cause, not a confirmed one.
+Practice: a step limit is a technical setting; raising it needs a dated amendment and Bence's OK, because the stop rule was registered.
