@@ -56,3 +56,20 @@ Run after section 4 has been reported, whatever G is.
 ## 6. Limits stated with every result
 
 Train only; 4 animals; label provenance unresolved; the penalties and the fitted null come from the same animals.
+
+## 7. Clarifications, fixed before any label was read
+
+- Section 3, rare levels: the same merge applies if several rare levels together have no training cell in a fold.
+- C4, C5 and C6 draw new offsets for every simulated set, projected and centred as in `lead1216_a12.truth`.
+- C7, "baseline deviations": for each animal-library group, the sum of its animal, stage and library baseline coefficients minus the mean over the 4 animals (E60 counts as the mean of its two groups). That deviation is added once more.
+- Seeds: calibration 28261216 + 100000 x scenario index + set index; shuffles 29261216 + i; mixing 30261216 + i.
+- Tuning split: within each animal, `rng.permutation` of its clones in key order, the first rounded 20% taken, then key order restored.
+- Rare-level ties: merge into the lowest integer code among the equally rare remaining levels.
+- Scenario indices are 1 to 7 for C1 to C7. Set indices start at 0; ranges are half-open.
+- Mixing: difference in mean t between 2,000 and 1,000 sweeps of the same chains, against 3 times the paired standard error of the 100 differences. Any failed fit in the mixing sets fails the check.
+- Missed effect size, if no signal is detected: (c95 + 0.842) x SE, where c95 is the largest 95th percentile of t over C1 to C7 and SE is the observed standard error of G. It is a normal approximation of the G found 80% of the time, reported as approximate, next to the upper end of the uncalibrated 95% interval.
+- G, SE and t use scoring clones only. Tuning clones never enter a mean, not even as zeros.
+- Section 5, generating model: this replaces "rare rule" in the fit that generates simulated labels. M2 is fitted on all original levels that occur in the scoring clones, without merging. The rare rule is then applied inside each fold of each simulated set, exactly as in the observed run.
+- Mixing, second condition: the share of sets with t at or above the 90th percentile of the pooled 200 values must also differ by less than 3 paired standard errors (a difference of 0 passes). Both conditions must hold.
+- The p-value is called approximate: the simulating model is itself estimated from the scoring clones.
+- First check to read after G: both models at the penalty of the pair model. If the gain disappears there, the three-way reading is materially weaker, and the report says so.

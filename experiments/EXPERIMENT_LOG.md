@@ -17454,3 +17454,9 @@ Pre-flight: unit = lineage clone, 4 animals; readout = the authors' `predictions
 Serves: the registered LEAD-1216 question (three-way terms beyond the best pairwise model). No new hypothesis; the earlier novelty check for this question stands.
 Practice: report the real gain first, then calibrate its p-value on these clones.
 Self-challenge: it is unresolved whether the labels were made without clone information, so any gain is a lead only.
+
+### LEAD-1216 Amendment 16, script ready (2026-12-26): main run on the real macaque training clones
+Script `lead1216_a16.py`, sweep `sweeps/lead1216_a16_2026_12_26.txt`. PREREG_LEAD1216_A16.md section 7 was fixed before any label was read. 24 tests and the selftest pass.
+Astra check before the run: label rows outside the training mask are now never fetched (they were fetched as codes and dropped); no group value is reported for fewer than 2 clones. Not adopted: the block sampler of Amendment 15, since the registered text names the plain Gibbs sampler and its mixing check decides.
+Text labels such as "nan" or "none" count as missing.
+Practice: report the real gain first; the p-value waits for the mixing check and the calibration.
