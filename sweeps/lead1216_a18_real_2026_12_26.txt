@@ -1,0 +1,2 @@
+# LEAD-1216 A18: observed gains for the registered checks. Needs a passed F0. Aggregates only.
+[experiments/results_lead1216/a18/real.json] export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1; mkdir -p experiments/results_lead1216/a18 && python -X utf8 experiments/lead1216_a18.py real experiments/results_lead1216/a17/layout.json experiments/results_lead1216/a17/main.json experiments/results_lead1216/a18/real.json
