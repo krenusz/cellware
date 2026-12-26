@@ -1,0 +1,36 @@
+{
+  "N": 19033,
+  "K0": 11,
+  "n_clones": 3575,
+  "n_score": 2859,
+  "N_sha256": "5a42c94ebdfe641e568ba4a3d1ef1a8394f15348ac487f2d54b348d207c4f541",
+  "null_share": 0.0,
+  "layout_sha": "a0302226336bc19d89b5473e5cd72853dda3a8df477bfd10ca9288d0554829ce",
+  "donors": {
+    "D03": 537,
+    "D02": 750,
+    "D01": 873,
+    "D05": 333,
+    "D06": 271,
+    "D04": 374,
+    "D08": 194,
+    "D07": 243
+  },
+  "cells": {
+    "L01": 4136,
+    "L02": 3433,
+    "L03": 2463,
+    "L04": 1993,
+    "L05": 1987,
+    "L06": 1914,
+    "L07": 1535,
+    "L08": 1137,
+    "L09": 391,
+    "L10": 26,
+    "L11": 18
+  },
+  "K": 10,
+  "seconds_M2": 0.5852335870000047,
+  "seconds_M3": 0.4533867939999823,
+  "limits": "Exploratory, train only, few donors. Whether clone information influenced labels is unresolved. Penalties and fitted null come from the same donors. Second species in the same dataset, not an independent replication of the macaque run."
+}
