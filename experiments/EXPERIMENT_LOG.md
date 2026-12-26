@@ -17474,3 +17474,9 @@ Mixing check passed. No failed fit in 4,000 calibration sets. Approximate p: C1 
 Unit of G: nats per cell, averaged equally over clones. Estimated sensitivity at 80% power: about 0.0078 nats per cell (normal approximation from the observed SE, not shown by simulation). Smaller effects are not excluded.
 Limits: exploratory, train only, 4 animals, label provenance unresolved (S1a stop lifted for this run only). A/B/C sealed and unspent.
 Practice: one failed fit cost a run; the optimiser's own message is now reported, so a failure can be diagnosed from the log.
+
+### LEAD-1216, next step after Amendment 16: pair map dropped, human clones proposed (2026-12-26)
+Pair map (Astra round w143 and Claude both proposed it): dropped, published in kind. The authors' paper (10.1038/s41586-025-09997-7) reports a lineage coupling matrix between cell types, its shift with stage, and their public notebook analysis/lineage_cospar.ipynb runs it for human and macaque separately. The per-animal macaque version was not seen in the text searched; with 4 animals it would add little.
+Proposed: the same Amendment 16 test on the human training clones of the same deposit (registered count 3,575 train clones with at least 3 cells, against 445 scoring clones in macaque). They were set aside on 2026-12-18/19 because our own labels needed raw reads; the authors' labels do not. Needs Bence: the S1a label stop was lifted for the macaque run only. Label provenance stays unresolved.
+Second set found: human cortex lineage atlas (10.1038/s41586-025-09033-8), 6,402 traced progenitors, 8 individuals, processed data public, raw data controlled. Not gated, nothing downloaded.
+Practice: when a stop is lifted for one group, re-check which other groups that same stop had excluded.
