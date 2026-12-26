@@ -1,0 +1,79 @@
+{
+  "layout_sha": "a0302226336bc19d89b5473e5cd72853dda3a8df477bfd10ca9288d0554829ce",
+  "lam2": 1.0,
+  "lam3": 1.0,
+  "main_sha": "a14fcec14831f1c8e52f2e8fe788a2e641a2b4e8bd6bdc47ac59be59462ae75b",
+  "F0": {
+    "p": 0.004975124378109453,
+    "difference": 0.018321066438201125,
+    "paired_SE": 0.13081464369163745,
+    "passed": true,
+    "failed": 0
+  },
+  "F3": {
+    "C": 11,
+    "p": 0.906187624750499,
+    "p5_descriptive": 0.9940119760479041,
+    "scores": {
+      "11": {
+        "mean": -1.4578289954914023,
+        "total": -22712.933373095275,
+        "Delta": 0.02568658288598368,
+        "SE": 0.004237055793711143,
+        "guard": false
+      }
+    },
+    "reading": "inconclusive",
+    "limit": "No outcome identifies biological progenitor classes."
+  },
+  "F1": {
+    "omissions": {
+      "D01": {
+        "G": -0.0008731004444506974,
+        "p": 0.04790419161676647
+      },
+      "D02": {
+        "G": 0.005048844050582032,
+        "p": 0.001996007984031936
+      },
+      "D03": {
+        "G": 0.0011396352114545916,
+        "p": 0.007984031936127744
+      },
+      "D04": {
+        "G": 0.0036528345397849383,
+        "p": 0.001996007984031936
+      },
+      "D05": {
+        "G": 0.002831576511219206,
+        "p": 0.001996007984031936
+      },
+      "D06": {
+        "G": 0.0038360629754720776,
+        "p": 0.001996007984031936
+      },
+      "D07": {
+        "G": 0.001779844237760271,
+        "p": 0.001996007984031936
+      },
+      "D08": {
+        "G": 0.0036653110922537785,
+        "p": 0.001996007984031936
+      }
+    },
+    "lost": [],
+    "robust": true,
+    "limit": "Losing detection need not imply dependence on a donor. Power also falls."
+  },
+  "F2": {
+    "G": 0.002439044978416916,
+    "sign": 1,
+    "p": 0.001996007984031936,
+    "reading": "persists beyond size-dependent pairs"
+  },
+  "stands": false,
+  "p_value": "approximate",
+  "reading": "three-way lead does not stand",
+  "seconds_per_set": 0.10307840001769364,
+  "limits": "Post hoc. Exploratory, train only, few donors. Whether clone information influenced labels is unresolved. Penalties and fitted null come from the same donors. Second species in the same dataset, not an independent replication of the macaque run. No outcome identifies biological progenitor classes."
+}

@@ -17488,3 +17488,17 @@ Weak points: G is positive in 4 of 8 donors (D07 0.0187, D01 0.0093, D03 0.0059,
 Not excluded: hidden clone classes (founder state, region, sampling time), donor differences, a pair term that changes with clone size in another way than log size, two founders with one barcode, labels influenced by clone information. Exploratory, train only, not an independent replication of the macaque run (which read "no three-way signal detected", p 0.13-0.17). A/B/C sealed and unspent.
 Checks: Astra w145 (code GO), w146 (p values recomputed from the 18 files, reading accepted). Astra's follow-up (drop D01 and D07, G <= 0 counts against) not adopted: G = 0 is above the null mean, and the two donors were picked for their high values. Replacement idea: leave out each donor in turn, each against its own null.
 Practice: judge a subgroup or refit gain against a null refitted the same way, never against zero.
+
+### LEAD-1216 A18, donors, clone size and hidden founder types: the three-way lead does not stand (2026-12-26)
+Serves: the open question of LEAD-1216 (do clone compositions need three-way terms beyond pairs).
+Pre-flight: data in hand, same human training clones as A17, no new download, A/B/C sealed and unspent. Bence: "be sure this read, run a novelty check and after go forward" (second read of the authors' labels for these clones, for these checks only).
+Plan PREREG_LEAD1216_A18.md (0afb67b), registered before the labels were read again. Runs: F0 51994455012, real scores 51997609505, simulated sets 51998341493 (40 jobs, 5,500 sets, 0 failed).
+F0 mixing: passed (difference 0.018, paired SE 0.131).
+F3 hidden classes: 11 classes chosen. Sets drawn from that class model, which has no three-way term, give a mean gain of 0.0071 against 0.0031 in the real clones; 453 of 500 sets reach the real t, p 0.91 (5 classes, descriptive: 0.99). Guard failed: the class model predicts held-out cells worse than the three-way model (Delta +0.0257, SE 0.0042). Registered reading: inconclusive.
+F1 donors: all 8 omissions p < 0.05, so the registered rule reads robust. Without D01 it is marginal: G -0.0009, p 0.048 (23 of 500). D03 0.008, the other six 0.002.
+F2 clone size: G 0.0024, p 0.002, persists beyond size-dependent pairs.
+Verdict: the lead does not stand, because F3 had to give p < 0.05. The gain beyond the pair model is real in these clones, but clone heterogeneity alone can produce a gain of this size or larger, so it is not evidence of a three-way fate rule. The fitted classes are themselves an incomplete description, so neither explanation is established or excluded.
+Novelty (2026-12-26): exact claim not found by this session, Astra or the Champ session. Closest: 10.1016/j.devcel.2024.01.017 (triplet motifs on lineage trees). Champ's reading, abstract level only: Korn 1981, JASA 76:110-113, label errors can create higher-order terms. Source paper 10.1038/s41586-025-09997-7: pairwise coupling and five fate-biased clone clusters, no three-way test seen; its supplementary tables and code were not opened.
+Limits: exploratory, train only, few donors; whether clone information influenced the labels is unresolved; not an independent replication of the macaque run.
+Checks: Astra w149 (code), b137 (every p recomputed from the 50 set files, verdict accepted); F1-F3 p values also recomputed here without the script's summary.
+Practice: before reading a higher-order gain as a rule, simulate from a mixture that has no such term; a pair-only null cannot tell the two apart.
