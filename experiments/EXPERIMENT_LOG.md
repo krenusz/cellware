@@ -17567,7 +17567,7 @@ Pre-flight: synthetic only, no labels read, A/B/C sealed and unspent. Amendment 
 Runs: 52311105938, 200 of 200 jobs, no failed fits. The merged artifact lacked 43 of the 200 files; they were taken from the per-job artifacts of the same run before any result was read. Three files present in both were identical.
 Result: 14 classes 20 of 200 false alarms (95% interval 6.2 to 15.0%), 29 of 40 planted found. 18 classes 23 of 200 (7.4 to 16.8%), 26 of 40. T lies 0.20 and 0.17 above its bootstrap mean (standard error 0.04).
 Reading by the fixed rule: at most 15 of 200 and at least 30 of 40 were required. Neither qualifies. No further class numbers are tried.
-After the fact, exploratory: in the stage D sets, with the cutoff taken from the no-effect sets themselves (95th percentile), 4, 8, 11 and 14 classes find 78, 76, 70 and 63 of 80. So the score separates the worlds best with few classes. The reference sets are what is off: they are drawn from a fitted model that is simpler or more shrunk than the world.
+After the fact, exploratory: in the stage D sets, with the cutoff taken from the no-effect sets themselves (95th percentile), 4, 8, 11 and 14 classes find 78, 76, 70 and 63 of 80. So the score separates the worlds best with few classes. The reference sets sit too low, consistent with a fitted model that is simpler or more shrunk than the world (cause not established).
 Not shown: that a better reference exists; anything about real clones, other effect shapes, W0b.
 Next: A24, the score with 4 or 8 classes against reference sets drawn from a separately fitted 14-class model.
 Practice: count the collected files before reading a run; the merge step can drop files while every job is green.
