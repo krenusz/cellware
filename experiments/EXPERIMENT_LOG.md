@@ -17528,3 +17528,13 @@ Sensitivity, worked out after the result: at half the amplitude 0.98, at a quart
 Next if approved: joint fit of classes and pairs, score for one learned three-way direction, whole procedure repeated in the bootstrap. First check 20 no-effect sets, stop at 4 or more false calls.
 Checks: formulas against full enumeration of 3- and 4-cell clones; Astra b147 (calculation passed, reading rules corrected), b148 (claims narrowed).
 Practice: run the guard tests, not only the new test file, before pushing a new script.
+
+### LEAD-1216 A21, first version of the better three-way test: stopped at stage 1, the projection removed the signal (2026-12-28)
+Serves: whether a test with learned settings reaches the information A20 found. Bence: "Build it".
+Pre-flight: synthetic only, no labels read, A/B/C sealed and unspent. Plan PREREG_LEAD1216_A21.md (24cd81b), amendment 1 (5508197), both before any A21 number.
+Runs: 52289116308 cancelled unread after review found emission scores not centred for the softmax (fixed in dfe34b4, with a finite-difference test); 52289501124 is the stage 1 run.
+Result: 0 of 20 calls with no effect, 0 of 20 with the planted effect, no failed fits. Fixed rule: 10 or fewer of 20 stops this version. A21 is stopped.
+Cause: T was near 0 in every set, where a maximum over many patterns should be several units. The code follows the plan; the plan is at fault. Rare label pairs have a score that is slightly negative in almost every clone, and together these columns reproduce a constant (R2 1.00 in 16 separate synthetic sets). Projecting them out through the origin removes the mean, which is the signal. Amendment 1 excluded an intercept for this reason, but the rare columns brought it back. Dropping only the never-seen pairs does not repair it.
+Repair tried on 40 separate synthetic development sets, 8 classes fixed, no bootstrap: information from 20 draws of the fitted null instead of the observed products, plus a unit ridge. No effect: T mean 4.36, max 5.09. Planted: mean 6.89, 19 of 20 above the second highest no-effect value. The ridge alone, with observed products, separates poorly (5 of 20). Not calibrated, and used to choose the repair.
+Next: the repair registered as A22, same worlds, rules and set numbers, fresh random numbers.
+Practice: before a sweep, run the statistic on one no-effect and one planted development set and check its size is plausible.
