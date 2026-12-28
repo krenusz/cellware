@@ -17593,3 +17593,14 @@ What it shows: the test meets the A19 limits in both no-effect worlds and finds 
 Not shown: exact 5% size. In W0b T lies 0.46 (standard error 0.06) above its reference mean, so the reference is still slightly low there and 13 is close to the limit of 15. Other pair structures, more founder types, label errors and real clones are not covered.
 Next: a registered plan for the real training clones; it runs only if Bence lifts the stop.
 Practice: a pass near a limit is reported with its interval and the remaining shift.
+
+### LEAD-1216 A26, the frozen test gives too many false alarms with richer pair structure (2026-12-28)
+Serves: whether a call on clones of this layout could come from complications the test does not model. Bence: "fix the false alarms".
+Pre-flight: synthetic only, no labels read, A/B/C sealed and unspent. Plan and code 91a1952 pushed before any number. Astra b159: GO, no blocking errors. The sampler of the OFF world was raised from 300 to 3000 steps before the review, after a mixing check.
+Runs: 52361627155, 200 of 200 jobs, no failed fits. The merged artifact lacked 5 of 200 files; they were taken from the per-job artifacts of the same run before any result was read. 20 files present in both were identical.
+Result: OFF (pairs of different labels) 20 of 200 false alarms (95% interval 6.2 to 15.0%). SIZE (pair strength changes with clone size) 18 of 200 (5.4 to 13.9%). ERR (label errors shared within clones) 12 of 200 (3.1 to 10.2%).
+Reading by the fixed rule: at most 15 in each world. ERR is tolerated, OFF and SIZE are not: NOT READY. The test is not used on real clones until its no-effect model contains both and the changed test passes again.
+What it shows: T lies above its reference mean by 0.32 (standard error 0.05) in OFF and 0.18 (0.04) in SIZE, so pair structure missing from the reference leaks into the three-way score. In ERR the shift is 0.04 (0.06).
+Not shown: how strong such pairs are in real clones; other strengths; complications together. SIZE is close to the limit and its interval includes 7.5%, so its excess is less certain than that of OFF.
+Next: add different-label pairs and a size-dependent pair strength to the fitted no-effect model and to the score's correction, then repeat the A25 and A26 worlds on fresh sets.
+Practice: do not write into .sweep_runs/<id> while run_sweep.sh is still collecting; its clean-up stopped on the open files. Expected run time is stated before dispatch from now on.
