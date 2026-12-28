@@ -5,8 +5,10 @@ from functools import cache
 
 import lead1216_a19 as a19
 import numpy as np
+import power as rules
+from scipy.optimize import brentq
 from scipy.special import gammaln, softmax
-from scipy.stats import chi2, ncx2, norm
+from scipy.stats import chi2, ncx2
 
 R, J, W = 0.18, 2.65, a19.AMPLITUDE
 K = 11
@@ -115,7 +117,7 @@ def project(info, cross):
 
 
 def power(shift):
-    return float(norm.sf(norm.isf(ALPHA) - shift))
+    return rules.z_power(shift, 1.0, ALPHA, True)
 
 
 def omnibus(shift, df=DF):
@@ -140,7 +142,7 @@ def main():
             llr[k, i], score[k, i] = world.ratio(y).sum(), (t - s @ coef).sum()
     unit = {"P1": (llr[1].mean() - llr[0].mean()) / llr[0].std(ddof=1) / size**0.5}
     unit["P2"] = W * efficient**0.5
-    cut = norm.isf(ALPHA) * (efficient * size) ** 0.5
+    cut = rules.z_crit(ALPHA, True) * (efficient * size) ** 0.5
     out = {
         "clones_layout": size,
         "information_per_clone": {"known": per_clone, "after_nuisance": efficient},
@@ -153,7 +155,7 @@ def main():
             for n in CLONES
         },
         "clones_for_80": {
-            k: float(((norm.isf(ALPHA) + norm.isf(0.2)) / v) ** 2) for k, v in unit.items()
+            k: float((brentq(lambda z: power(z) - 0.8, 0, 10) / v) ** 2) for k, v in unit.items()
         },
         "simulated": {
             "P1": float((llr[1] > np.quantile(llr[0], 1 - ALPHA)).mean()),
