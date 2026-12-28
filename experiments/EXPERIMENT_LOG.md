@@ -17582,3 +17582,14 @@ What it shows: in no-effect sets T minus its reference mean is -0.09 (standard e
 Not shown: calibration in W0b, finds for an effect of another shape, anything about real clones. The two scores differ by 2 finds of 40, which does not separate them.
 Next: the full simulated gate on fresh sets, registered separately.
 Practice: the merge step lost a file again with every job green; the count before reading caught it.
+
+### LEAD-1216 A25, the A24 test passes the full simulated gate (2026-12-28)
+Serves: whether a test with learned settings is fit for use on clones of this layout. Bence: "fix the false alarms".
+Pre-flight: synthetic only, no labels read, A/B/C sealed and unspent. Plan and code 0435623 pushed before any number. Astra b157: no code fault; two plan clarifications made before dispatch (200 sets in the fourth world, wording of the matched strength).
+Runs: 52341294037, 200 of 200 jobs and files, no failed fits.
+Result: W0a 3 of 200 false alarms (95% interval 0.3 to 4.3%). W0b 13 of 200 (3.5 to 10.9%). W1 178 of 200 found (84 to 93%). WX, one label triple, 139 of 200 found (63 to 76%).
+Reading by the fixed rule: at most 15 in W0a and in W0b, at least 160 in W1. All three met: PASSED. WX is above its reporting line of 100, so a no-call is not limited to shapes like W1, but it misses about 3 in 10 effects of that kind and strength.
+What it shows: the test meets the A19 limits in both no-effect worlds and finds the planted effect, with parameters fitted per set and the model choices frozen in A24.
+Not shown: exact 5% size. In W0b T lies 0.46 (standard error 0.06) above its reference mean, so the reference is still slightly low there and 13 is close to the limit of 15. Other pair structures, more founder types, label errors and real clones are not covered.
+Next: a registered plan for the real training clones; it runs only if Bence lifts the stop.
+Practice: a pass near a limit is reported with its interval and the remaining shift.
