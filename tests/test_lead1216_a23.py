@@ -1,5 +1,6 @@
 """A23 synthetic contract."""
 
+import json
 import sys
 from pathlib import Path
 
@@ -45,3 +46,39 @@ def test_sweep():
     path = Path(__file__).resolve().parents[1] / "sweeps/lead1216_a23_d_2026_12_28.txt"
     tails = [s.split("lead1216_a23.py ")[1] for s in path.read_text(encoding="utf-8").splitlines()]
     assert tails == [f"diagnose {i} --workers 4" for i in range(80)]
+
+
+def test_stage_e_rule(tmp_path, monkeypatch):
+    monkeypatch.setattr(a, "OUT", tmp_path)
+    null = [1.0] * 19
+
+    def write(limit14, limit18, found):
+        for i in range(200):
+            rows = [
+                dict(world="W0a", C=c, T=2.0 if i < m else 0.5, null_T=null)
+                for c, m in ((14, limit14), (18, limit18))
+            ]
+            if i < 40:
+                hit = 2.0 if i < found else 0.5
+                rows += [dict(world="W1", C=c, T=hit, null_T=null) for c in (14, 18)]
+            (tmp_path / f"E_{i}.json").write_text(json.dumps(dict(rows=rows)), encoding="utf8")
+        (tmp_path / "E_summary.json").unlink(missing_ok=True)
+        return a.collect_check()["chosen"]
+
+    assert write(15, 15, 30) == 14
+    assert write(16, 15, 30) == 18
+    assert write(16, 16, 30) is None
+    assert write(0, 0, 29) is None
+
+
+def test_stage_e_failures_count_against():
+    for t, null in ((None, []), (3.0, [1.0, None])):
+        assert a.called(dict(world="W0a", T=t, null_T=null))
+        assert not a.called(dict(world="W1", T=t, null_T=null))
+    assert not a.called(dict(world="W0a", T=1.0, null_T=[1.0] * 19))
+
+
+def test_stage_e_sweep():
+    path = Path(__file__).resolve().parents[1] / "sweeps/lead1216_a23_e_2026_12_28.txt"
+    tails = [s.split("lead1216_a23.py ")[1] for s in path.read_text(encoding="utf-8").splitlines()]
+    assert tails == [f"check {i} --workers 4" for i in range(200)]

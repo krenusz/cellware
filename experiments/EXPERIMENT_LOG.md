@@ -17548,3 +17548,15 @@ Reading by the fixed rule: 4 or more calls with no effect stops this version. A2
 After the fact: with no effect, T averages 4.28 against 3.92 in its own bootstrap sets, and is above its bootstrap mean in 14 of 20 sets. So the reference looks slightly too low. Calls came at both chosen class numbers (2 of 7 with 4 classes, 2 of 13 with 8). A fitted null that is too simple would do this; that is a guess, not tested.
 Not shown: anything about real clones; any effect not of the one-pattern shape; W0b.
 Practice: when results are read from a download folder, match the full result path. The first read here picked up the A21 files by mistake and was discarded.
+
+### LEAD-1216 A23 stage D: more founder classes gave fewer false alarms, no option passed the choice rule (2026-12-28)
+Serves: whether a test with learned settings reaches the information A20 found. Bence: "fix the false alarms".
+Pre-flight: synthetic only, no labels read, A/B/C sealed and unspent. Plan PREREG_LEAD1216_A23.md and code 28aeafa, before any A23 number. Astra b154: NO-GO; two points fixed (AIC summary, empty pools), two declined with reasons (39 draws and repeated selection in a development step). No second review before dispatch.
+Runs: 52305289395, 80 of 80 set pairs, no failed fits.
+Result, false alarms of 80 / gap / planted found of 80: 4 classes 23 / 0.58 / 80; 8 classes 17 / 0.21 / 79; 11 classes 10 / 0.08 / 74; 14 classes 6 / 0.06 / 67. AIC choice (only 4 or 8 chosen) 20 / 0.32 / 79. Standard error of the gaps 0.06 to 0.09.
+Reading by the fixed rule: at most 5 of 80 was required, so none qualifies and no stage 1 is run.
+What it shows: increasing the fitted classes reduced diagnostic false alarms, at a cost in find rate. AIC picked only 4 or 8. Eleven, the number in the simulated world, still failed the development rule. This fits the guess that too few classes cause the A22 false alarms; it does not prove it.
+After the fact: 6 or more of 80 has a 21% chance for a test at exactly 5%, so 14 classes is neither cleared nor ruled out, and the rule was too tight for 80 sets. With 14 classes, T spreads about as much as in its bootstrap (0.55 against 0.58); with 4 it spreads more (0.79 against 0.53).
+Not shown: anything about real clones, other effect shapes, W0b.
+Next: amendment 1, 14 and 18 classes on 200 fresh no-effect sets each.
+Practice: set a false alarm limit from the chance that a correct test breaks it, not from the target rate alone.

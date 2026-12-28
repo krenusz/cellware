@@ -1,4 +1,7 @@
-"""A23 synthetic. Stage D: does the number of founder classes cause the A22 false alarms?"""
+"""A23 synthetic. Does the number of founder classes cause the A22 false alarms?
+
+Stage D compares class numbers. Stage E checks 14 and 18 on fresh sets.
+"""
 
 import argparse
 import sys
@@ -14,6 +17,7 @@ import lead1216_a22 as a22  # noqa: E402
 a19, a21, WORLDS = a22.a19, a22.a21, a22.WORLDS
 OUT = a19.ROOT / "a23"
 CLASSES, BOOTS, SETS = (4, 8, 11, 14), 7, 80
+E_CLASSES, E_BOOTS, E_SETS = (14, 18), 19, dict(W0a=200, W1=40)
 
 
 def rng(*tags):
@@ -54,29 +58,63 @@ def boot(job):
         return None
 
 
-def diagnose(i, workers):
-    path = OUT / f"D_{i}.json"
+def compare(i, workers, path, worlds, classes, boots, offset):
+    """T and its own bootstrap for each class number, on the same set."""
     if path.exists():
         return
     start = perf_counter()
     d, x = a21.layout()
     rows = []
     with ProcessPoolExecutor(workers) as pool:
-        for k, (world, w) in enumerate(WORLDS.items()):
-            seed = (k, 1000 + i)
-            y = a21.a20.table(d, w, rng(*seed, 0, 0, 0))
-            first = list(pool.map(observed, [(x, y, c, seed) for c in reversed(CLASSES)]))[::-1]
+        for world in worlds:
+            seed = (list(WORLDS).index(world), offset + i)
+            y = a21.a20.table(d, WORLDS[world], rng(*seed, 0, 0, 0))
+            first = list(pool.map(observed, [(x, y, c, seed) for c in reversed(classes)]))[::-1]
             jobs = [
                 (x, d.N, model, c, (*seed, b))
-                for c, (_, model, _) in zip(CLASSES, first, strict=True)
+                for c, (_, model, _) in zip(classes, first, strict=True)
                 if model is not None
-                for b in range(1, 1 + BOOTS)
+                for b in range(1, 1 + boots)
             ]
             null = iter(pool.map(boot, jobs))
-            for c, (stat, model, aic) in zip(CLASSES, first, strict=True):
-                vals = [next(null) for _ in range(BOOTS)] if model is not None else []
+            for c, (stat, model, aic) in zip(classes, first, strict=True):
+                vals = [next(null) for _ in range(boots)] if model is not None else []
                 rows.append(dict(world=world, C=c, T=stat, aic=aic, null_T=vals))
     a19.save(path, dict(index=i, rows=rows, seconds=perf_counter() - start))
+
+
+def diagnose(i, workers):
+    compare(i, workers, OUT / f"D_{i}.json", WORLDS, CLASSES, BOOTS, 1000)
+
+
+def check(i, workers):
+    worlds = [w for w in WORLDS if i < E_SETS[w]]
+    compare(i, workers, OUT / f"E_{i}.json", worlds, E_CLASSES, E_BOOTS, 2000)
+
+
+def called(row):
+    """A failed fit counts against the test in both worlds."""
+    if row["T"] is None or None in row["null_T"]:
+        return row["world"] == "W0a"
+    if len(row["null_T"]) != E_BOOTS:
+        raise ValueError("wrong number of bootstrap sets")
+    return row["T"] > max(row["null_T"])
+
+
+def collect_check():
+    rows = [r for i in range(E_SETS["W0a"]) for r in a19.read(OUT / f"E_{i}.json")["rows"]]
+    calls = {}
+    for c in E_CLASSES:
+        for w, size in E_SETS.items():
+            part = [r for r in rows if r["C"] == c and r["world"] == w]
+            if len(part) != size:
+                raise ValueError("incomplete stage E")
+            calls.setdefault(c, {})[w] = sum(map(called, part))
+    ok = [c for c in E_CLASSES if calls[c]["W0a"] <= 15 and calls[c]["W1"] >= 30]
+    failed = sum(r["T"] is None or None in r["null_T"] for r in rows)
+    result = dict(calls=calls, failed=failed, chosen=ok[0] if ok else None)
+    a19.save(OUT / "E_summary.json", result)
+    return result
 
 
 def summarise(rows):
@@ -126,9 +164,17 @@ if __name__ == "__main__":
     job = commands.add_parser("diagnose")
     job.add_argument("index", type=int, choices=range(SETS))
     job.add_argument("--workers", type=int, default=4)
+    job = commands.add_parser("check")
+    job.add_argument("index", type=int, choices=range(E_SETS["W0a"]))
+    job.add_argument("--workers", type=int, default=4)
     commands.add_parser("collect")
+    commands.add_parser("collect-check")
     args = parser.parse_args()
     if args.cmd == "diagnose":
         diagnose(args.index, args.workers)
-    else:
+    elif args.cmd == "check":
+        check(args.index, args.workers)
+    elif args.cmd == "collect":
         collect()
+    else:
+        print(collect_check())
