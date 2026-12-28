@@ -17502,3 +17502,17 @@ Novelty (2026-12-26): exact claim not found by this session, Astra or the Champ 
 Limits: exploratory, train only, few donors; whether clone information influenced the labels is unresolved; not an independent replication of the macaque run.
 Checks: Astra w149 (code), b137 (every p recomputed from the 50 set files, verdict accepted); F1-F3 p values also recomputed here without the script's summary.
 Practice: before reading a higher-order gain as a rule, simulate from a mixture that has no such term; a pair-only null cannot tell the two apart.
+
+### LEAD-1216 A19, hidden founder types and pairs fitted together: synthetic gate failed, real labels not read (2026-12-28)
+Serves: the open question of LEAD-1216 (do clone compositions need three-way terms beyond pairs), after A18 showed that hidden types alone can produce the gain.
+Pre-flight: no new data, no labels read, A/B/C sealed and unspent. Bence: "go all 3" (combined test, simulation first, real read only if it passes; second human cortex set from public description; how the labels were made).
+Plan PREREG_LEAD1216_A19.md (65e9ea0). Runs: mixing 52160535822 (passed in all three worlds, 1,000 against 4,000 sweeps), gate 52161993838 (600 sets, 0 failed fits).
+Gate: classes + pairs, no three-way term: 75 of 200 false calls (limit 15). Classes only: 3 of 200 (limit 15). Three-way term built in: 115 of 200 calls (160 needed). Registered stop: 16th false call at index 60; the later sets are overshoot.
+Reading: gate failed, no real read. Nothing is learned about the real clones, and absence of a three-way effect is not shown.
+Cause: sets drawn from the refitted no-three-way model score lower than the sets they should imitate (mean G about -0.0019 against -0.0001). Which fitting step loses the structure is not established; classes fitted before pairs is the suspect.
+Beyond calibration: at a cutoff that gives 5% false calls in these simulations, about 36 of 200 three-way sets would be called (18%). Repairing the null alone would not rescue this test at this sample size.
+Second human cortex set (10.1038/s41586-025-09033-8), public description only: 6,402 multi-cell clones, 8 donors, same senior author, institution and barcode system as this deposit; donor overlap not stated, clones with 3+ labelled cells not stated. An open per-cell table (13 MB) exists; not downloaded.
+Label provenance (10.1038/s41586-025-09997-7): the released code assigns cell types per cell from expression with a reference atlas, and no use of clone information was found. No released code writes the deposited file, so the link is not proven; supplementary tables not obtained. Label errors alone can still create weak three-way patterns.
+Decision: no further three-way tests on these human clones unless Bence lifts it. The question itself stays open.
+Checks: Astra b143, b145 (code, GO), b146 (all 600 records replayed, verdict accepted); tally and the 5% cutoff recomputed here.
+Practice: before building a test that separates two models, compute how well the exact likelihood ratio separates them at the real sample size.
