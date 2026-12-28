@@ -23,3 +23,10 @@ P1 is an upper limit for these worlds. P2 is the local large-sample limit for te
 
 ## Limits
 The amplitude credits the whole excess on the real clones to a three-way effect, so it is optimistic. One direction and one set of class and pair settings. The second set's size mix is not published. Nothing here says whether the real clones have a three-way effect.
+
+## Amendment 1 (2026-12-28, after adviser review, before any A20 number was seen)
+Code unchanged. Reading rules corrected:
+- P2 is a small-effect approximation. If simulated P2 and formula P2 at 2,859 clones differ by more than 0.10, the P2 reading is inconclusive. Simulated P2 uses the true class and pair settings, so it checks the approximation, not that learned settings would reach it.
+- P2 below 0.80 at 6,402 is a reason to stop this approach, not proof that no test can work.
+- P3 failing means a wholly unrestricted three-way table is too weak. It is an argument for restricting the shape in advance, not a requirement.
+- P1 at other clone numbers is approximate, because it assumes equal spread in both worlds.
