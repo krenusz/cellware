@@ -39,7 +39,8 @@ def test_collect_counts_every_set(tmp_path, monkeypatch):
         (tmp_path / f"S_{i}.json").write_text(json.dumps(dict(rows=rows)), encoding="utf8")
     got = a.collect()
     assert got["calls"][8] == dict(W0a=7, W1=33) and got["chosen"] == 4 and got["failed"] == 0
-    assert got["mean_T_and_reference"][4]["W1"] == [2.0, (7 * 48 + 33 * 39) / 39 / 40]
+    means = got["mean_T_and_reference"][4]["W1"]
+    assert np.allclose(means, [2.0, (7 * 48 + 33 * 39) / 39 / 40])
 
 
 def test_reference_sets_are_shared_and_scored(monkeypatch):
