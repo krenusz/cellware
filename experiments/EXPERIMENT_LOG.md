@@ -17571,3 +17571,14 @@ After the fact, exploratory: in the stage D sets, with the cutoff taken from the
 Not shown: that a better reference exists; anything about real clones, other effect shapes, W0b.
 Next: A24, the score with 4 or 8 classes against reference sets drawn from a separately fitted 14-class model.
 Practice: count the collected files before reading a run; the merge step can drop files while every job is green.
+
+### LEAD-1216 A24, the 8-class score with a 14-class reference passes on fresh sets (2026-12-28)
+Serves: whether a test with learned settings reaches the information A20 found. Bence: "fix the false alarms".
+Pre-flight: synthetic only, no labels read, A/B/C sealed and unspent. Plan and code bbe5283 pushed before any number. Astra b156: method sound, three small fixes made before dispatch.
+Runs: 52329838699, 200 of 200 jobs, no failed fits. The merged artifact lacked 1 of 200 files (199 collected); it was taken from the per-job artifact of the same run before any result was read. Three control files were identical.
+Result: score with 8 classes 12 of 200 false alarms (95% interval 3.1 to 10.2%), 37 of 40 planted found (80 to 98%). Score with 4 classes 0 of 200 (0 to 1.8%), 35 of 40 (73 to 96%).
+Reading by the fixed rule: at most 15 of 200 and at least 30 of 40. Both qualify; 8 has more finds and is chosen.
+What it shows: in no-effect sets T minus its reference mean is -0.09 (standard error 0.05) with 8 classes and -0.55 (0.04) with 4. The upward shift of A22 and A23 is gone; the 4-class version is conservative.
+Not shown: calibration in W0b, finds for an effect of another shape, anything about real clones. The two scores differ by 2 finds of 40, which does not separate them.
+Next: the full simulated gate on fresh sets, registered separately.
+Practice: the merge step lost a file again with every job green; the count before reading caught it.
