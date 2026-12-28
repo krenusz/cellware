@@ -17538,3 +17538,13 @@ Cause: T was near 0 in every set, where a maximum over many patterns should be s
 Repair tried on 40 separate synthetic development sets, 8 classes fixed, no bootstrap: information from 20 draws of the fitted null instead of the observed products, plus a unit ridge. No effect: T mean 4.36, max 5.09. Planted: mean 6.89, 19 of 20 above the second highest no-effect value. The ridge alone, with observed products, separates poorly (5 of 20). Not calibrated, and used to choose the repair.
 Next: the repair registered as A22, same worlds, rules and set numbers, fresh random numbers.
 Practice: before a sweep, run the statistic on one no-effect and one planted development set and check its size is plausible.
+
+### LEAD-1216 A22, repaired three-way test: finds the planted effect, stopped for false alarms (2026-12-28)
+Serves: whether a test with learned settings reaches the information A20 found. Bence: "Build it".
+Pre-flight: synthetic only, no labels read, A/B/C sealed and unspent. Plan PREREG_LEAD1216_A22.md (20ccc7c), code bc1cfe1, both before any stage 1 number. Astra b153: GO before dispatch.
+Runs: 52296385132, 40 of 40 sets, no failed fits.
+Result: planted effect 19 of 20 calls. No effect 4 of 20 calls (p 0.025, 0.025, 0.025, 0.05).
+Reading by the fixed rule: 4 or more calls with no effect stops this version. A22 is stopped. A test at exactly 5% would be stopped 1.6% of the time.
+After the fact: with no effect, T averages 4.28 against 3.92 in its own bootstrap sets, and is above its bootstrap mean in 14 of 20 sets. So the reference looks slightly too low. Calls came at both chosen class numbers (2 of 7 with 4 classes, 2 of 13 with 8). A fitted null that is too simple would do this; that is a guess, not tested.
+Not shown: anything about real clones; any effect not of the one-pattern shape; W0b.
+Practice: when results are read from a download folder, match the full result path. The first read here picked up the A21 files by mistake and was discarded.
