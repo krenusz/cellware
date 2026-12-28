@@ -17516,3 +17516,15 @@ Label provenance (10.1038/s41586-025-09997-7): the released code assigns cell ty
 Decision: no further three-way tests on these human clones unless Bence lifts it. The question itself stays open.
 Checks: Astra b143, b145 (code, GO), b146 (all 600 records replayed, verdict accepted); tally and the 5% cutoff recomputed here.
 Practice: before building a test that separates two models, compute how well the exact likelihood ratio separates them at the real sample size.
+
+### LEAD-1216 A20, the best any three-way test could do: information is present in the simulated worlds, the A19 test missed it (2026-12-28)
+Serves: whether the three-way question of LEAD-1216 is limited by clone number or by the test. Bence: "go 1".
+Pre-flight: synthetic only, no labels read, A/B/C sealed and unspent. Plan PREREG_LEAD1216_A20.md (7a47b65), amendment 1 on the reading rules (78fa3d9), both before any A20 number.
+Runs: 52278475700; rerun 52279696797 after the power formulas were moved to power.py (0dccc6f), same numbers.
+Result at 2,859 clones, one-sided 5%: everything known, power 1.00 (80% at about 80 clones). Class and pair settings projected out, direction given: 1.00 (80% at about 311 clones); by simulation 1.00 with 3.8% false calls. Direction unknown, unrestricted three-way table: 0.79 at 2,859, 0.24 at 1,000, 0.95 at 4,000.
+Reading by the fixed rule: the information is there in these worlds, so a better estimator is worth designing, simulations first. No second set is needed to make that attempt.
+Not shown: that a test with learned settings reaches this. The simulated check used the true settings, and the formula is a small-effect, large-sample one. A19 also differed in its statistic, its larger pair model and its open three-way shape, so its loss is not all down to fitting.
+Sensitivity, worked out after the result: at half the amplitude 0.98, at a quarter 0.60 (settings projected out, direction given, 2,859 clones). The amplitude credits the whole real excess to a three-way effect and is optimistic. Whether the real clones are enough stays open.
+Next if approved: joint fit of classes and pairs, score for one learned three-way direction, whole procedure repeated in the bootstrap. First check 20 no-effect sets, stop at 4 or more false calls.
+Checks: formulas against full enumeration of 3- and 4-cell clones; Astra b147 (calculation passed, reading rules corrected), b148 (claims narrowed).
+Practice: run the guard tests, not only the new test file, before pushing a new script.
