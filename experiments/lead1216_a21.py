@@ -208,6 +208,7 @@ def scores(x, y, model):
     prob = softmax(x @ b + z[ix], axis=1)
     cls = (resp - prob)[:, 1:, None] * x[:, None, :]
     em = resp[:, :, None] * y[:, None, :] - prob[:, :, None] * expected[ix, :, :K]
+    em -= np.exp(lp) * em.sum(axis=2, keepdims=True)
     means = np.einsum("ic,ict->it", prob, expected[ix, :, K:])
     pair = a20.pair_stat(y, n) - means[:, :66] / (n - 1)[:, None]
     t = (triples(y) - means[:, 66:]) / ((n - 1) * (n - 2))[:, None]

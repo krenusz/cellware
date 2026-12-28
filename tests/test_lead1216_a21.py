@@ -56,6 +56,27 @@ def test_exact(example):
     assert np.max(abs(p @ np.column_stack((s, t)))) < 1e-12
 
 
+def test_emission_scores_match_finite_differences(example):
+    """Per clone, with emissions as softmax logits, as in the likelihood."""
+    x, y, (b, lp, j), _, _ = example
+    y = y[::97]
+    x = np.repeat(x, len(y), axis=0)
+
+    def ll(logits):
+        q = a.log_softmax(logits, axis=1)
+        z = a.moments((4,), q, j)[0]
+        return a.logsumexp(x @ b + y @ q.T, axis=1) - a.logsumexp(x @ b + z, axis=1)
+
+    s, _ = a.scores(x, y, (b, lp, j))
+    em = s[:, 4:37].reshape(len(y), 3, 11)
+    for c in range(3):
+        for k in range(11):
+            step = np.zeros_like(lp)
+            step[c, k] = 1e-5
+            want = (ll(lp + step) - ll(lp - step)) / 2e-5
+            np.testing.assert_allclose(em[:, c, k], want, atol=1e-7)
+
+
 def test_sampler(example):
     x, y, model, _, p = example
     size = 60000
