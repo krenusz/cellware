@@ -25,3 +25,8 @@ Passing both only opens a full gate (200 sets per world, including W0b and an ef
 
 ## Limits
 The planted effect has exactly the one-pattern shape and the planted pairs are diagonal, so Stage 1 favours the test. The amplitude is optimistic, see A20.
+
+## Amendment 1 (2026-12-28, after adviser review, before any A21 result)
+- "Regression on the nuisance scores" means projection through the origin, no intercept, from the summed per-clone score products at the fitted null, with a pseudoinverse for redundant directions. An intercept would force the summed score to zero.
+- A fit has failed only if none of its 3 starts gives a valid converged solution. One failed start is not a failed fit.
+- That too many classes only cost power is an assumption, not shown. The W0a sets test the procedure as a whole.
